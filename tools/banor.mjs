@@ -1,72 +1,203 @@
-// Gör alla banor: node tools/banor.mjs  → js/banor.js (rummen + dagens rabatter). Samma frön ger samma banor.
-// Varje bana har exakt en lösning som nås med logik (js/puzzle.js: generate + logicSolve); det kontrolleras
-// en gång till här med countSolutions innan filen skrivs.
+// Bangeneratorn: bygger taken (banorna) och bevisar med simuleringen (js/sim.js) att varje tak går att klara med tre
+// stjärnor, att startläget inte redan är klart och att få av alla lägen fungerar (så att det är ett pussel).
+//   node tools/banor.mjs            alla kvarter + dagens skur → js/banor.js (+ tools/banor-stat.txt)
+//   node tools/banor.mjs --prov k1  bara några tak ur ett kvarter, utskrivna som rutnät
+// Körs parallellt i trådar (worker_threads). Samma frö ger samma banor.
+import { Worker, isMainThread, parentPort, workerData } from 'worker_threads';
+import os from 'os';
 import fs from 'fs';
-import { generate, countSolutions, pack, unpack } from '../js/puzzle.js';
+import path from 'path';
+import { fileURLToPath, pathToFileURL } from 'url';
 
-const pick = (a, i) => a[i % a.length];
-// [från bana (1-baserat), { w, h, kinds|mix, maxProbes, minProbes, maxGiven, density }]
-const PLAN = {
-  orangery: [
-    [1, { w: 3, h: 3, kinds: 'S', maxZero: 3 }], [2, { w: 4, h: 4, kinds: 'S' }], [4, { w: 5, h: 4, kinds: 'S' }], [5, { w: 5, h: 5, kinds: 'S' }],
-    [6, { w: 4, h: 4, kinds: 'SF' }], [7, { w: 5, h: 5, kinds: 'SF' }], [11, { w: 5, h: 6, kinds: 'SF' }],
-    [14, { w: 5, h: 5, kinds: 'SM' }], [15, { w: 5, h: 5, kinds: 'SFM' }], [25, { w: 5, h: 6, kinds: 'SFM', maxProbes: 1 }],
-    [35, { w: 6, h: 6, kinds: 'SFM', maxProbes: 2 }], [47, { w: 6, h: 7, kinds: 'SFM', maxProbes: 3, minProbes: 1 }],
-  ],
-  pond: [
-    [1, { w: 4, h: 4, kinds: 'SL' }], [2, { w: 5, h: 5, kinds: 'SL' }], [4, { w: 5, h: 5, mix: ['SFL', 'SML', 'FML'] }],
-    [11, { w: 6, h: 6, mix: ['SFL', 'SML', 'SFML', 'FML'], maxProbes: 1 }], [26, { w: 6, h: 6, mix: ['SFML', 'SFL', 'SML'], maxProbes: 2, maxGiven: 1 }],
-    [36, { w: 6, h: 7, mix: ['SFML', 'SML', 'SFL'], maxProbes: 3, maxGiven: 1 }], [49, { w: 7, h: 7, mix: ['SFML', 'SFL', 'FML'], maxProbes: 3, minProbes: 1, maxGiven: 1 }],
-  ],
-  orchid: [
-    [1, { w: 5, h: 5, kinds: 'SO', maxGiven: 1 }], [2, { w: 5, h: 5, kinds: 'SO', maxGiven: 1 }], [4, { w: 5, h: 6, mix: ['SFO', 'SMO', 'SLO'], maxGiven: 2 }],
-    [11, { w: 6, h: 6, mix: ['SFO', 'SMO', 'SLO', 'SFMO'], maxProbes: 1, maxGiven: 2 }], [26, { w: 6, h: 7, mix: ['SFMO', 'SFLO', 'SMLO', 'SFO'], maxProbes: 2, maxGiven: 2 }],
-    [41, { w: 7, h: 7, mix: ['SFMO', 'SFLO', 'SMLO', 'FMLO'], maxProbes: 3, maxGiven: 3 }], [53, { w: 7, h: 8, mix: ['SFMO', 'SFLO', 'SMLO'], maxProbes: 3, minProbes: 1, maxGiven: 3 }],
-  ],
-  cactus: [
-    [1, { w: 5, h: 5, kinds: 'CF', maxGiven: 1 }], [2, { w: 5, h: 5, kinds: 'CSF', maxGiven: 1 }], [4, { w: 5, h: 6, mix: ['CSF', 'CFM', 'CSM'], maxGiven: 2 }],
-    [11, { w: 6, h: 6, mix: ['CSF', 'CFM', 'CSFM', 'CFO'], maxProbes: 1, maxGiven: 2 }], [26, { w: 6, h: 7, mix: ['CSFM', 'CFMO', 'CSFL', 'CFO'], maxProbes: 2, maxGiven: 2 }],
-    [41, { w: 7, h: 7, mix: ['CSFM', 'CFMO', 'CSFL', 'CSFO'], maxProbes: 3, maxGiven: 3 }], [53, { w: 7, h: 8, mix: ['CSFM', 'CFMO', 'CSFO'], maxProbes: 3, minProbes: 1, maxGiven: 3 }],
-  ],
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const SIM = pathToFileURL(path.join(HERE, '..', 'js', 'sim.js')).href;
+const { parse, runSim, rng, stateStr } = await import(SIM);
+
+const W = 11, H = 13;
+// kvarteren: bitarna som finns, hur många tak, och svårighetskurvan (bitar, krukor, extra droppar)
+export const KV = {
+  k1: { n: 15, set: ['R'], must: 'R', k: [1, 4], pots: [1, 2], slack: [1.6, 1.3], cloud: [1, 2] },
+  k2: { n: 15, set: ['R', 'B'], must: 'B', k: [2, 5], pots: [1, 3], slack: [1.5, 1.25], cloud: [1, 2] },
+  k3: { n: 15, set: ['R', 'B', 'H'], must: 'H', k: [2, 6], pots: [2, 3], slack: [1.45, 1.2], cloud: [1, 3] },
+  k4: { n: 15, set: ['R', 'B', 'H', 'S'], must: 'S', k: [3, 6], pots: [2, 3], slack: [1.4, 1.2], cloud: [1, 3] },
+  storm: { n: 30, set: ['R', 'B', 'H', 'S'], must: null, k: [4, 8], pots: [2, 4], slack: [1.3, 1.12], cloud: [2, 3] },
+  daily: { n: 120, set: ['R', 'B', 'H', 'S'], must: null, k: [3, 6], pots: [2, 3], slack: [1.4, 1.2], cloud: [1, 3] },
 };
-const N = 60, DAILY_N = 400;
-const DAILY_MIX = ['SFM', 'SFL', 'SML', 'SFO', 'SFML', 'SMO', 'FML', 'SFMO', 'SLO'];
 
-function make(o, seed, label) {
-  const kinds = [...(o.kinds || o.mix[0])];
-  for (let k = 0; k < 120; k++) {
-    // ge efter lite i taget om det inte går: fler givna, sedan fler resonemang
-    const relax = Math.floor(k / 12);
-    const P = generate({ w: o.w, h: o.h, kinds, density: o.density ?? 0.36, maxZero: o.maxZero, maxProbes: (o.maxProbes ?? 0) + (relax > 1 ? 1 : 0) + (relax > 5 ? 1 : 0), minProbes: k < 8 ? (o.minProbes ?? 0) : 0, maxGiven: (o.maxGiven ?? 0) + Math.min(relax, 4), seed: seed + k * 104729, tries: 60 });
-    if (P) return P;
+// ---------- ett tak ----------
+function generate(kv, t, R) {
+  // t = 0..1 svårighet inom kvarteret
+  const lerp = (a, b) => a + (b - a) * t, ri = (a, b) => a + Math.floor(R() * (b - a + 1));
+  const g = Array.from({ length: H }, () => Array(W).fill('.'));
+  const kTarget = Math.max(kv.k[0], Math.min(kv.k[1], Math.round(lerp(kv.k[0], kv.k[1]) + (R() < 0.3 ? 1 : 0) - (R() < 0.2 ? 1 : 0))));
+  const span = Math.max(1, Math.min(3, Math.round(lerp(kv.cloud[0], kv.cloud[1]) - (R() < 0.4 ? 1 : 0))));
+  const cx0 = ri(1, W - 1 - span);
+  for (let x = cx0; x < cx0 + span; x++) g[0][x] = 'c';
+  const empty = (x, y) => x >= 0 && x < W && y >= 1 && y < H - 1 && g[y][x] === '.';
+  const colClear = (x, y0, y1) => { for (let y = y0; y < y1; y++) if (g[y][x] !== '.') return false; return true; };
+  let flows = []; for (let x = cx0; x < cx0 + span; x++) flows.push({ x, y: 1 });
+  const terminals = [];
+  let placed = 0, mustDone = !kv.must, guard = 0;
+  while (flows.length && guard++ < 60) {
+    const fi = Math.floor(R() * flows.length), f = flows.splice(fi, 1)[0];
+    if (placed >= kTarget || f.y > 10) { terminals.push(f); continue; }
+    // ibland en fast bit som flyttar vattnet utan val (bara när det redan finns några val)
+    let type;
+    if (!mustDone && (placed >= kTarget - 1 || R() < 0.4)) type = kv.must;
+    else type = kv.set[Math.floor(R() * kv.set.length)];
+    const fixed = placed >= 2 && R() < 0.18;
+    let ok = false;
+    for (let tries = 0; tries < 6 && !ok; tries++) {
+      const y = f.y + ri(1, 3);
+      if (y > 10 || !empty(f.x, y) || !colClear(f.x, f.y, y)) continue;
+      if (fixed) {
+        const dir = R() < 0.5 ? 1 : -1, ex = f.x + dir;
+        if (!empty(ex, y)) continue;
+        g[y][f.x] = dir > 0 ? 'G' : 'g'; flows.push({ x: ex, y: y + 1 }); ok = true; break;
+      }
+      if (type === 'R') {
+        if (!empty(f.x - 1, y) || !empty(f.x + 1, y)) continue;
+        g[y][f.x] = R() < 0.5 ? 'R' : 'r'; flows.push({ x: f.x - 1, y: y + 1 }, { x: f.x + 1, y: y + 1 }); ok = true;
+      } else if (type === 'B') {
+        const dir = R() < 0.5 ? 1 : -1, ex = f.x + dir;
+        if (!empty(ex, y) || y + 1 > 11) continue;
+        g[y][f.x] = dir > 0 ? (R() < 0.5 ? 'B' : 'b') : (R() < 0.5 ? 'D' : 'd'); flows.push({ x: ex, y: y + 1 }, { x: f.x, y: y + 1 }); ok = true;
+      } else if (type === 'H') {
+        if (!empty(f.x - 1, y) || !empty(f.x + 1, y) || y + 1 > 11) continue;
+        g[y][f.x] = R() < 0.5 ? 'H' : 'h'; flows.push({ x: f.x, y: y + 1 }, { x: f.x - 1, y: y + 1 }, { x: f.x + 1, y: y + 1 }); ok = true;
+      } else if (type === 'S') {
+        if (!empty(f.x - 1, y) || !empty(f.x + 1, y)) continue;
+        g[y][f.x] = R() < 0.5 ? 'S' : 's'; flows.push({ x: f.x - 1, y: y + 1 }, { x: f.x + 1, y: y + 1 }); ok = true;
+      }
+    }
+    if (ok) { if (!fixed) placed++; if (type === kv.must) mustDone = true; } else terminals.push(f);
   }
-  throw new Error('gick inte: ' + label);
+  terminals.push(...flows);
+  if (!mustDone || placed < kv.k[0]) return null;
+  // krukor och kannan där vattnet kan landa (olika kolumner), resten blir tak
+  const cols = [...new Set(terminals.map((f) => f.x).filter((x) => x >= 0 && x < W))];
+  // ett smalt moln (en kolumn) kan bara vattna en sak: en kruka och ingen kanna
+  const useCan = span > 1;
+  const nPots = span === 1 ? 1 : Math.max(1, Math.min(kv.pots[1], Math.round(lerp(kv.pots[0], kv.pots[1]) + (R() < 0.25 ? 1 : 0))));
+  // fler mål än vattenstrålar går bara om en lucka delar strålen
+  const splits = g.flat().filter((ch) => ch === 'H' || ch === 'h').length;
+  const nPotsOk = Math.min(nPots, Math.max(1, span - 1 + splits));
+  if (cols.length < nPotsOk + (useCan ? 1 : 0)) return null;
+  for (let i = cols.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [cols[i], cols[j]] = [cols[j], cols[i]]; }
+  const potCols = cols.slice(0, nPotsOk), canCol = cols[nPotsOk];
+  const kinds = '1234';
+  const need = [];
+  for (const x of potCols.sort((a, b) => a - b)) { g[H - 1][x] = kinds[Math.floor(R() * 4)]; }
+  if (useCan) g[H - 1][canCol] = 'C';
+  for (let x = 0; x < W; x++) if (g[H - 1][x] >= '1' && g[H - 1][x] <= '4') need.push(ri(5, 8));
+  const cap = useCan ? ri(4, 6) : 0;
+  // pynt: en skorsten eller en stenhylla där inget vatten väntas
+  const used = new Set(); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (g[y][x] !== '.') used.add(x);
+  const freeCols = [...Array(W).keys()].filter((x) => !used.has(x) && !terminals.some((f) => f.x === x));
+  if (freeCols.length && R() < 0.7) { const x = freeCols[Math.floor(R() * freeCols.length)], top = ri(6, 10); if (colClear(x, top, H - 1)) { g[top][x] = '^'; for (let y = top + 1; y < H - 1; y++) g[y][x] = '#'; } }
+  const sum = need.reduce((a, b) => a + b, 0) + cap;
+  const n = Math.round(sum * lerp(kv.slack[0], kv.slack[1]) * (span > 1 ? 1 + 0.25 * (span - 1) : 1));
+  return { m: g.map((r) => r.join('')), n, need, cap, rate: 4 };
 }
-const out = { rooms: {}, daily: [] };
-let stats = [];
-for (const [room, plan] of Object.entries(PLAN)) {
-  const list = [];
-  for (let n = 1; n <= N; n++) {
-    let o = null, since = 0;
-    for (const [from, v] of plan) if (n >= from) { o = v; since = n - from; }
-    const kinds = o.kinds || pick(o.mix, since);
-    const P = make({ ...o, kinds, mix: null }, (room.charCodeAt(0) * 1000 + n) * 9973, `${room} ${n}`);
-    const u = unpack(pack(P)), c = countSolutions(u, 2);
-    if (c.n !== 1 || c.sol !== P.sol) throw new Error(`inte unik: ${room} ${n}`);
-    list.push(pack(P));
-    stats.push(`${room} ${n}: ${P.w}x${P.h} ${P.kinds.join('')} resonemang ${P.probes} givna ${Object.keys(P.given).length}`);
+
+// alla lägen: hitta lösningen och ett bra startläge
+function evaluate(L, t) {
+  const P = parse(L), k = P.pieces.length;
+  if (k < 1 || k > 9) return null;
+  const N = 1 << k, res = new Array(N);
+  let three = [], any = 0;
+  for (let m = 0; m < N; m++) {
+    const st = P.pieces.map((_, i) => (m >> i) & 1);
+    const r = runSim(P, st, 777);
+    res[m] = r.stars;
+    if (r.stars) any++;
+    if (r.stars === 3) three.push(m);
   }
-  out.rooms[room] = list;
-  console.log(room, list.length, 'banor');
+  if (!three.length) return null;
+  if (k >= 3 && any / N > 0.34) return null;       // för många lägen fungerar: inget pussel
+  // lösningen ska hålla även med ett annat frö (spelet släpper dropparna lite olika när man vrider under skuren)
+  three = three.filter((m) => runSim(P, P.pieces.map((_, i) => (m >> i) & 1), 4242).stars === 3);
+  if (!three.length) return null;
+  const pop = (x) => { let c = 0; while (x) { c += x & 1; x >>= 1; } return c; };
+  // startläget: ett läge utan stjärnor, så långt från närmaste trestjärnorslösning som möjligt (men inte orimligt)
+  let best = -1, bestD = -1;
+  const want = Math.min(k, Math.max(1, Math.round(1 + t * 3)));
+  for (let m = 0; m < N; m++) {
+    if (res[m] > 0) continue;
+    const d = Math.min(...three.map((s) => pop(m ^ s)));
+    const score = d >= want ? 100 - Math.abs(d - want) : d;
+    if (score > bestD) { bestD = score; best = m; }
+  }
+  if (best < 0) return null;
+  const start = P.pieces.map((_, i) => (best >> i) & 1);
+  const sol = three.map((s) => [pop(best ^ s), s]).sort((a, b) => a[0] - b[0])[0][1];
+  const dist = pop(best ^ sol);
+  if (dist < Math.min(want, k, 2)) return null;
+  // skriv in startläget i rutnätet och lösningen som tillståndssträng
+  const rows = L.m.map((r) => r.split(''));
+  P.pieces.forEach((p, i) => { rows[p.y][p.x] = stateStr(P, start.map((s, j) => (j === i ? s : start[j])))[i]; });
+  const out = { ...L, m: rows.map((r) => r.join('')), sol: stateStr(P, P.pieces.map((_, i) => (sol >> i) & 1)) };
+  return { L: out, k, any: any / N, three: three.length, dist };
 }
-for (let d = 0; d < DAILY_N; d++) {
-  const kinds = DAILY_MIX[(d * 7 + 3) % DAILY_MIX.length], big = d % 7 === 6;   // var sjunde är större
-  const P = make({ w: 6, h: big ? 7 : 6, kinds, maxProbes: big ? 2 : 1, maxGiven: kinds.includes('O') ? 2 : 1 }, 5000011 + d * 7919, 'dagens ' + d);
-  const c = countSolutions(unpack(pack(P)), 2);
-  if (c.n !== 1) throw new Error('inte unik: dagens ' + d);
-  out.daily.push(pack(P));
+
+function makeOne(kvName, idx, seed) {
+  const kv = KV[kvName], t = kv.n > 1 ? idx / (kv.n - 1) : 0.5;
+  const tt = kvName === 'daily' ? (idx % 7) / 6 : t;
+  const R = rng(seed);
+  for (let a = 0; a < 4000; a++) {
+    const L = generate(kv, tt, R);
+    if (!L) continue;
+    const e = evaluate(L, tt);
+    if (e) return { ...e, tries: a + 1 };
+  }
+  return null;
 }
-console.log('dagens', out.daily.length);
-fs.writeFileSync(new URL('../js/banor.js', import.meta.url), `// Skapad av tools/banor.mjs – ändra inte för hand. Format: js/puzzle.js unpack().\nexport const BANOR = ${JSON.stringify(out.rooms, null, 1)};\nexport const DAGENS = ${JSON.stringify(out.daily, null, 1)};\n`);
-fs.writeFileSync(new URL('./banor-stat.txt', import.meta.url), stats.join('\n') + '\n');
-console.log('✓ js/banor.js', (fs.statSync(new URL('../js/banor.js', import.meta.url)).size / 1e3).toFixed(0), 'kB');
+
+// ---------- trådar ----------
+if (!isMainThread) {
+  parentPort.on('message', (j) => { const r = makeOne(j.kv, j.i, j.seed); parentPort.postMessage({ ...j, r }); });
+} else {
+  const args = process.argv.slice(2);
+  const prov = args.includes('--prov') ? args[args.indexOf('--prov') + 1] : null;
+  const jobs = [];
+  for (const [name, kv] of Object.entries(KV)) {
+    if (prov && name !== prov) continue;
+    const n = prov ? 5 : kv.n;
+    for (let i = 0; i < n; i++) jobs.push({ kv: name, i: prov ? Math.round(i * (kv.n - 1) / 4) : i, seed: 1000 * (Object.keys(KV).indexOf(name) + 1) + i * 7919 + 13 });
+  }
+  const out = {}, stat = [];
+  let next = 0, done = 0;
+  const nw = Math.max(1, Math.min(os.cpus().length - 1, 12));
+  const t0 = Date.now();
+  await new Promise((resolve) => {
+    for (let w = 0; w < nw; w++) {
+      const wk = new Worker(fileURLToPath(import.meta.url));
+      const feed = () => { if (next < jobs.length) wk.postMessage(jobs[next++]); else wk.terminate(); };
+      wk.on('message', (m) => {
+        done++;
+        (out[m.kv] ||= [])[m.i] = m.r ? m.r.L : null;
+        stat.push(`${m.kv} ${String(m.i + 1).padStart(3)}  ${m.r ? `bitar ${m.r.k} avstånd ${m.r.dist} lösningar ${m.r.three} andel ${(m.r.any * 100).toFixed(0)}% försök ${m.r.tries}` : 'MISSLYCKADES'}`);
+        if (done % 10 === 0 || done === jobs.length) process.stdout.write(`\r${done}/${jobs.length} (${Math.round((Date.now() - t0) / 1000)} s)   `);
+        if (done === jobs.length) resolve();
+        feed();
+      });
+      feed();
+    }
+  });
+  console.log();
+  stat.sort();
+  if (prov) {
+    for (const L of out[prov]) { if (!L) { console.log('—'); continue; } console.log(L.m.join('\n')); console.log(`n ${L.n} need ${L.need} cap ${L.cap} sol ${L.sol}\n`); }
+    console.log(stat.join('\n'));
+  } else {
+    const miss = stat.filter((s) => s.includes('MISSLYCK'));
+    if (miss.length) { console.log('Misslyckade:\n' + miss.join('\n')); process.exit(1); }
+    const { daily, ...rest } = out;
+    const js = `// Genererad av tools/banor.mjs ${new Date().toISOString().slice(0, 10)} – ändra inte för hand.\n` +
+      `// Varje tak: m = rutnätet (se js/sim.js), n = droppar, need = vatten per kruka, cap = kannan, sol = lösningen.\n` +
+      `export const BANOR = ${JSON.stringify(rest)};\nexport const DAGENS = ${JSON.stringify(daily)};\n`;
+    fs.writeFileSync(path.join(HERE, '..', 'js', 'banor.js'), js);
+    fs.writeFileSync(path.join(HERE, 'banor-stat.txt'), stat.join('\n') + '\n');
+    console.log(`js/banor.js: ${Object.values(rest).reduce((a, b) => a + b.length, 0)} tak + ${daily.length} dagens skurar`);
+  }
+}

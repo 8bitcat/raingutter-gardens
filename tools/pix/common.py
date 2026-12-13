@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Gemensamma hjälpmedel för pixelgrafiken i Greenhouse Grid Logic (alla tre grafiker importerar den här).
+"""Gemensamma hjälpmedel för pixelgrafiken i Raingutter Gardens (alla tre grafiker importerar den här).
 ÄNDRA INTE filen (den delas) – lägg egna hjälpfunktioner i din egen mapp (tools/pix/a|b|c).
 
     import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
@@ -19,29 +19,36 @@ def h(s, a=255):
 
 
 # ---------- paletten (håll dig till den; enstaka mellantoner får läggas till) ----------
+# Konceptets fem färger: #22303f (skiffer/natt), #5b7f99 (regnblått), #dce8ee (dimma), #f2c14e (regnrock), #d9534f (stövlar)
 P = {
     # konturer (aldrig ren svart)
-    'ink': '#1f3a2d', 'ink2': '#16281f', 'inkwarm': '#4a2b23', 'inkblue': '#27364f',
-    # grönt (blad)
-    'g1': '#e4f0b4', 'g2': '#b5d97a', 'g3': '#8cbf5f', 'g4': '#6a9a5b', 'g5': '#467a4b', 'g6': '#2d5a3d',
-    # kräm / papper / glasblänk
-    'c1': '#fffdf2', 'c2': '#f4f1de', 'c3': '#e3dcc0', 'c4': '#c9bf9d', 'c5': '#a39a7c',
-    # solgult
-    'y1': '#fff0a8', 'y2': '#f9d976', 'y3': '#f2c14e', 'y4': '#d99a2b', 'y5': '#a86f1c',
-    # terrakotta / rött
-    't1': '#f6b89a', 't2': '#e99a78', 't3': '#e07a5f', 't4': '#c45a44', 't5': '#96402f', 't6': '#6d2c22',
-    'r1': '#f06b5a', 'r2': '#d1443f', 'r3': '#9e2b33',
-    # rosa / lila (orkidé, tulpan)
-    'p1': '#fbd3e0', 'p2': '#f2a0c0', 'p3': '#d96aa0', 'p4': '#a8508a', 'v1': '#cdb4f0', 'v2': '#9a7fd6', 'v3': '#6b54a8',
-    # jord / trä
-    'e1': '#d9b48a', 'e2': '#b98d62', 'e3': '#94683f', 'e4': '#6f4a2c', 'e5': '#4f331f', 'e6': '#36231a',
-    # skugga / blått (skuggrutor, vatten, glas, himmel)
-    'b1': '#e6f4f7', 'b2': '#bfe3ec', 'b3': '#8fc7dc', 'b4': '#5d9fc4', 'b5': '#3f74a3', 'b6': '#2c4f7a', 'b7': '#213559',
-    # järn (växthusets stomme) och sten
-    'i1': '#c8d3cc', 'i2': '#93a69c', 'i3': '#62786f', 'i4': '#3d524b', 'i5': '#273a35',
-    's1': '#dcd6c8', 's2': '#b7b0a2', 's3': '#8d877b', 's4': '#66615a',
-    # hud (fru Fernsby) och hår
-    'k1': '#fbdcc0', 'k2': '#f0bd98', 'k3': '#d69a78', 'k4': '#b0735a', 'h1': '#f1eee6', 'h2': '#cfcac0', 'h3': '#a09a92',
+    'ink': '#22303f', 'ink2': '#161f2a', 'inkwarm': '#4a2b23', 'inkgreen': '#1f3a2d',
+    # regnblått / skiffer / dimma (himmel, vatten, glas, skuggor)
+    'n1': '#f4f9fb', 'n2': '#dce8ee', 'n3': '#b4cad6', 'n4': '#8aa9bd', 'n5': '#5b7f99', 'n6': '#3f5d78', 'n7': '#2b4257', 'n8': '#22303f',
+    # vatten (droppar, glans)
+    'w1': '#e8f8ff', 'w2': '#a8dcf5', 'w3': '#62b4e6', 'w4': '#3a86c8', 'w5': '#2a5f9e',
+    # regnrock / guld
+    'y1': '#fff3b8', 'y2': '#f9dc7a', 'y3': '#f2c14e', 'y4': '#d99a2b', 'y5': '#a86f1c', 'y6': '#6e4512',
+    # stövlar / rött
+    'r1': '#f6a39c', 'r2': '#ee7b72', 'r3': '#d9534f', 'r4': '#a83a3c', 'r5': '#6e2a2f',
+    # koppar (rännor, stuprör) och ärg
+    'cu1': '#fbd7ae', 'cu2': '#efa877', 'cu3': '#d07a45', 'cu4': '#a3542f', 'cu5': '#6e3522', 'cu6': '#45231a',
+    'v1': '#b9ead6', 'v2': '#7cc6ab', 'v3': '#4f9886', 'v4': '#336b60',
+    # grönt (blad, plantor)
+    'g1': '#e4f0b4', 'g2': '#b5d97a', 'g3': '#8cbf5f', 'g4': '#5f9a56', 'g5': '#3f7449', 'g6': '#2a4f38',
+    # blom: rosa och gult när taket räddas, lavendel
+    'p1': '#ffe1ea', 'p2': '#f9b3c8', 'p3': '#ea7fa3', 'p4': '#c25580', 'p5': '#8a3a62',
+    'l1': '#e2d6f6', 'l2': '#b9a1e3', 'l3': '#8a6cc4', 'l4': '#5e4791',
+    # tegel och takpannor
+    't1': '#f2b39a', 't2': '#e08a6c', 't3': '#c0614a', 't4': '#934335', 't5': '#682d27', 't6': '#45201d',
+    # trä (luckor, lådor, skyltar)
+    'e1': '#e3c296', 'e2': '#c49a6c', 'e3': '#9c7148', 'e4': '#734f31', 'e5': '#4d3320', 'e6': '#33221a',
+    # sten, skorstenar, plåt
+    's1': '#e3e1da', 's2': '#bdb9b0', 's3': '#938f87', 's4': '#6c6964', 's5': '#4a4845',
+    # hud och hår (Wren)
+    'k1': '#ffe0c4', 'k2': '#f3be98', 'k3': '#d69a78', 'k4': '#a96d55', 'h1': '#c9773e', 'h2': '#9c5530', 'h3': '#6b3722',
+    # fönsterljus (varmt) och jord
+    'o1': '#fff1c2', 'o2': '#ffd27a', 'o3': '#f2a64a', 'd1': '#8a6243', 'd2': '#6b4a32', 'd3': '#4b3324',
     'white': '#ffffff',
 }
 C = {k: h(v) for k, v in P.items()}
@@ -116,7 +123,7 @@ def save(im, rel):
     return rel.replace('\\', '/')
 
 
-def preview(name, images, scale=4, cols=8, bg='#6a9a5b', pad=4):
+def preview(name, images, scale=4, cols=8, bg='#5b7f99', pad=4):
     """Översiktsbild assets/_preview/<name>.png: bilderna i ett rutnät, förstorade (titta på den med Read!)."""
     os.makedirs(PREV, exist_ok=True)
     cw = max(i.width for i in images) + pad; ch = max(i.height for i in images) + pad
