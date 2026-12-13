@@ -16,4 +16,4 @@ export const MORE = [
   { id: '6821125548', en: 'Pixelskolan', sv: 'Pixelskolan', only: 'sv' },
   { id: '6842198520', en: 'Elprisprognos', sv: 'Elprisprognos', only: 'sv' },
 ];
-export const moreUrl = (id) => `https://apps.apple.com/app/id${id}?pt=129555837&ct=greenhouse-flerspel&mt=8`;
+export const moreUrl = (id) => `https://apps.apple.com/app/id${id}?pt=129555837&ct=raingutter-flerspel&mt=8`;

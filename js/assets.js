@@ -1,18 +1,21 @@
-// Grafiken (Fables pixlar i assets/): tre manifest – a miljön, b figurerna, c gränssnittet och typsnitten.
+// Grafiken (pixlarna i assets/, ritade i kod av tools/pix/): tre manifest – a miljön, b figurerna, c gränssnittet och typsnitten.
 // Saknas en bild ritas en enkel reserv, så att spelet alltid går att köra.
-const A = { sprites: {}, fonts: {}, rooms: {}, ready: false };
+const A = { sprites: {}, fonts: {}, rooms: {}, kvarter: {}, greenhouse: null, ready: false };
 const img = (src) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
 async function json(src) { try { const r = await fetch(src, { cache: 'no-cache' }); return r.ok ? await r.json() : null; } catch { return null; } }
 
+const RENAME = [{ rain: 'rain_fx' }, { can: 'gcan', seed: 'seed_fx' }, {}];
 export async function loadAssets() {
   const ms = await Promise.all(['a', 'b', 'c'].map((l) => json(`assets/manifest-${l}.json`)));
   const jobs = [];
   ms.forEach((m, mi) => {
     if (!m) return;
-    // figurmanifestets partiklar «drop» och «heart» heter som två ikoner: de får förledet fx_
-    for (const [k0, v] of Object.entries(m.sprites || {})) { const k = mi === 1 && (k0 === 'drop' || k0 === 'heart') ? 'fx_' + k0 : k0; const s = { frames: 1, ...v, img: null }; A.sprites[k] = s; jobs.push(img('assets/' + v.file).then((i) => { s.img = i; if (i && !v.w) { s.w = i.width; s.h = i.height; } })); }
+    // namn som finns i två manifest: miljöns regnslöja och figurernas kanna/frö får egna namn (ikonerna heter likadant)
+    for (const [k0, v] of Object.entries(m.sprites || {})) { const k = RENAME[mi]?.[k0] || k0; const s = { frames: 1, ...v, img: null }; A.sprites[k] = s; jobs.push(img('assets/' + v.file).then((i) => { s.img = i; if (i && !v.w) { s.w = i.width; s.h = i.height; } })); }
     for (const [k, v] of Object.entries(m.fonts || {})) { const f = { ...v, img: null, tint: new Map() }; A.fonts[k] = f; jobs.push(img('assets/' + v.file).then((i) => { f.img = i; })); }
     if (m.rooms) Object.assign(A.rooms, m.rooms);
+    if (m.kvarter) Object.assign(A.kvarter, m.kvarter);
+    if (m.greenhouse) A.greenhouse = m.greenhouse;
   });
   await Promise.all(jobs);
   A.ready = true;

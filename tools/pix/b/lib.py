@@ -1,20 +1,25 @@
 # -*- coding: utf-8 -*-
-"""Hjälpfunktioner för grafiker B (figurerna). Bygger på common.py (som inte ändras)."""
+"""Hjälpfunktioner för grafiker B (figurerna) i Raingutter Gardens. Bygger på common.py (som inte ändras)."""
 import sys, os, math
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from common import *  # noqa
 from PIL import Image
 
-W, H = 24, 32          # växtruta
-FOOT = 28              # nedersta fyllda raden (konturen hamnar på rad 29 = fotpunkten)
+# Enstaka mellantoner (tillåtna enligt specen) – bara för B.
+EXTRA = {
+    'ol1': '#a9a565', 'ol2': '#7f7f4c', 'ol3': '#5a5b3b',      # olivgrönt: plantan på väg att piggna till
+    'dry1': '#b8a58a', 'dry2': '#8f7a62', 'dry3': '#66574a',   # vissen grå-brun
+    'soil0': '#a58566',                                        # torr dammig jord
+}
+for _k, _v in EXTRA.items():
+    C[_k] = h(_v)
 
 
-def L(w=W, hh=H):
+def L(w, hh):
     return new(w, hh)
 
 
 def ell(im, cx, cy, rx, ry, c, clip=None):
-    """Fylld ellips (flyttalsmitt). clip = (x0,y0,x1,y1) inklusive."""
     c = col(c)
     for y in range(int(cy - ry - 1), int(cy + ry + 2)):
         for x in range(int(cx - rx - 1), int(cx + rx + 2)):
@@ -28,18 +33,16 @@ def inell(x, y, cx, cy, rx, ry):
     return ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1.0
 
 
-def ball(im, cx, cy, rx, ry, hi, mid, lo, clip=None, hl=True):
+def ball(im, cx, cy, rx, ry, hi, mid, lo, hl=True):
     """Skuggad ellips: mid som bas, lo längs nedre högra kanten, hi som blänk uppe till vänster."""
-    ell(im, cx, cy, rx, ry, mid, clip)
+    ell(im, cx, cy, rx, ry, mid)
     for y in range(int(cy - ry - 1), int(cy + ry + 2)):
         for x in range(int(cx - rx - 1), int(cx + rx + 2)):
-            if clip and not (clip[0] <= x <= clip[2] and clip[1] <= y <= clip[3]):
-                continue
             if not inell(x, y, cx, cy, rx, ry):
                 continue
             if not inell(x + 1, y + 1, cx, cy, rx, ry) and (x - cx) + (y - cy) > 0:
                 px(im, x, y, lo)
-            elif hl and not inell(x - 1, y - 1, cx, cy, rx, ry) and (x - cx) + (y - cy) < -0.5 * (rx + ry) * 0.5:
+            elif hl and not inell(x - 1, y - 1, cx, cy, rx, ry) and (x - cx) + (y - cy) < -0.25 * (rx + ry):
                 px(im, x, y, hi)
 
 
@@ -69,21 +72,28 @@ def bez(p0, p1, p2, n=40):
     return out
 
 
-def stem(im, p0, p1, p2, ca='g3', cb='g5', w=2):
-    """Böjd stjälk, w px bred: vänster pixel ca, höger cb."""
-    for x, y, t in bez(p0, p1, p2, 60):
+def bezpt(p0, p1, p2, t):
+    return ((1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * p1[0] + t * t * p2[0],
+            (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * p1[1] + t * t * p2[1])
+
+
+def curve(im, p0, p1, p2, c, c2=None):
+    """1 px böjd linje (c2 = skuggpixel till höger)."""
+    seen = set()
+    for x, y, t in bez(p0, p1, p2, 80):
         xi, yi = int(round(x)), int(round(y))
-        px(im, xi, yi, ca)
-        if w >= 2:
-            px(im, xi + 1, yi, cb)
-        if w >= 3:
-            px(im, xi + 1, yi, 'g4'); px(im, xi + 2, yi, cb)
+        if (xi, yi) in seen:
+            continue
+        seen.add((xi, yi))
+        px(im, xi, yi, c)
+        if c2:
+            px(im, xi + 1, yi, c2)
 
 
 def leaf(im, p0, p1, p2, wmax, hi, lo, mid=None, taper=0.8):
     """Spetsigt blad längs en bezier: bredast en bit från basen, spets i p2. Övre halvan hi, undre lo."""
-    pts = bez(p0, p1, p2, 50)
-    for x, y, t in pts:
+    pts_ = bez(p0, p1, p2, 50)
+    for x, y, t in pts_:
         r = wmax * (math.sin(math.pi * min(1.0, t * 0.85 + 0.12)) ** taper)
         if t > 0.93:
             r = 0.3
@@ -91,7 +101,7 @@ def leaf(im, p0, p1, p2, wmax, hi, lo, mid=None, taper=0.8):
             for xx in range(int(x - r - 1), int(x + r + 2)):
                 if (xx - x) ** 2 + (yy - y) ** 2 <= r * r + 0.15:
                     px(im, xx, yy, lo)
-    for x, y, t in pts:
+    for x, y, t in pts_:
         r = wmax * (math.sin(math.pi * min(1.0, t * 0.85 + 0.12)) ** taper)
         if t > 0.9:
             continue
@@ -100,49 +110,9 @@ def leaf(im, p0, p1, p2, wmax, hi, lo, mid=None, taper=0.8):
                 if (xx - x) ** 2 + (yy - y) ** 2 <= r * r + 0.15 and (yy - y) + (xx - x) * 0.5 < -0.2:
                     px(im, xx, yy, hi)
     if mid:
-        for x, y, t in pts:
-            if 0.1 < t < 0.8:
+        for x, y, t in pts_:
+            if 0.15 < t < 0.75:
                 px(im, int(round(x)), int(round(y)), mid)
-
-
-def comp(dst, *layers, ink='ink', outl=True):
-    """Lägg lager på varandra; varje lager får egen kontur först."""
-    for l in layers:
-        if l is None:
-            continue
-        if outl:
-            outline(l, ink)
-        dst.alpha_composite(l)
-    return dst
-
-
-def comp_soft(dst, layers, inner='g6', ink='ink'):
-    """Lager med mjuk innerkontur: varje lager får kontur i färgen inner, och bara ytterkanten blir ink."""
-    tmp = new(dst.width, dst.height)
-    marks = set()
-    for l in layers:
-        before = l.copy()
-        outline(l, inner)
-        a, b = l.load(), before.load()
-        for y in range(l.height):
-            for x in range(l.width):
-                if a[x, y][3]:
-                    if b[x, y][3] == 0:
-                        marks.add((x, y))
-                    else:
-                        marks.discard((x, y))
-        tmp.alpha_composite(l)
-    t = tmp.load(); ic = col(ink)
-    for (x, y) in marks:
-        edge = False
-        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            xx, yy = x + dx, y + dy
-            if not (0 <= xx < tmp.width and 0 <= yy < tmp.height) or t[xx, yy][3] == 0:
-                edge = True
-        if edge:
-            t[x, y] = ic
-    dst.alpha_composite(tmp)
-    return dst
 
 
 def blit(dst, src, x, y):
@@ -165,85 +135,50 @@ def pts(im, lst, c):
         px(im, x, y, c)
 
 
-# ------------------------------------------------------------------ ansikten
-def face(im, cx, ey, d, mood='smile', eh=2, ink='ink2', wide=False, my=None, tongue='r1',
-         blush=None, bx=None, look=0, lash=False, brow=None, tear=False, slant=False):
-    """Litet ansikte. cx = mitten, ey = ögonens övre rad, d = ögonens avstånd från mitten.
-    eh = ögonhöjd. mood: smile open joy blink sleep sad sad2 yawn o flat smirk shy."""
-    if my is None:
-        my = ey + eh + 1
-    lx, rx = cx - d + look, cx + d + look
-    closed = mood in ('blink', 'sleep', 'yawn', 'sad2')
-    if slant and mood in ('sad', 'sad2'):
-        pts(im, [(lx - 1, ey), (lx, ey + 1), (rx + 1, ey), (rx, ey + 1)], ink)
-    elif mood == 'joy' and d >= 2:
-        for x in (lx, rx):
-            pts(im, [(x - 1, ey + 1), (x, ey), (x + 1, ey + 1)], ink)
-    elif closed:
-        r = ey + eh - 1
-        for x, s in ((lx, -1), (rx, 1)):
-            px(im, x, r, ink)
-            if d >= 2:
-                px(im, x + s, r, ink)
-    else:
-        for x in (lx, rx):
-            for k in range(eh):
-                px(im, x, ey + k, ink)
-    if lash and not closed:
-        px(im, lx - 1, ey - 1, ink); px(im, rx + 1, ey - 1, ink)
-    if lash and closed:
-        px(im, lx - 2 if d >= 2 else lx - 1, ey + eh - 2, ink); px(im, rx + 2 if d >= 2 else rx + 1, ey + eh - 2, ink)
-    if mood in ('sad', 'sad2') and not slant:
-        bc = brow or ink
-        px(im, lx - 1, ey - 1, bc); px(im, lx, ey - 2, bc)
-        px(im, rx + 1, ey - 1, bc); px(im, rx, ey - 2, bc)
-    if tear:
-        px(im, rx + 1, ey + eh, 'b3'); px(im, rx + 1, ey + eh + 1, 'b2')
-    if blush:
-        b = bx if bx is not None else d + 1
-        px(im, cx - b, ey + eh, blush); px(im, cx + b, ey + eh, blush)
-    # munnen
-    if mood in ('smile', 'blink', 'shy'):
-        if wide:
-            pts(im, [(cx - 2, my), (cx - 1, my + 1), (cx, my + 1), (cx + 1, my + 1), (cx + 2, my)], ink)
-        else:
-            pts(im, [(cx - 1, my), (cx, my + 1), (cx + 1, my)], ink)
-    elif mood in ('open', 'joy'):
-        if wide:
-            pts(im, [(cx - 2, my), (cx - 1, my), (cx, my), (cx + 1, my), (cx + 2, my), (cx - 2, my + 1), (cx + 2, my + 1),
-                     (cx - 1, my + 2), (cx, my + 2), (cx + 1, my + 2)], ink)
-            pts(im, [(cx - 1, my + 1), (cx, my + 1), (cx + 1, my + 1)], tongue)
-        else:
-            pts(im, [(cx - 1, my), (cx, my), (cx + 1, my), (cx - 1, my + 1), (cx + 1, my + 1)], ink)
-            px(im, cx, my + 1, tongue)
-            px(im, cx, my + 2, ink)
-    elif mood in ('sad', 'sad2'):
-        if wide:
-            pts(im, [(cx - 2, my + 1), (cx - 1, my), (cx, my), (cx + 1, my), (cx + 2, my + 1)], ink)
-        else:
-            pts(im, [(cx - 1, my + 1), (cx, my), (cx + 1, my + 1)], ink)
-    elif mood == 'yawn':
-        pts(im, [(cx - 1, my), (cx, my), (cx + 1, my), (cx - 1, my + 1), (cx + 1, my + 1), (cx - 1, my + 2), (cx, my + 2), (cx + 1, my + 2)], ink)
-        px(im, cx, my + 1, tongue)
-    elif mood == 'o':
-        pts(im, [(cx, my), (cx, my + 1)], ink)
-    elif mood == 'sleep':
-        px(im, cx, my, ink)
-    elif mood == 'flat':
-        pts(im, [(cx - 1, my), (cx, my), (cx + 1, my)], ink)
-    elif mood == 'smirk':
-        pts(im, [(cx - 1, my + 1), (cx, my + 1), (cx + 1, my + 1), (cx + 2, my)], ink)
+def lay(dst, layer, ink=None):
+    """Lägg ett lager (med egen kontur om ink anges) ovanpå dst."""
+    if ink:
+        outline(layer, ink)
+    dst.alpha_composite(layer)
+    return dst
+
+
+def recolor(im, mapping):
+    """Byt färger (namn -> namn)."""
+    m = {col(a): col(b) for a, b in mapping.items()}
+    out = im.copy(); d = out.load()
+    for y in range(out.height):
+        for x in range(out.width):
+            p = d[x, y]
+            if p in m:
+                d[x, y] = m[p]
+    return out
+
+
+def gridim(rows, legend, w=None, hh=None):
+    w = w or max(len(r) for r in rows); hh = hh or len(rows)
+    im = new(w, hh)
+    grid(im, 0, 0, rows, legend)
+    return im
+
+
+def flipx(im):
+    return im.transpose(Image.FLIP_LEFT_RIGHT)
+
+
+def opaque_bbox(im):
+    return im.getchannel('A').getbbox()
 
 
 # ------------------------------------------------------------------ granskning
-def strip_preview(name, frames, scale=6, bg=('#b98d62', '#5d7f96'), labels=None, perrow=None):
-    """Remsbild: alla rutor intill varandra på omväxlande sol-/skuggjord."""
+def strip_preview(name, frames, scale=6, bg=('#5b7f99', '#3f5d78'), perrow=None):
+    """Remsbild: alla rutor intill varandra på omväxlande regnblå bakgrund."""
     os.makedirs(PREV, exist_ok=True)
     w, hh = frames[0].size
     n = len(frames)
     perrow = perrow or n
     rows = (n + perrow - 1) // perrow
-    sheet = Image.new('RGBA', (w * perrow, hh * rows), h('#6a9a5b'))
+    sheet = Image.new('RGBA', (w * perrow, hh * rows), h('#22303f'))
     for i, f in enumerate(frames):
         cxp, cyp = (i % perrow) * w, (i // perrow) * hh
         b = bg[(i % perrow + i // perrow) % len(bg)]
@@ -255,7 +190,7 @@ def strip_preview(name, frames, scale=6, bg=('#b98d62', '#5d7f96'), labels=None,
     return p
 
 
-def gif(name, frames, scale=6, fps=6, bg='#b98d62'):
+def gif(name, frames, scale=6, fps=6, bg='#5b7f99'):
     os.makedirs(PREV, exist_ok=True)
     out = []
     for f in frames:

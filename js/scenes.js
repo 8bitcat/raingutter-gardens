@@ -1,109 +1,117 @@
-// Startskärmen och växthuskartan (rummen och deras banor).
-import { ui, C, text, tw, nine, button, roundButton, bar, icon, fit, para, stars } from './ui.js';
-import { draw, drawFoot, animFrame, spr } from './assets.js';
+// Startskärmen och stadskartan (kvarteren och deras tak).
+import { ui, C, text, tw, nine, button, roundButton, bar, icon, fit, para } from './ui.js';
+import { assets, draw, spr } from './assets.js';
 import { play, music } from './sound.js';
 import { t } from './i18n.js';
-import { save, ROOMS, levelCount, levelStars, levelOpen, roomStars, roomSolved, totalStars, nextLevel, dailyDone, dayNo } from './state.js';
+import { save, persist, KVARTER, levelCount, levelStars, levelOpen, roomStars, roomSolved, totalStars, nextLevel, dailyDone, dayNo } from './state.js';
 import { giftReady, streakNow, gv } from './gavor.js';
-import { roomOpen, pendingItems, nextUnlock } from './house.js';
+import { pendingItems } from './house.js';
+import { roomOwned } from './kop.js';
 import { VERSION } from './config.js';
+
+export const kvOpen = (k) => (k.paid ? roomOwned(k.paid) : totalStars() >= k.need);
 
 export function makeStart(G) {
   let time = 0;
   music('meny');
-  const flies = [0, 1].map((i) => ({ ph: i * 2.4, s: i ? 'butterfly_a' : 'butterfly_b' }));
   return {
     name: 'start',
     draw(c, dt) {
       time += dt;
       const W = ui.W, H = ui.H, bg = spr('title_bg');
-      c.fillStyle = '#bfe3ec'; c.fillRect(0, 0, W, H);
-      if (bg) { const y = H > bg.h ? H - bg.h : Math.min(0, H - bg.h + 10), x = Math.round((W - bg.w) / 2); if (y > 0) c.drawImage(bg.img, 0, 0, bg.w, 1, x, 0, bg.w, y); draw(c, 'title_bg', x, y); for (let k = 0; k < 3; k++) { const ph = (time * 0.6 + k * 0.37) % 1; if (ph < 0.25) draw(c, 'title_glint', x + 96 + k * 31, y + 176 + (k * 37) % 60, Math.floor(ph * 16)); } }
-      for (const f of flies) draw(c, f.s, W / 2 + Math.sin(time * 0.4 + f.ph) * 70, H * 0.62 + Math.sin(time * 1.1 + f.ph) * 16, Math.floor(time * 8));
+      c.fillStyle = '#2b4257'; c.fillRect(0, 0, W, H);
+      if (bg) { const y = H > bg.h ? H - bg.h : Math.min(0, H - bg.h + 10), x = Math.round((W - bg.w) / 2); if (y > 0) c.drawImage(bg.img, 0, 0, bg.w, 1, x, 0, bg.w, y); draw(c, 'title_bg', x, y); for (let k = 0; k < 3; k++) { const ph = (time * 0.5 + k * 0.37) % 1; if (ph < 0.25) draw(c, 'title_glint', x + 70 + k * 47, y + 200 + (k * 41) % 70, Math.floor(ph * 16)); } }
+      const rn = spr('rain_fx'); if (rn) { const o = Math.floor(time * 4) % 4; for (let y = -64 + Math.floor((time * 70) % 64); y < H; y += 64) for (let x = 0; x < W; x += 64) draw(c, 'rain_fx', x, y, o); }
       // logotypen
-      const lg = spr('logo'), ly = ui.safeT + 12 + Math.round(Math.sin(time * 1.2) * 1.5);
-      if (lg) draw(c, 'logo', Math.round((W - lg.w) / 2), ly); else { text(c, 'GREENHOUSE', W / 2, ly + 10, { font: 'big', align: 'center', color: C.cream, outline: C.ink }); text(c, 'GRID LOGIC', W / 2, ly + 28, { align: 'center', color: C.cream, outline: C.ink }); }
-      // sviten och stjärnorna
+      const lg = spr('logo'), ly = ui.safeT + 30 + Math.round(Math.sin(time * 1.2) * 1.5);
+      if (lg) draw(c, 'logo', Math.round((W - lg.w) / 2), ly); else { text(c, 'RAINGUTTER', W / 2, ly + 10, { font: 'big', align: 'center', color: C.sun, outline: C.ink }); text(c, 'GARDENS', W / 2, ly + 28, { align: 'center', color: C.leaf, outline: C.ink }); }
       const cy = ui.safeT + 3;
       const sN = giftReady() ? streakNow() : gv.streak;
       // knapparna
-      const bw = Math.min(W - 40, 150), bx = (W - bw) >> 1, by = H - ui.safeB - 122;
+      const bw = Math.min(W - 40, 156), bx = (W - bw) >> 1, by = H - ui.safeB - 124;
       const nx = G.nextSpec();
-      button(c, bx, by, bw, 32, t('Spela'), () => G.playNext(), { icon: 'play', sub: nx ? t(ROOMS.find((r) => r.id === nx.room).name) + ' ' + (nx.index + 1) : null });
+      button(c, bx, by, bw, 32, t('Spela'), () => G.playNext(), { color: 'yellow', icon: 'play', sub: nx ? t(KVARTER.find((r) => r.id === nx.room).name) + ' · ' + t('Tak {0}', nx.index + 1) : null });
       const dd = dailyDone();
-      button(c, bx, by + 36, bw, 26, t('Dagens rabatt'), () => G.goto('play', { daily: dayNo() }), { color: dd ? 'cream' : 'yellow', icon: dd ? 'check' : 'calendar', font: 'med', dot: !dd });
-      const icons = [['home', () => G.goto('house'), pendingItems() > 0], ['gift', () => G.menus.show('gift'), giftReady()], ['shop', () => G.menus.show('shop'), false], ['friends', () => G.menus.show('friends'), false], ['gear', () => G.menus.show('settings'), false]];
+      button(c, bx, by + 36, bw, 26, t('Dagens skur'), () => G.goto('play', { daily: dayNo() }), { color: dd ? 'cream' : 'blue', icon: dd ? 'check' : 'calendar', font: 'med', dot: !dd });
+      const icons = [['city', () => G.goto('map'), false], ['home', () => G.goto('house'), pendingItems() > 0], ['gift', () => G.menus.show('gift'), giftReady()], ['shop', () => G.menus.show('shop'), false], ['friends', () => G.menus.show('friends'), false], ['gear', () => G.menus.show('settings'), false]];
       const gap = Math.min(8, Math.floor((W - 8 - icons.length * 24) / (icons.length - 1))), tot = icons.length * 24 + (icons.length - 1) * gap, ix = (W - tot) >> 1, iy = by + 70;
-      nine(c, 'panel_glass', ix - 6, iy - 5, tot + 12, 34, (cc, X, Y, W2, H2) => { cc.fillStyle = 'rgba(244,241,222,0.7)'; cc.fillRect(X, Y, W2, H2); });
+      nine(c, 'panel_glass', ix - 6, iy - 5, tot + 12, 34, (cc, X, Y, W2, H2) => { cc.fillStyle = 'rgba(220,232,238,0.7)'; cc.fillRect(X, Y, W2, H2); });
       icons.forEach(([nm, f, dot], i) => roundButton(c, ix + i * (24 + gap), iy, nm, f, { dot, sound: 'open' }));
-      // räknarna överst på en glasskylt
-      nine(c, 'panel_glass', 4, cy, 46, 20, (cc, X, Y, W2, H2) => { cc.fillStyle = 'rgba(244,241,222,0.7)'; cc.fillRect(X, Y, W2, H2); });
-      icon(c, 'streak', 7, cy + 2); text(c, sN, 26, cy + 7, { color: C.ink });
-      ui.hit(4, cy, 46, 20, () => G.menus.show('gift'), { sound: 'open' });
+      // räknarna överst: sviten, frön och stjärnor
+      const chip = (x, w, ic, s, f) => { nine(c, 'panel_glass', x, cy, w, 20, (cc, X, Y, W2, H2) => { cc.fillStyle = 'rgba(220,232,238,0.7)'; cc.fillRect(X, Y, W2, H2); }); icon(c, ic, x + 3, cy + 2); text(c, s, x + w - 5, cy + 7, { align: 'right', color: C.ink }); ui.hit(x, cy, w, 20, f, { sound: 'open' }); };
+      chip(4, 46, 'streak', String(sN), () => G.menus.show('gift'));
       const st = String(totalStars()), sw = tw(st) + 30;
-      nine(c, 'panel_glass', W - sw - 4, cy, sw, 20, (cc, X, Y, W2, H2) => { cc.fillStyle = 'rgba(244,241,222,0.7)'; cc.fillRect(X, Y, W2, H2); });
-      icon(c, 'star', W - sw - 1, cy + 2); text(c, st, W - 9, cy + 7, { align: 'right', color: C.ink });
-      ui.hit(W - sw - 4, cy, sw, 20, () => G.goto('map'), { sound: 'open' });
-      text(c, 'v' + VERSION, W - 3, H - ui.safeB - 7, { font: 'small', align: 'right', color: 'rgba(31,58,45,0.5)' });
+      chip(W - sw - 4, sw, 'star', st, () => G.goto('map'));
+      const sd = String(save.seeds), sdw = tw(sd) + 30;
+      chip(W - sw - sdw - 8, sdw, 'seed', sd, () => G.goto('house'));
+      text(c, 'v' + VERSION, W - 3, H - ui.safeB - 7, { font: 'small', align: 'right', color: 'rgba(220,232,238,0.55)' });
     },
   };
 }
 
-export function makeMap(G, startRoom = null) {
+// slingrande väg av noder om kartan saknar egna platser
+function defaultNodes(n) {
+  const out = [];
+  for (let i = 0; i < n; i++) { const row = Math.floor(i / 3), col = row % 2 ? 2 - (i % 3) : i % 3; out.push([60 + col * 72, 340 - row * (n > 15 ? 30 : 62)]); }
+  return out;
+}
+
+export function makeMap(G, startKv = null) {
   let time = 0;
-  let ri = Math.max(0, ROOMS.findIndex((r) => r.id === (startRoom || save.lastRoom || 'orangery')));
+  let ri = Math.max(0, KVARTER.findIndex((r) => r.id === (startKv || save.lastKv || G.nextSpec()?.room || 'k1')));
   music('meny');
+  const go = (d) => { ri = Math.max(0, Math.min(KVARTER.length - 1, ri + d)); save.lastKv = KVARTER[ri].id; persist(); };
   return {
     name: 'map',
     draw(c, dt) {
       time += dt;
-      const W = ui.W, H = ui.H, room = ROOMS[ri], open = roomOpen(room), n = levelCount(room.id);
-      // bakgrund: glasväggen och golvet
-      c.fillStyle = '#bfe3ec'; c.fillRect(0, 0, W, H);
-      const wall = spr('glass_wall'), sky = spr('sky');
-      if (sky) for (let x = 0; x < W; x += sky.w) c.drawImage(sky.img, x, 0);
-      if (wall) for (let x = Math.round(W / 2 - wall.w / 2) % wall.w - wall.w; x < W; x += wall.w) draw(c, 'glass_wall', x, 0);
-      c.fillStyle = '#cfc8b8'; c.fillRect(0, 124, W, H);
-      if (spr('floor_a')) for (let y = 124, r = 0; y < H; y += 24, r++) for (let x = Math.round(W / 2) % 24 - 24, q = 0; x < W; x += 24, q++) draw(c, (q * 7 + r * 3) % 5 ? 'floor_a' : 'floor_b', x, y);
+      const W = ui.W, H = ui.H, kv = KVARTER[ri], open = kvOpen(kv), n = levelCount(kv.id);
+      c.fillStyle = '#22303f'; c.fillRect(0, 0, W, H);
       const y0 = ui.safeT + 3;
-      roundButton(c, 4, y0, 'back', () => G.goto('start'), { sound: 'close' });
-      roundButton(c, W - 28, y0, 'home', () => G.goto('house', room.id), { dot: pendingItems() > 0 });
-      // rummets skylt
-      const pw = Math.min(W - 12, 210), px = (W - pw) >> 1, py = y0 + 28;
-      nine(c, 'panel_paper', px, py, pw, 58);
-      const th = open ? 'thumb_' + room.id : 'thumb_locked';
-      draw(c, th, px + 6, py + 7) || (c.fillStyle = C.green, c.fillRect(px + 6, py + 7, 72, 44));
-      { const nf = tw(t(room.name), 'big') > pw - 90 ? 'med' : 'big'; text(c, fit(t(room.name), pw - 90, nf), px + 84, py + (nf === 'big' ? 8 : 11), { font: nf, color: C.ink }); }
-      icon(c, 's_star', px + 84, py + 27); text(c, `${roomStars(room.id)}/${n * 3}`, px + 96, py + 29, { font: 'small', color: C.green3 });
-      bar(c, px + 84, py + 40, pw - 94, roomSolved(room.id) / Math.max(1, n));
-      if (ri > 0) roundButton(c, px - 6, py + 62, 'arrow_l', () => { ri--; save.lastRoom = ROOMS[ri].id; ui.resetScroll('levels'); }, { sound: 'page' });
-      if (ri < ROOMS.length - 1) roundButton(c, px + pw - 18, py + 62, 'arrow_r', () => { ri++; save.lastRoom = ROOMS[ri].id; ui.resetScroll('levels'); }, { sound: 'page' });
-      // rumsprickar
-      ROOMS.forEach((r, i) => { c.fillStyle = i === ri ? C.terra : roomOpen(r) ? C.green : C.sand; c.fillRect(W / 2 - ROOMS.length * 5 + i * 10, py + 72, 6, 6); c.fillStyle = C.ink; c.fillRect(W / 2 - ROOMS.length * 5 + i * 10, py + 78, 6, 1); });
-      const gy = py + 90, gh = H - ui.safeB - gy - 6;
-      if (!open) {
-        nine(c, 'panel_paper', px, gy, pw, 96);
-        icon(c, 'lock', W / 2 - 8, gy + 10);
-        if (room.paid) { para(c, t('60 nya banor med kaktusen, som vill stå ifred i solen.'), px + 10, gy + 32, pw - 20, { align: 'center', color: C.ink }); button(c, W / 2 - 62, gy + 62, 124, 24, t('Öppna i butiken'), () => G.menus.show('shop', room.paid), { color: 'yellow', icon: 'shop', font: 'med' }); }
-        else { para(c, t('Öppnas vid {0} stjärnor. Du har {1}.', room.need, totalStars()), px + 10, gy + 34, pw - 20, { align: 'center', color: C.ink }); bar(c, px + 20, gy + 66, pw - 40, totalStars() / room.need); }
-        return;
-      }
-      // banorna
-      const cols = 5, cw = Math.floor((pw - 4) / cols), rows = Math.ceil(n / cols), rh = 38;
-      nine(c, 'panel_seed', px - 3, gy - 4, pw + 6, gh + 8);
-      const sc = ui.scroll('levels', px, gy + 4, pw, gh - 8, rows * rh);
-      if (!this.scrolled) { this.scrolled = true; const nl = Math.max(0, nextLevel(room.id)); sc.y = Math.max(0, Math.min(sc.max, Math.floor(nl / cols) * rh - rh)); }
-      ui.clip(c, px, gy + 4, pw, gh - 8);
+      // kvarterets skylt
+      const pw = Math.min(W - 12, 220), px = (W - pw) >> 1, py = y0 + 28;
+      const mapTop = py + 52, mp = spr('map_' + kv.id), mw = mp?.w || 264, mh = mp?.h || 360;
+      const avail = H - ui.safeB - mapTop - 4, sc = 1, mx = Math.round((W - mw) / 2), my = mapTop + Math.max(0, Math.floor((avail - mh) / 2));
+      if (mp) draw(c, 'map_' + kv.id, mx, my); else { c.fillStyle = '#3f5d78'; c.fillRect(mx, my, mw, mh); }
+      if (kv.id === 'storm' && Math.floor(time * 0.7) % 7 === 0) draw(c, 'lightning', mx + 180, my + 10, Math.floor(time * 10) % 3);
+      // noderna
+      const K = assets.kvarter?.[kv.id], nodes = K?.nodes?.length >= n ? K.nodes : defaultNodes(n), nl = nextLevel(kv.id);
       for (let i = 0; i < n; i++) {
-        const x = px + 2 + (i % cols) * cw + ((cw - 30) >> 1), y = gy + 6 + Math.floor(i / cols) * rh - Math.round(sc.y);
-        if (y < gy - rh || y > gy + gh) continue;
-        const st = levelStars(room.id, i), lo = levelOpen(room.id, i), nxt = lo && !st && nextLevel(room.id) === i;
-        button(c, x, y, 30, 26, lo ? String(i + 1) : '', () => G.goto('play', { room: room.id, index: i }), { color: st ? 'green' : nxt ? 'yellow' : 'cream', font: 'med', disabled: !lo, icon: lo ? null : 's_lock' });
-        if (st) for (let k = 0; k < st; k++) draw(c, 's_star', x + ((30 - st * 10) >> 1) + k * 10, y + 25);
-        if (nxt && Math.floor(time * 2) % 2) { c.strokeStyle = C.terra; c.lineWidth = 1; c.strokeRect(x - 0.5, y - 0.5, 31, 27); }
+        const [nx, ny] = nodes[i], x = mx + nx, y = my + ny;
+        const st = levelStars(kv.id, i), lo = open && levelOpen(kv.id, i), nxt = lo && i === nl;
+        if (nxt) draw(c, 'node_next', x - 13, y - 22, Math.floor(time * 6));
+        const nm = !lo ? 'node_lock' : st ? 'node_bloom' : 'node_gray';
+        draw(c, nm, x - 10, y - 18, Math.floor(time * 2 + i) % 2) || (c.fillStyle = !lo ? '#6c6964' : st ? '#ea7fa3' : '#938f87', c.fillRect(x - 9, y - 16, 18, 15));
+        text(c, String(i + 1), x, y - 28, { font: 'small', align: 'center', color: lo ? C.paper : C.grey, outline: C.ink });
+        if (st) for (let k = 0; k < st; k++) draw(c, 's_star', x - st * 5 + k * 10, y + 1);
+        if (lo) ui.hit(x - 14, y - 30, 28, 34, () => G.goto('play', { room: kv.id, index: i }), { sound: 'open' });
+        else if (open) ui.hit(x - 14, y - 30, 28, 34, () => { play('fel'); G.flash = { s: t('Klara taken före först.'), life: 1.6 }; }, { sound: false });
       }
-      ui.unclip(c);
+      if (!open) {
+        c.fillStyle = 'rgba(22,31,42,0.6)'; c.fillRect(mx, my, mw, mh);
+        const bw0 = Math.min(W - 24, 190), bx0 = (W - bw0) >> 1, byy = my + 110;
+        nine(c, 'panel_paper', bx0, byy, bw0, 96);
+        icon(c, 'lock', W / 2 - 8, byy + 8);
+        if (kv.paid) { para(c, t('30 extra svåra tak i åskvädret, med eget tema.'), bx0 + 10, byy + 28, bw0 - 20, { align: 'center', color: C.ink }); button(c, W / 2 - 64, byy + 62, 128, 24, t('Öppna i butiken'), () => G.menus.show('shop', kv.paid), { color: 'yellow', icon: 'shop', font: 'med' }); }
+        else { para(c, t('Öppnas vid {0} stjärnor. Du har {1}.', kv.need, totalStars()), bx0 + 10, byy + 30, bw0 - 20, { align: 'center', color: C.ink }); bar(c, bx0 + 20, byy + 66, bw0 - 40, totalStars() / kv.need); }
+      }
+      // rubriken
+      c.fillStyle = '#22303f'; c.fillRect(0, 0, W, mapTop - 2);
+      nine(c, 'panel_paper', px, py, pw, 46);
+      draw(c, open ? 'kv_' + kv.id : 'kv_locked', px + 5, py + 1) || (c.fillStyle = C.blue, c.fillRect(px + 5, py + 4, 60, 38));
+      { const nf = tw(t(kv.name), 'big') > pw - 90 ? 'med' : 'big'; text(c, fit(t(kv.name), pw - 86, nf), px + 82, py + 6, { font: nf, color: C.ink }); }
+      text(c, fit(t('Nytt: {0}', t(kv.partName)), pw - 86, 'small'), px + 82, py + 21, { font: 'small', color: C.green3 });
+      icon(c, 's_star', px + 82, py + 30); text(c, `${roomStars(kv.id)}/${n * 3}`, px + 94, py + 32, { font: 'small', color: C.ink });
+      bar(c, px + 132, py + 31, pw - 140, roomSolved(kv.id) / Math.max(1, n));
+      roundButton(c, 4, y0, 'back', () => G.goto('start'), { sound: 'close' });
+      const title = t('Stadskartan'), wT = tw(title, 'big') + 20;
+      nine(c, 'panel_wood', (W - wT) >> 1, y0, wT, 24, (cc, X, Y, W2, H2) => { cc.fillStyle = '#d07a45'; cc.fillRect(X, Y, W2, H2); });
+      text(c, title, W / 2, y0 + 6, { font: 'big', align: 'center', color: C.paper, shadow: C.warm });
+      roundButton(c, W - 28, y0, 'home', () => G.goto('house'), { dot: pendingItems() > 0 });
+      if (ri > 0) roundButton(c, 2, py + 11, 'arrow_l', () => go(-1), { sound: 'page' });
+      if (ri < KVARTER.length - 1) roundButton(c, W - 26, py + 11, 'arrow_r', () => go(1), { sound: 'page', dot: KVARTER.slice(ri + 1).some((k) => kvOpen(k) && nextLevel(k.id) >= 0 && !k.paid) });
+      KVARTER.forEach((r, i) => { c.fillStyle = i === ri ? C.sun : kvOpen(r) ? C.blue : '#6c6964'; c.fillRect(W / 2 - KVARTER.length * 5 + i * 10, mapTop - 6, 6, 3); });
     },
-    onRoom() { this.scrolled = false; },
+    swipe(dx) { go(dx < 0 ? 1 : -1); play('page'); },
   };
 }

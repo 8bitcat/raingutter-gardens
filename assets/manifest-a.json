@@ -1,0 +1,613 @@
+{
+ "sprites": {
+  "gutter": {
+   "file": "board/gutter.png",
+   "w": 16,
+   "h": 16,
+   "frames": 5,
+   "fps": 20
+  },
+  "gutter_fixed": {
+   "file": "board/gutter_fixed.png",
+   "w": 16,
+   "h": 16,
+   "frames": 2,
+   "fps": 1
+  },
+  "leaf_r": {
+   "file": "board/leaf_r.png",
+   "w": 16,
+   "h": 16,
+   "frames": 4,
+   "fps": 16
+  },
+  "leaf_l": {
+   "file": "board/leaf_l.png",
+   "w": 16,
+   "h": 16,
+   "frames": 4,
+   "fps": 16
+  },
+  "hatch": {
+   "file": "board/hatch.png",
+   "w": 16,
+   "h": 32,
+   "frames": 4,
+   "fps": 16
+  },
+  "spout": {
+   "file": "board/spout.png",
+   "w": 16,
+   "h": 16,
+   "frames": 4,
+   "fps": 12
+  },
+  "brick_a": {
+   "file": "board/brick_a.png",
+   "w": 16,
+   "h": 16
+  },
+  "brick_b": {
+   "file": "board/brick_b.png",
+   "w": 16,
+   "h": 16
+  },
+  "brick_c": {
+   "file": "board/brick_c.png",
+   "w": 16,
+   "h": 16
+  },
+  "brick_cap": {
+   "file": "board/brick_cap.png",
+   "w": 16,
+   "h": 16
+  },
+  "ledge": {
+   "file": "board/ledge.png",
+   "w": 16,
+   "h": 16
+  },
+  "slope_r": {
+   "file": "board/slope_r.png",
+   "w": 16,
+   "h": 16
+  },
+  "slope_l": {
+   "file": "board/slope_l.png",
+   "w": 16,
+   "h": 16
+  },
+  "roof_a": {
+   "file": "board/roof_a.png",
+   "w": 16,
+   "h": 16
+  },
+  "roof_b": {
+   "file": "board/roof_b.png",
+   "w": 16,
+   "h": 16
+  },
+  "roof_edge_l": {
+   "file": "board/roof_edge_l.png",
+   "w": 16,
+   "h": 16
+  },
+  "roof_edge_r": {
+   "file": "board/roof_edge_r.png",
+   "w": 16,
+   "h": 16
+  },
+  "hint_ring": {
+   "file": "board/hint_ring.png",
+   "w": 20,
+   "h": 20,
+   "frames": 4,
+   "fps": 6
+  },
+  "tap_ring": {
+   "file": "board/tap_ring.png",
+   "w": 20,
+   "h": 20,
+   "frames": 4,
+   "fps": 12
+  },
+  "tap_mark": {
+   "file": "board/tap_mark.png",
+   "w": 6,
+   "h": 6,
+   "frames": 2,
+   "fps": 2
+  },
+  "splash": {
+   "file": "board/splash.png",
+   "w": 10,
+   "h": 6,
+   "frames": 4,
+   "fps": 14
+  },
+  "spill": {
+   "file": "board/spill.png",
+   "w": 8,
+   "h": 8,
+   "frames": 4,
+   "fps": 10
+  },
+  "sky": {
+   "file": "bg/sky.png",
+   "w": 8,
+   "h": 300
+  },
+  "city_far": {
+   "file": "bg/city_far.png",
+   "w": 128,
+   "h": 90
+  },
+  "city_near": {
+   "file": "bg/city_near.png",
+   "w": 128,
+   "h": 120
+  },
+  "rain": {
+   "file": "bg/rain.png",
+   "w": 64,
+   "h": 64,
+   "frames": 4,
+   "fps": 14
+  },
+  "title_glint": {
+   "file": "bg/title_glint.png",
+   "w": 16,
+   "h": 16,
+   "frames": 4,
+   "fps": 10
+  },
+  "title_bg": {
+   "file": "bg/title_bg.png",
+   "w": 264,
+   "h": 460
+  },
+  "map_k1": {
+   "file": "map/map_k1.png",
+   "w": 264,
+   "h": 360
+  },
+  "kv_k1": {
+   "file": "map/kv_k1.png",
+   "w": 72,
+   "h": 44
+  },
+  "map_k2": {
+   "file": "map/map_k2.png",
+   "w": 264,
+   "h": 360
+  },
+  "kv_k2": {
+   "file": "map/kv_k2.png",
+   "w": 72,
+   "h": 44
+  },
+  "map_k3": {
+   "file": "map/map_k3.png",
+   "w": 264,
+   "h": 360
+  },
+  "kv_k3": {
+   "file": "map/kv_k3.png",
+   "w": 72,
+   "h": 44
+  },
+  "map_k4": {
+   "file": "map/map_k4.png",
+   "w": 264,
+   "h": 360
+  },
+  "kv_k4": {
+   "file": "map/kv_k4.png",
+   "w": 72,
+   "h": 44
+  },
+  "map_storm": {
+   "file": "map/map_storm.png",
+   "w": 264,
+   "h": 360
+  },
+  "kv_storm": {
+   "file": "map/kv_storm.png",
+   "w": 72,
+   "h": 44
+  },
+  "kv_locked": {
+   "file": "map/kv_locked.png",
+   "w": 72,
+   "h": 44
+  },
+  "node_gray": {
+   "file": "map/node_gray.png",
+   "w": 20,
+   "h": 18
+  },
+  "node_bloom": {
+   "file": "map/node_bloom.png",
+   "w": 20,
+   "h": 18,
+   "frames": 2,
+   "fps": 2
+  },
+  "node_lock": {
+   "file": "map/node_lock.png",
+   "w": 20,
+   "h": 18
+  },
+  "node_next": {
+   "file": "map/node_next.png",
+   "w": 26,
+   "h": 24,
+   "frames": 4,
+   "fps": 6
+  },
+  "lightning": {
+   "file": "map/lightning.png",
+   "w": 40,
+   "h": 120,
+   "frames": 3,
+   "fps": 12
+  },
+  "gh_room": {
+   "file": "greenhouse/gh_room.png",
+   "w": 264,
+   "h": 210
+  },
+  "gh_floor2": {
+   "file": "greenhouse/gh_floor2.png",
+   "w": 264,
+   "h": 130
+  },
+  "gh_floor2_locked": {
+   "file": "greenhouse/gh_floor2_locked.png",
+   "w": 264,
+   "h": 130
+  },
+  "plot": {
+   "file": "greenhouse/plot.png",
+   "w": 32,
+   "h": 18
+  },
+  "plot_empty_fx": {
+   "file": "greenhouse/plot_empty_fx.png",
+   "w": 32,
+   "h": 18,
+   "frames": 2,
+   "fps": 2
+  }
+ },
+ "kvarter": {
+  "k1": {
+   "bg": "map_k1",
+   "nodes": [
+    [
+     163,
+     332
+    ],
+    [
+     199,
+     303
+    ],
+    [
+     154,
+     281
+    ],
+    [
+     104,
+     270
+    ],
+    [
+     58,
+     249
+    ],
+    [
+     94,
+     222
+    ],
+    [
+     143,
+     211
+    ],
+    [
+     191,
+     197
+    ],
+    [
+     191,
+     166
+    ],
+    [
+     143,
+     151
+    ],
+    [
+     93,
+     141
+    ],
+    [
+     61,
+     112
+    ],
+    [
+     107,
+     92
+    ],
+    [
+     156,
+     81
+    ],
+    [
+     198,
+     56
+    ]
+   ]
+  },
+  "k2": {
+   "bg": "map_k2",
+   "nodes": [
+    [
+     144,
+     331
+    ],
+    [
+     95,
+     318
+    ],
+    [
+     69,
+     286
+    ],
+    [
+     115,
+     266
+    ],
+    [
+     164,
+     255
+    ],
+    [
+     207,
+     229
+    ],
+    [
+     166,
+     204
+    ],
+    [
+     116,
+     193
+    ],
+    [
+     68,
+     176
+    ],
+    [
+     82,
+     144
+    ],
+    [
+     130,
+     130
+    ],
+    [
+     179,
+     116
+    ],
+    [
+     189,
+     83
+    ],
+    [
+     142,
+     65
+    ],
+    [
+     93,
+     51
+    ]
+   ]
+  },
+  "k3": {
+   "bg": "map_k3",
+   "nodes": [
+    [
+     194,
+     322
+    ],
+    [
+     143,
+     302
+    ],
+    [
+     89,
+     290
+    ],
+    [
+     68,
+     258
+    ],
+    [
+     121,
+     241
+    ],
+    [
+     174,
+     230
+    ],
+    [
+     205,
+     200
+    ],
+    [
+     152,
+     182
+    ],
+    [
+     98,
+     172
+    ],
+    [
+     54,
+     146
+    ],
+    [
+     104,
+     123
+    ],
+    [
+     158,
+     113
+    ],
+    [
+     204,
+     87
+    ],
+    [
+     157,
+     62
+    ],
+    [
+     102,
+     50
+    ]
+   ]
+  },
+  "k4": {
+   "bg": "map_k4",
+   "nodes": [
+    [
+     89,
+     330
+    ],
+    [
+     74,
+     297
+    ],
+    [
+     113,
+     278
+    ],
+    [
+     158,
+     267
+    ],
+    [
+     198,
+     248
+    ],
+    [
+     182,
+     216
+    ],
+    [
+     140,
+     202
+    ],
+    [
+     96,
+     191
+    ],
+    [
+     59,
+     167
+    ],
+    [
+     90,
+     140
+    ],
+    [
+     131,
+     128
+    ],
+    [
+     176,
+     114
+    ],
+    [
+     195,
+     83
+    ],
+    [
+     156,
+     62
+    ],
+    [
+     113,
+     49
+    ]
+   ]
+  },
+  "storm": {
+   "bg": "map_storm",
+   "nodes": [
+    [
+     203,
+     329
+    ],
+    [
+     165,
+     313
+    ],
+    [
+     120,
+     308
+    ],
+    [
+     75,
+     301
+    ],
+    [
+     74,
+     282
+    ],
+    [
+     118,
+     275
+    ],
+    [
+     165,
+     270
+    ],
+    [
+     209,
+     260
+    ],
+    [
+     178,
+     244
+    ],
+    [
+     137,
+     239
+    ],
+    [
+     87,
+     233
+    ],
+    [
+     48,
+     218
+    ],
+    [
+     91,
+     208
+    ],
+    [
+     137,
+     203
+    ],
+    [
+     183,
+     197
+    ],
+    [
+     212,
+     180
+    ],
+    [
+     167,
+ 

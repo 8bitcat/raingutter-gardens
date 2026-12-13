@@ -1,20 +1,18 @@
 // Rutorna som ligger ovanpå scenerna: paus, löst!, regelboken, butiken, dagens belöning, vänner, inställningar,
-// fler spel, frågan om notiser och belöningsrutan. Allt ritat i växthusets eget formspråk (ui.js).
+// fler spel, frågan om notiser och belöningsrutan. Allt ritat i Drizzlewicks eget formspråk (ui.js).
 import { ui, C, text, tw, nine, button, roundButton, panel, bar, stars, dim, para, paraH, wrap, lineH, icon, fmtTime, fit } from './ui.js';
 import { draw, animFrame, spr } from './assets.js';
 import { play, isMuted, setMuted, isMusicOff, setMusicOff } from './sound.js';
 import { t, LANG, setLang } from './i18n.js';
-import { KIND_ID } from './puzzle.js';
-import { save, persist, resetSave, hintWait, ROOMS, totalStars, dayNo, dailyDone, HINT_MAX } from './state.js';
-import { PRODUCTS, ORDER, owns, hasKey } from './kop.js';
+import { save, persist, resetSave, KVARTER, totalStars, totalSolved, dayNo, dailyDone } from './state.js';
+import { PRODUCTS, ORDER, owns } from './kop.js';
 import { buy, restore, priceText, canBuy } from './shop.js';
 import { CARDS, MILESTONES, gv, giftReady, streakNow, claim, freezes, nextMilestone } from './gavor.js';
 import { askOnce, declineAsk, notisOn, setNotis, notisAvailable } from './notify.js';
 import { V, nameText, addFriend, removeFriend, loadFriends, hello } from './vanner.js';
-import { RULES } from './texts.js';
 import { MORE, moreUrl } from './more.js';
 import { APP_STORE_ID, VERSION, WEB } from './config.js';
-import { nextUnlock, knownKinds } from './house.js';
+import { nextUnlock } from './house.js';
 
 const openUrl = (u) => { try { window.open(u, '_blank'); } catch { /* ok */ } };
 
@@ -45,18 +43,18 @@ export function makeMenus(G) {
       const w = 150, h = 150, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Paus'), close);
       const b = (i, label, f, o = {}) => button(c, p.x + 6, p.y + 4 + i * 26, p.w - 12, 22, label, f, o);
       b(0, t('Fortsätt'), close);
-      b(1, t('Börja om banan'), () => { G.scene.restart?.(); M.hide(); }, { color: 'cream' });
+      b(1, t('Börja om taket'), () => { G.scene.restart?.(); M.hide(); }, { color: 'cream', icon: 'retry' });
       b(2, t('Inställningar'), () => M.show('settings'), { color: 'cream', icon: 'gear' });
-      b(3, t('Till växthuset'), () => { M.hide(); G.goto(G.scene?.spec?.daily !== undefined ? 'start' : 'map'); }, { color: 'terra', icon: 'home' });
+      b(3, t('Till kartan'), () => { M.hide(); G.goto(G.scene?.spec?.daily !== undefined ? 'start' : 'map', G.scene?.spec?.room); }, { color: 'terra', icon: 'city' });
     },
 
     win(c) {
       const r = arg, el = time - t0, w = PW(), nu = nextUnlock();
-      const h = 178 + (r.daily ? 26 : 0), [x, y0] = center(w, h), y = y0 + Math.round(Math.max(0, 1 - el * 4) * 40);
+      const h = 172 + (r.daily ? 26 : 0), [x, y0] = center(w, h), y = y0 + Math.round(Math.max(0, 1 - el * 4) * 40);
       dim(c, Math.min(0.45, el));
       const p = panel(c, x, y, w, h, null, null, 'panel_seed');
-      nine(c, 'ribbon', x + 18, y - 8, w - 36, 22, (cc, X, Y, W2, H2) => { cc.fillStyle = C.terra; cc.fillRect(X, Y, W2, H2); });
-      text(c, t('Löst!'), x + w / 2, y - 4, { font: 'big', align: 'center', color: C.paper, shadow: '#96402f' });
+      nine(c, 'ribbon', x + 14, y - 8, w - 28, 22, (cc, X, Y, W2, H2) => { cc.fillStyle = C.terra; cc.fillRect(X, Y, W2, H2); });
+      text(c, t('Taket räddat!'), x + w / 2, y - 4, { font: 'big', align: 'center', color: C.paper, shadow: '#6e2a2f' });
       // stjärnorna slår in en i taget
       const sx = x + w / 2 - 37;
       for (let i = 0; i < 3; i++) {
@@ -64,66 +62,59 @@ export function makeMenus(G) {
         if (on && !r['s' + i]) { r['s' + i] = 1; play('star'); }
         icon(c, 'star_big' + (on ? '' : '_empty'), sx + i * 25, y + 24 - (on && el < 0.5 + i * 0.3 ? 3 : 0));
       }
-      const info = r.hints ? t('{0} · {1} tips', fmtTime(r.secs), r.hints) : t('{0} · utan tips', fmtTime(r.secs));
-      text(c, info, x + w / 2, y + 55, { align: 'center', color: C.green3 });
-      // växthusets mätare: hur långt till nästa sak
-      let yy = y + 70;
+      const info = r.stars < 3 && r.cap ? t('Guldkannan: {0}/{1}', r.can, r.cap) : r.cap ? t('Guldkannan är full!') : t('Alla krukor blommar!');
+      text(c, info, x + w / 2, y + 55, { align: 'center', color: C.ink });
+      // fröna och nästa sort i växthuset
+      let yy = y + 68;
+      icon(c, 'seed', p.x, yy - 3);
+      text(c, r.seeds ? t('+{0} frön', r.seeds) : t('Inga nya frön (redan klarat)'), p.x + 18, yy + 1, { color: C.ink });
       if (nu) {
-        const label = r.gained ? t('+{0} till växthuset', r.gained * (hasKey() ? 2 : 1)) : t('Mitt växthus');
-        text(c, label, p.x + 2, yy, { font: 'small', color: C.ink });
-        text(c, nu.left > 0 ? t('{0} kvar', nu.left) : t('Nytt!'), p.x + p.w - 2, yy, { font: 'small', align: 'right', color: C.terra2 });
-        bar(c, p.x + 2, yy + 8, p.w - 4, nu.frac);
-        text(c, fit(t('Nästa: {0}', t(nu.name)), p.w - 4, 'small'), p.x + 2, yy + 19, { font: 'small', color: C.grey });
+        text(c, nu.left > 0 ? t('{0} kvar', nu.left) : t('Kan låsas upp!'), p.x + p.w - 2, yy + 1, { font: 'small', align: 'right', color: C.terra2 });
+        bar(c, p.x + 2, yy + 13, p.w - 4, nu.frac);
+        text(c, fit(t('Nästa sort i växthuset: {0}', t(nu.name)), p.w - 4, 'small'), p.x + 2, yy + 24, { font: 'small', color: C.ink });
       }
-      yy += 34;
+      yy += 36;
       const news = G.pendingItems();
-      if (news) { button(c, p.x + 4, yy, p.w - 8, 22, t('Nytt i växthuset!'), () => { M.hide(); G.goto('house'); }, { color: 'yellow', icon: 'home', dot: true }); yy += 26; }
+      if (news) { button(c, p.x + 4, yy, p.w - 8, 22, t('Skörda i växthuset'), () => { M.hide(); G.goto('house'); }, { color: 'green', icon: 'harvest', dot: true }); yy += 26; }
       if (r.daily) {
         button(c, p.x + 4, yy, (p.w - 12) >> 1, 22, t('Dela'), () => G.shareDaily(r), { color: 'blue', icon: 'share' });
-        button(c, p.x + 8 + ((p.w - 12) >> 1), yy, (p.w - 12) >> 1, 22, t('Vänner'), () => { M.hide(); G.afterWin(r, 'start'); if (!cur || cur === 'reward') M.show('friends'); }, { color: 'cream', icon: 'friends' });   // vänlistan över startskärmen: annars står man kvar på den lösta rabatten när listan stängs
+        button(c, p.x + 8 + ((p.w - 12) >> 1), yy, (p.w - 12) >> 1, 22, t('Vänner'), () => { M.hide(); G.afterWin(r, 'start'); if (!cur || cur === 'reward') M.show('friends'); }, { color: 'cream', icon: 'friends' });
         yy += 26;
-        button(c, p.x + 4, yy, p.w - 8, 24, t('Klar'), () => { M.hide(); G.afterWin(r, 'start'); }, {});
+        button(c, p.x + 4, yy, p.w - 8, 24, t('Klar'), () => { M.hide(); G.afterWin(r, 'start'); }, { color: 'yellow' });
       } else {
         const nxt = G.nextAfter(r.spec);
-        button(c, p.x + 4, yy, 38, 24, '', () => { M.hide(); G.afterWin(r, 'map'); }, { color: 'cream', icon: 'back' });
-        button(c, p.x + 46, yy, p.w - 50, 24, nxt ? t('Nästa bana') : t('Till kartan'), () => { M.hide(); G.afterWin(r, nxt ? 'next' : 'map'); }, { icon: nxt ? 'play' : null });
+        button(c, p.x + 4, yy, 38, 24, '', () => { M.hide(); G.afterWin(r, 'map'); }, { color: 'cream', icon: 'city' });
+        button(c, p.x + 46, yy, p.w - 50, 24, nxt ? t('Nästa tak') : t('Till kartan'), () => { M.hide(); G.afterWin(r, nxt ? 'next' : 'map'); }, { color: 'yellow', icon: nxt ? 'play' : null });
       }
       msgLine(c, p.x, y + h + 4, p.w);
     },
 
-    rules(c) {
-      dim(c);
-      const kinds = G.scene?.P?.kinds || knownKinds();
-      if (!kinds.includes(arg)) arg = kinds[0];
-      const R = RULES[arg], w = PW(), tx = 64;
-      const bodyH = R.rule.reduce((a, s) => a + paraH(t(s), w - 18 - tx - 4) + 5, 0);
-      const h = Math.max(118, 54 + bodyH) + 30, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Regelboken'), close, 'panel_note');
-      // växten, levande
-      nine(c, 'panel_dark', p.x + 2, p.y + 2, 54, 60, (cc, X, Y, W2, H2) => { cc.fillStyle = C.green3; cc.fillRect(X, Y, W2, H2); });
-      const nm = 'plant_' + KIND_ID[arg];
-      draw(c, 'soil_' + (R.icons[0] === 's_shade' ? 'shade' : 'sun') + '_a', p.x + 17, p.y + 28);
-      draw(c, nm, p.x + 17, p.y + 20, animFrame(nm, Math.floor(time / 3) % 2 ? 'happy' : 'idle', time));
-      text(c, t(R.name), p.x + tx, p.y + 2, { font: 'big', color: C.ink });
-      let ix = p.x + tx, yy = p.y + 20;
-      for (const nmI of R.icons) { const s = spr(nmI); draw(c, nmI, ix, yy + 8 - ((s?.h || 10) >> 1)); ix += (s?.w || 10) + 4; }
-      yy += 20;
-      for (const s of R.rule) { text(c, '•', p.x + tx - 7, yy, { color: C.terra2 }); yy += para(c, t(s), p.x + tx, yy, p.w - tx - 4, { color: C.ink }) + 5; }
-      // flikar: de andra växterna
-      const tw0 = 26, total = kinds.length * tw0, fx = Math.round(x + (w - total) / 2), fy = y + h - 34;
-      kinds.forEach((k, i) => {
-        const sel = k === arg, bx = fx + i * tw0;
-        nine(c, sel ? 'tab_sel' : 'tab', bx, fy, tw0 - 2, 24, (cc, X, Y, W2, H2) => { cc.fillStyle = sel ? C.sun : C.cream2; cc.fillRect(X, Y, W2, H2); });
-        draw(c, 'icon_' + KIND_ID[k], bx + 4, fy + 4) || text(c, k, bx + 8, fy + 8);
-        ui.hit(bx, fy, tw0 - 2, 24, () => { arg = k; }, { sound: 'page' });
-      });
+    lose(c) {
+      const r = arg, w = PW(), offer = r.tries >= 4 && totalSolved() >= 10 && !save.offered['rc_' + r.key] && !r.daily;
+      const h = offer ? 168 : 128, [x, y] = center(w, h);
+      dim(c, 0.35);
+      const p = panel(c, x, y, w, h, t('Nästan!'), null, 'panel_paper');
+      const left = r.pots.map((n, i) => n).length;
+      para(c, t('Plantorna fick inte nog med vatten. Vrid några bitar och försök igen.'), p.x, p.y + 2, p.w, { align: 'center', color: C.ink });
+      let yy = p.y + 34;
+      if (offer) {
+        nine(c, 'panel_seed', p.x, yy, p.w, 40, (cc, X, Y, W2, H2) => { cc.fillStyle = C.sun; cc.fillRect(X, Y, W2, H2); });
+        icon(c, 'raincoat', p.x + 5, yy + 4);
+        para(c, t('Fastnat? Regnrocken ger 10 tips och 300 frön.'), p.x + 24, yy + 5, p.w - 30, { font: 'small', color: C.ink, lh: 8 });
+        button(c, p.x + p.w - 58, yy + 20, 54, 17, priceText('raincoat') || t('Visa'), () => { save.offered['rc_' + r.key] = 1; persist(); M.show('shop', 'raincoat'); }, { color: 'yellow', font: 'small' });
+        yy += 46;
+      }
+      button(c, p.x, yy, (p.w - 4) >> 1, 24, t('Tips'), () => { M.hide(); G.scene.restart?.(); G.scene.hint?.(); }, { color: 'blue', icon: 'hint' });
+      button(c, p.x + ((p.w + 4) >> 1), yy, (p.w - 4) >> 1, 24, t('Försök igen'), () => { M.hide(); G.scene.restart?.(); }, { color: 'yellow', icon: 'retry' });
+      button(c, p.x + 20, yy + 28, p.w - 40, 20, t('Till kartan'), () => { M.hide(); G.goto(r.daily ? 'start' : 'map', r.spec?.room); }, { color: 'cream', font: 'med' });
     },
 
     shop(c) {
       dim(c);
-      const w = PW(), RH = (k) => (k === 'key' ? 64 : 50), h = 58 + ORDER.reduce((a, k) => a + RH(k), 0) + 44, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Butiken'), close, 'panel_seed');
+      const w = PW(), RH = (k) => (k === 'storm' ? 64 : 54), h = 58 + ORDER.reduce((a, k) => a + RH(k), 0) + 44, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Butiken'), close, 'panel_seed');
       let yy = p.y + 2;
       for (const k of ORDER) {
-        const pr = PRODUCTS[k], own = pr.once && owns(k), big = k === 'key', hl = arg === k, rowH = RH(k);
+        const pr = PRODUCTS[k], own = pr.once && owns(k), big = k === 'storm', hl = arg === k, rowH = RH(k);
         nine(c, big ? 'panel_wood' : 'panel_paper', p.x, yy, p.w, rowH - 4, (cc, X, Y, W2, H2) => { cc.fillStyle = big ? '#d9b48a' : C.paper; cc.fillRect(X, Y, W2, H2); });
         if (hl && Math.floor(time * 3) % 2) { c.strokeStyle = C.sun; c.lineWidth = 1; c.strokeRect(p.x + 0.5, yy + 0.5, p.w - 1, rowH - 5); }
         icon(c, pr.icon, p.x + 6, yy + 6);
@@ -152,7 +143,7 @@ export function makeMenus(G) {
       const fz = freezes();
       for (let i = 0; i < fz; i++) icon(c, 'snow', p.x + p.w - 17 - i * 15, p.y - 2);
       const nm = nextMilestone(n);
-      text(c, nm ? t('Dag {0}: {1}', nm.n, nm.rare ? t('en sällsynt kruka') : t('{0} tips', nm.tips)) : t('Du har alla svitens krukor!'), p.x + 21, p.y + 11, { font: 'small', color: C.green3 });
+      text(c, nm ? t('Dag {0}: {1}', nm.n, nm.seeds ? t('{0} frön', nm.seeds) : t('{0} tips', nm.tips)) : t('Du har klarat alla svitens mål!'), p.x + 21, p.y + 11, { font: 'small', color: C.green3 });
       // sju kort
       const cw = 30, gap = Math.floor((p.w - 4 * cw) / 3), ix = gv.ix % 7;
       CARDS.forEach((cd, i) => {
@@ -161,9 +152,9 @@ export function makeMenus(G) {
         const lift = today ? Math.round(Math.sin(time * 4) * 1.5) : 0;
         draw(c, taken ? 'card_taken' : today ? 'card_today' : cd.big ? 'card_big' : 'card', bx, by + lift) || (c.fillStyle = taken ? C.cream2 : today ? C.sun : C.cream, c.fillRect(bx, by, cw, 40));
         if (!taken) {
-          const ic = cd.mystery ? 'gift' : cd.tips && cd.grow ? 'trophy' : cd.tips ? 'drop' : 'star';
+          const ic = cd.mystery ? 'gift' : cd.tips && cd.seeds ? 'trophy' : cd.tips ? 'drop' : 'seed';
           icon(c, ic, bx + 7, by + 8 + lift);
-          text(c, cd.mystery ? '?' : cd.tips ? '+' + cd.tips : '+' + cd.grow, bx + 15, by + 27 + lift, { align: 'center', font: 'small', color: C.ink });
+          text(c, cd.mystery ? '?' : cd.tips ? '+' + cd.tips : '+' + cd.seeds, bx + 15, by + 27 + lift, { align: 'center', font: 'small', color: C.ink });
         }
         text(c, String(i + 1), bx + 3, by + 3 + lift, { font: 'small', color: taken ? C.grey : C.green3 });
       });
@@ -172,11 +163,10 @@ export function makeMenus(G) {
         const r = claim(); if (!r) return;
         play('gift');
         const bits = [];
-        if (r.tips) bits.push(t('{0} tips', r.tips)); if (r.grow) bits.push(t('+{0} till växthuset', r.grow));
-        say(bits.join(' · ') || t('En sällsynt kruka!'));
+        if (r.tips) bits.push(t('{0} tips', r.tips)); if (r.seeds) bits.push(t('+{0} frön', r.seeds));
+        say(bits.join(' • '));
         if (r.usedFreeze) M.reward({ icon: 'snow', title: t('Frysskyddet räddade sviten'), text: t('Du missade en dag, men sviten på {0} dagar är kvar.', r.streak) });
-        if (r.milestone) M.reward({ icon: 'streak', title: t('{0} dagar i rad!', r.streak), text: r.milestone.rare ? t('Fru Fernsby ger dig en sällsynt kruka till växthuset.') : t('Du får {0} extra tips.', r.milestone.tips) });
-        for (const k of [r.rare, r.rare2]) if (k) M.reward({ sprite: 'rare_' + k, title: t('En sällsynt kruka!'), text: t('Den står på hyllan i orangeriet.') });
+        if (r.milestone) M.reward({ icon: 'streak', title: t('{0} dagar i rad!', r.streak), text: r.milestone.seeds ? t('Wren ger dig {0} extra frön.', r.milestone.seeds) : t('Du får {0} extra tips.', r.milestone.tips) });
         G.st8Once?.('gava_tagen');
       }, { icon: 'gift' });
       else text(c, t('Kom tillbaka i morgon för nästa kort!'), p.x + p.w / 2, by + 8, { align: 'center', color: C.green3 });
@@ -189,9 +179,8 @@ export function makeMenus(G) {
         [t('Musik'), !isMusicOff(), () => setMusicOff(!isMusicOff()), 'music'],
         [t('Ljud'), !isMuted(), () => setMuted(!isMuted()), 'sound'],
         ...(notisAvailable() ? [[t('Notiser'), notisOn(), () => setNotis(!notisOn()), 'bell']] : []),
-        [t('Märk färdiga rader'), save.autoX, () => { save.autoX = !save.autoX; persist(); }, 'marker'],
       ];
-      const w = PW(), h = 40 + rows.length * 24 + 6 * 24 + 16, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Inställningar'), close);
+      const w = PW(), h = 40 + rows.length * 24 + 7 * 24 + 16, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Inställningar'), close);
       let yy = p.y + 2;
       for (const [label, on, f, ic] of rows) {
         icon(c, ic, p.x + 2, yy + 2);
@@ -202,6 +191,7 @@ export function makeMenus(G) {
       const b = (label, f, o = {}) => { button(c, p.x + 4, yy, p.w - 8, 20, label, f, { color: 'cream', font: 'med', ...o }); yy += 24; };
       b(LANG === 'sv' ? 'English' : 'Svenska', () => setLang(LANG === 'sv' ? 'en' : 'sv'), { icon: 'globe' });
       b(t('Fler spel från 8bitcat'), () => M.show('more'), { icon: 'more' });
+      b(t('Visa guiden igen'), () => { save.tut = {}; persist(); M.hide(); G.goto('play', { room: 'k1', index: 0 }); }, { icon: 'book' });
       b(t('Betygsätt spelet'), () => openUrl(`https://apps.apple.com/app/id${APP_STORE_ID}?action=write-review`), { icon: 'heart' });
       b(t('Återställ köp'), async () => { const r = await restore(); say(r === 'web' ? t('Köpen finns i iPhone-appen.') : r === 'error' ? t('Det gick inte att nå App Store.') : r > 0 ? t('Dina köp är tillbaka!') : t('Inga köp att återställa.')); if (r > 0) G.onBought(null); }, { icon: 'restore' });
       b(t('Integritet och support'), () => openUrl(WEB + 'privacy.html'), { icon: 'info' });
@@ -213,7 +203,7 @@ export function makeMenus(G) {
     confirm(c) {
       dim(c);
       const w = 170, h = 110, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Börja om?'), close);
-      para(c, t('Alla stjärnor och hela växthuset försvinner. Köp och sviten finns kvar.'), p.x, p.y + 2, p.w, { align: 'center', color: C.ink });
+      para(c, t('Alla stjärnor, frön och hela växthuset försvinner. Köp och sviten finns kvar.'), p.x, p.y + 2, p.w, { align: 'center', color: C.ink });
       button(c, p.x, p.y + p.h - 24, (p.w - 4) >> 1, 22, t('Nej'), close, {});
       button(c, p.x + ((p.w + 4) >> 1), p.y + p.h - 24, (p.w - 4) >> 1, 22, t('Börja om'), () => { resetSave(); M.hide(); G.goto('start'); }, { color: 'terra' });
     },
@@ -250,7 +240,7 @@ export function makeMenus(G) {
       // listan
       const top = p.y + 36, lh = 22, listH = p.h - 36 - 54;
       const list = V.lista || [];
-      if (!list.length) para(c, fr.loading ? t('Hämtar …') : t('Lägg till en vän med hens vänkod, så ser ni varandras tid på dagens rabatt.'), p.x + 4, top + 8, p.w - 8, { align: 'center', color: C.green3 });
+      if (!list.length) para(c, fr.loading ? t('Hämtar …') : t('Lägg till en vän med vänkoden, så ser ni varandras tid på dagens skur.'), p.x + 4, top + 8, p.w - 8, { align: 'center', color: C.green3 });
       const sc = ui.scroll('friends', p.x, top, p.w, listH, list.length * lh);
       ui.clip(c, p.x, top, p.w, listH);
       list.forEach((f, i) => {
@@ -291,9 +281,9 @@ export function makeMenus(G) {
 
     notis(c) {
       dim(c);
-      const w = PW(), s = t('Ska jag säga till när dagens rabatt är sådd? Högst en påminnelse om dagen.'), h = 74 + paraH(s, w - 70), [x, y] = center(w, h);
+      const w = PW(), s = t('Ska jag säga till när det regnar på ett nytt tak och när växthuset är moget? Högst två påminnelser om dagen.'), h = 74 + paraH(s, w - 70), [x, y] = center(w, h);
       nine(c, 'bubble', x, y, w, h); ui.block(x, y, w, h);
-      draw(c, 'fernsby_face_happy', x + 6, y + 8);
+      draw(c, 'wren_face_happy', x + 6, y + 8);
       para(c, s, x + 52, y + 10, w - 62, { color: C.ink });
       button(c, x + 8, y + h - 30, (w - 22) >> 1, 22, t('Inte nu'), () => { declineAsk(); M.hide(); }, { color: 'cream', font: 'med' });
       button(c, x + 14 + ((w - 22) >> 1), y + h - 30, (w - 22) >> 1, 22, t('Ja tack'), () => { M.hide(); askOnce(); }, { icon: 'bell', font: 'med' });
@@ -301,12 +291,11 @@ export function makeMenus(G) {
 
     nohints(c) {
       dim(c);
-      const w = 176, offer = save.wins >= 15, h = offer ? 124 : 96, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Tipsen är slut'), close);
-      icon(c, 'drop', p.x + p.w / 2 - 8, p.y);
-      const ms = hintWait();
-      para(c, t('Ett nytt tips om {0}. Du får högst {1} gratis åt gången.', fmtTime(Math.ceil(ms / 1000)), HINT_MAX), p.x, p.y + 20, p.w, { align: 'center', color: C.ink });
-      if (offer) button(c, p.x + 6, p.y + p.h - 50, p.w - 12, 22, t('Vattenkanna: 15 tips'), () => M.show('shop', 'can'), { color: 'yellow', icon: 'can', font: 'med' });
-      button(c, p.x + 30, p.y + p.h - 24, p.w - 60, 22, t('Okej'), close, { font: 'med' });
+      const w = 180, offer = totalSolved() >= 10, h = offer ? 132 : 104, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Tipsen är slut'), close);
+      icon(c, 'hint', p.x + p.w / 2 - 8, p.y);
+      para(c, t('Regnliljor i växthuset och dagens gåva ger nya tips.'), p.x, p.y + 20, p.w, { align: 'center', color: C.ink });
+      if (offer) button(c, p.x + 6, p.y + p.h - 50, p.w - 12, 22, t('Regnrock: 10 tips'), () => M.show('shop', 'raincoat'), { color: 'yellow', icon: 'raincoat', font: 'med' });
+      button(c, p.x + 30, p.y + p.h - 24, p.w - 60, 22, t('Till växthuset'), () => { M.hide(); G.goto('house'); }, { font: 'med', color: 'green', icon: 'home' });
     },
 
     reward(c) {
@@ -316,7 +305,7 @@ export function makeMenus(G) {
       // glitter
       for (let i = 0; i < 6; i++) { const a = i * 1.05 + time * 0.8, rr = 34 + Math.sin(time * 2 + i) * 4; draw(c, 'sparkle', x + w / 2 + Math.cos(a) * rr - 4, y + 34 + Math.sin(a) * 18 - 4, Math.floor(time * 6 + i)); }
       const bob = Math.round(Math.max(0, 1 - el * 3) * -10);
-      if (r.sprite) { const s = spr(r.sprite); if (s) draw(c, r.sprite, x + ((w - s.w) >> 1), y + 44 - s.h + bob, Math.floor(time * (s.fps || 4))); }
+      if (r.sprite) { const s = spr(r.sprite); if (s) draw(c, r.sprite, x + ((w - s.w) >> 1), y + 44 - s.h + bob, r.frame ?? Math.floor(time * (s.fps || 4))); }
       else icon(c, r.icon || 'gift', x + w / 2 - 8, y + 22 + bob);
       { const tf = tw(r.title, 'big') > w - 12 ? 'med' : 'big'; text(c, fit(r.title, w - 12, tf), x + w / 2, y + (tf === 'big' ? 52 : 55), { font: tf, align: 'center', color: C.ink }); }
       para(c, r.text || '', p.x, y + 70, p.w, { align: 'center', color: C.green3 });

@@ -1,111 +1,159 @@
-// Det egna växthuset (metan): rummen fylls med saker när stjärnorna blir fler. Här finns också reglerna för vad
-// som är upplåst (rum, saker, växter), som menyerna och kartan använder.
-import { ui, C, text, tw, nine, button, roundButton, bar, icon, fit, para } from './ui.js';
-import { assets, draw, drawFoot, animFrame, spr } from './assets.js';
+// Wrens växthus högst upp i staden (metan): frön från taken planteras i lådor och växer i verklig tid. Mogna plantor
+// skördas för fler frön (regnliljan ger tips). En rad sorter syns överst och låses upp med frön. Köpet
+// «Växthusvåning» ger sex lådor till och dubbel växttakt. Notisen «dina solrosor har blommat» planeras i notify.js
+// (ripeAt).
+import { ui, C, text, tw, nine, button, roundButton, bar, icon, fit, para, fmtTime } from './ui.js';
+import { assets, draw, drawFoot, spr } from './assets.js';
 import { play, music } from './sound.js';
 import { t } from './i18n.js';
-import { save, persist, ROOMS, totalStars } from './state.js';
-import { roomOwned, hasKey } from './kop.js';
+import { save, persist } from './state.js';
+import { owns, roomOwned } from './kop.js';
 
-export const roomOpen = (r) => (r.paid ? roomOwned(r.paid) : totalStars() >= r.need);
-// sak nummer g (0, 1, 2 … genom alla rum) låses upp vid så här mycket tillväxt
-export const threshold = (g) => Math.round(2 + g * 3 + g * g * 0.12);
-export function allItems() {
-  const out = []; let g = 0;
-  for (const r of ROOMS) for (const it of assets.rooms[r.id]?.items || []) out.push({ ...it, room: r, key: r.id + ':' + it.id, th: threshold(g++) });
-  return out;
+const MIN = 60000;
+// sorterna i den ordning de låses upp: pris att låsa upp, pris att plantera, växttid (min), skörd (frön), tips
+export const SPECIES = [
+  { id: 'sunflower', name: 'Solros', plural: 'solrosor', unlock: 0, cost: 10, min: 20, yield: 30 },
+  { id: 'tomato', name: 'Tomat', plural: 'tomater', unlock: 60, cost: 20, min: 60, yield: 70 },
+  { id: 'rose', name: 'Ros', plural: 'rosor', unlock: 150, cost: 30, min: 120, yield: 120 },
+  { id: 'rainlily', name: 'Regnlilja', plural: 'regnliljor', unlock: 200, cost: 40, min: 240, yield: 40, hints: 2 },
+  { id: 'lavender', name: 'Lavendel', plural: 'lavendlar', unlock: 320, cost: 40, min: 240, yield: 200 },
+  { id: 'pumpkin', name: 'Pumpa', plural: 'pumpor', unlock: 550, cost: 60, min: 480, yield: 360 },
+  { id: 'moonflower', name: 'Månblomma', plural: 'månblommor', unlock: 900, cost: 80, min: 720, yield: 560 },
+];
+const SP = Object.fromEntries(SPECIES.map((s) => [s.id, s]));
+export const plotCount = () => (roomOwned('floor') ? 12 : 6);
+const speed = () => (plotCount() > 6 ? 2 : 1);
+const plots = () => { while (save.plots.length < 12) save.plots.push(null); return save.plots; };
+// en planta: { s: sort, t0: planterad (ms), d: växttid (ms) }
+export const ripe = (p, now = Date.now()) => !!p && now >= p.t0 + p.d;
+export const growth = (p, now = Date.now()) => (p ? Math.max(0, Math.min(1, (now - p.t0) / p.d)) : 0);
+export const ripeCount = (now = Date.now()) => plots().slice(0, plotCount()).filter((p) => ripe(p, now)).length;
+export const pendingItems = () => ripeCount();
+// nästa planta som mognar (för notisen)
+export function ripeAt(now = Date.now()) {
+  const g = plots().filter((p) => p && p.t0 + p.d > now).sort((a, b) => a.t0 + a.d - (b.t0 + b.d))[0];
+  return g ? { t: g.t0 + g.d, plural: SP[g.s].plural } : null;
 }
-const got = (it) => save.growth >= it.th && roomOpen(it.room);
+export const freePlots = () => plots().slice(0, plotCount()).filter((p) => !p).length;
+// närmaste mål i valraden (visas efter ett klarat tak)
 export function nextUnlock() {
-  const items = allItems().filter((it) => roomOpen(it.room));
-  const nx = items.find((it) => !got(it));
+  const nx = SPECIES.find((s) => !save.unlocked.includes(s.id));
   if (!nx) return null;
-  const prev = items.filter((it) => it.th < nx.th).reduce((a, it) => Math.max(a, it.th), 0);
-  return { name: nx.sv, item: nx, left: nx.th - save.growth, frac: (save.growth - prev) / Math.max(1, nx.th - prev) };
+  return { name: nx.name, left: Math.max(0, nx.unlock - save.seeds), frac: Math.min(1, save.seeds / nx.unlock), sp: nx };
 }
-const placedSet = () => (save.placed ||= {});
-export const pendingItems = () => allItems().filter((it) => got(it) && !placedSet()[it.key]).length;
-export function knownKinds() { let s = ''; for (const r of ROOMS) if (roomOpen(r)) s += r.plants; return [...s]; }
+export function plant(i, sid, now = Date.now()) {
+  const s = SP[sid]; if (!s || plots()[i] || save.seeds < s.cost) return false;
+  save.seeds -= s.cost; plots()[i] = { s: sid, t0: now, d: Math.round(s.min * MIN / speed()) }; persist(); return true;
+}
+export function harvest(i, now = Date.now()) {
+  const p = plots()[i]; if (!ripe(p, now)) return null;
+  const s = SP[p.s]; plots()[i] = null;
+  save.seeds += s.yield; save.hints += s.hints || 0; save.harvests = (save.harvests | 0) + 1; persist();
+  return { seeds: s.yield, hints: s.hints || 0, s };
+}
+export function unlockSpecies(sid) {
+  const s = SP[sid]; if (!s || save.unlocked.includes(sid) || save.seeds < s.unlock) return false;
+  save.seeds -= s.unlock; save.unlocked.push(sid); save.sel = sid; persist(); return true;
+}
 
-export function makeHouse(G, startRoom = null) {
+export function makeHouse(G) {
   let time = 0, toast = null;
-  const fresh = allItems().filter((it) => got(it) && !placedSet()[it.key]);
-  let ri = Math.max(0, ROOMS.findIndex((r) => r.id === (startRoom || fresh[0]?.room.id || save.lastRoom || 'orangery')));
-  const drops = new Map();          // key → tiden då saken ställdes ut (för studsen)
-  let nextDrop = 0.6;
-  const fern = { x: 90, dir: 1, mode: 'walk', t0: 0 };
-  const flies = [0, 1, 2].map((i) => ({ x: 40 + i * 70, y: 60 + i * 20, ph: i * 2.1, s: i % 2 ? 'butterfly_a' : 'butterfly_b' }));
-  const say = (s) => { toast = { s, life: 2.4 }; };
-  music('meny');
+  const fx = [];                       // frön som flyger upp vid skörd
+  const wren = { x: 60, dir: 1, mode: 'walk', t0: 0 };
+  const say = (s) => { toast = { s, life: 2.6 }; };
+  if (!save.sel || !save.unlocked.includes(save.sel)) save.sel = 'sunflower';
+  music('vaxthus');
+  G.st8Once?.('vaxthus_oppnat');
 
   return {
     name: 'house',
     draw(c, dt) {
       time += dt;
-      const W = ui.W, H = ui.H, room = ROOMS[ri], open = roomOpen(room), R = assets.rooms[room.id] || { items: [] };
-      const top = ui.safeT + 30, bg = spr('room_' + room.id), rw = bg?.w || 264, rh = bg?.h || 220, ox = Math.round((W - rw) / 2);
+      const now = Date.now(), W = ui.W, H = ui.H, two = plotCount() > 6;
       c.fillStyle = C.ink; c.fillRect(0, 0, W, H);
-      if (bg) draw(c, 'room_' + room.id, ox, top); else { c.fillStyle = C.sky; c.fillRect(0, top, W, rh - 70); c.fillStyle = '#b7b0a2'; c.fillRect(0, top + rh - 70, W, 70); }
-      // sakerna i rummet: ställ ut de nya en i taget
-      const items = allItems().filter((it) => it.room.id === room.id);
-      if (open) {
-        nextDrop -= dt;
-        const nw = items.find((it) => got(it) && !placedSet()[it.key]);
-        if (nw && nextDrop <= 0) { placedSet()[nw.key] = 1; persist(); drops.set(nw.key, time); nextDrop = 1.1; play('pot'); say(t('Nytt: {0}', t(nw.sv))); }
-      }
-      const list = [];
-      for (const it of items) {
-        if (got(it) && placedSet()[it.key]) list.push({ y: it.y, s: it.sprite, x: it.x, it });
-        else if (it.before) list.push({ y: it.y, s: it.before, x: it.x, it, old: true });
-      }
-      if (room.id === 'orangery') (R.rare_slots || []).forEach((sl, i) => { if (save.rare.includes(i + 1)) list.push({ y: sl[1], s: 'rare_' + (i + 1), x: sl[0], rare: i + 1 }); });
-      // fru Fernsby går omkring och vattnar ibland
-      if (open && spr('fernsby')) {
-        if (fern.mode === 'walk') { fern.x += fern.dir * 14 * dt; if (fern.x > rw - 70) fern.dir = -1; if (fern.x < 70) fern.dir = 1; if (time - fern.t0 > 5 + (ri % 3)) { fern.mode = Math.random() < 0.6 ? 'water' : 'idle'; fern.t0 = time; if (fern.mode === 'water') play('water'); } }
-        else if (time - fern.t0 > (fern.mode === 'water' ? 1.6 : 2.5)) { fern.mode = 'walk'; fern.t0 = time; }
-        list.push({ y: rh - 4, fern: true });
-      }
-      // sakerna ritas i manifestets ordning (tecknarens lagerordning), inte sorterade på y
-      for (const o of list) {
-        if (o.fern) { drawFoot(c, 'fernsby', ox + Math.round(fern.x), top + o.y, animFrame('fernsby', fern.mode, time - fern.t0), fern.dir < 0); continue; }
-        const s = spr(o.s); if (!s) continue;
-        const dr = drops.get(o.it?.key), el = dr !== undefined ? time - dr : 9;
-        const dy = el < 0.35 ? Math.round((1 - el / 0.35) ** 2 * -26) : el < 0.5 ? -2 : 0;
-        drawFoot(c, o.s, ox + o.x, top + o.y + dy, Math.floor(time * (s.fps || 4)));
-        if (el < 0.9 && el > 0.3) for (let k = 0; k < 3; k++) draw(c, 'sparkle', ox + o.x - 12 + k * 9, top + o.y - s.h + (k % 2) * 8, Math.floor((el - 0.3) * 8));
-        ui.hit(ox + o.x - (s.w >> 1), top + o.y - s.h, s.w, s.h, () => say(o.rare ? t('Sällsynt kruka') : o.old ? t('Behöver lagas: {0}', t(o.it.sv)) : t(o.it.sv)), { sound: 'click' });
-      }
-      if (open) for (const f of flies) { const x = ox + f.x + Math.sin(time * 0.5 + f.ph) * 50, y = top + f.y + Math.sin(time * 1.3 + f.ph) * 14; draw(c, f.s, x, y, Math.floor(time * 8)); }
-      if (!open) {
-        c.fillStyle = 'rgba(22,40,31,0.6)'; c.fillRect(0, top, W, rh);
-        icon(c, 'lock', W / 2 - 8, top + 70);
-        if (room.paid) { para(c, t('60 nya banor med kaktusen, som vill stå ifred i solen.'), W / 2 - 80, top + 94, 160, { align: 'center', color: C.cream }); button(c, W / 2 - 60, top + 130, 120, 24, t('Öppna i butiken'), () => G.menus.show('shop', room.paid), { color: 'yellow', icon: 'shop', font: 'med' }); }
-        else para(c, t('Öppnas vid {0} stjärnor. Du har {1}.', room.need, totalStars()), W / 2 - 80, top + 94, 160, { align: 'center', color: C.cream });
-      }
-      // kanterna utanför rummet
-      c.fillStyle = C.ink; c.fillRect(0, top + rh, W, H - top - rh);
-      nine(c, 'panel_wood', -8, top + rh - 2, W + 16, 12, (cc, X, Y, W2, H2) => { cc.fillStyle = '#94683f'; cc.fillRect(X, Y, W2, H2); });
       // rubrikraden
       const y0 = ui.safeT + 3;
+      // valraden: sorterna (låsta visar priset)
+      const rowY = y0 + 28;
+      // våningarna
+      const gh = assets.greenhouse || {}, r1 = spr('gh_room'), r2 = spr(two ? 'gh_floor2' : 'gh_floor2_locked');
+      const rw = r1?.w || 264, ox = Math.round((W - rw) / 2);
+      const top2 = rowY + 44, h2 = r2?.h || 130, top1 = top2 + h2, h1 = r1?.h || 210;
+      if (r2) draw(c, two ? 'gh_floor2' : 'gh_floor2_locked', ox, top2); else { c.fillStyle = '#2b4257'; c.fillRect(0, top2, W, h2); }
+      if (r1) draw(c, 'gh_room', ox, top1); else { c.fillStyle = '#3f5d78'; c.fillRect(0, top1, W, h1); }
+      const spots = [...(gh.floor1 || [[60, 170], [132, 170], [204, 170], [60, 200], [132, 200], [204, 200]]).map(([x, y]) => [ox + x, top1 + y]),
+        ...(gh.floor2 || [[40, 112], [76, 112], [112, 112], [152, 112], [188, 112], [224, 112]]).map(([x, y]) => [ox + x, top2 + y])];
+      // lådorna
+      const n = plotCount();
+      spots.forEach(([fx0, fy], i) => {
+        if (i >= n) return;
+        const p = plots()[i], pw = 32, ph = 18, px = fx0 - (pw >> 1), py = fy - ph;
+        draw(c, 'plot', px, py) || (c.fillStyle = '#734f31', c.fillRect(px, py, pw, ph));
+        if (!p) { if (Math.floor(time * 2 + i) % 2) draw(c, 'plot_empty_fx', px, py, 0); }
+        else {
+          const g = growth(p, now), r = g >= 1, fr = r ? 3 + (Math.floor(time * 2 + i) % 2) : Math.min(2, Math.floor(g * 3));
+          drawFoot(c, 'gplant_' + p.s, fx0, py + 6, fr) || (c.fillStyle = r ? C.sun : C.green, c.fillRect(fx0 - 4, py - 10 - g * 10, 8, 10 + g * 10));
+          if (!r) { const w0 = 26; c.fillStyle = 'rgba(22,31,42,0.7)'; c.fillRect(fx0 - 13, py + ph + 1, w0, 7); c.fillStyle = '#62b4e6'; c.fillRect(fx0 - 12, py + ph + 2, Math.round((w0 - 2) * g), 5); }
+          else if (Math.floor(time * 3) % 2) draw(c, 'sparkle', fx0 + 6, py - 26, Math.floor(time * 6));
+        }
+        ui.hit(px - 2, py - 26, pw + 4, ph + 34, () => {
+          const q = plots()[i];
+          if (!q) {
+            const s = SP[save.sel];
+            if (save.seeds < s.cost) { play('fel'); say(t('Du behöver {0} frön. Klara fler tak!', s.cost)); return; }
+            plant(i, save.sel); play('plant'); say(t('{0} planterad. Klar om {1}.', t(s.name), fmtLeft(s.min * MIN / speed())));
+            G.st8Once?.('forsta_plantering');
+            if (!freePlots() && !owns('floor') && !save.offered.floor && save.wins >= 10) { save.offered.floor = 1; persist(); G.menus.show('shop', 'floor'); }
+          } else if (ripe(q)) {
+            const h = harvest(i); play('harvest');
+            for (let k = 0; k < 6; k++) fx.push({ x: fx0, y: py - 10, vx: (k - 2.5) * 12, vy: -50 - k * 6, life: 1 });
+            say(h.hints ? t('+{0} frön och {1} tips!', h.seeds, h.hints) : t('+{0} frön!', h.seeds));
+            G.st8Once?.('forsta_skord');
+          } else { play('click'); const ms = q.t0 + q.d - now; say(t('{0}: klar om {1}', t(SP[q.s].name), fmtLeft(ms))); }
+        }, { sound: false });
+      });
+      if (!two) {
+        button(c, W / 2 - 66, top2 + h2 / 2 - 12, 132, 24, t('Bygg en våning till'), () => G.menus.show('shop', 'floor'), { color: 'yellow', icon: 'floor', font: 'med' });
+      }
+      // Wren går omkring på bottenvåningen
+      if (spr('wren')) {
+        if (wren.mode === 'walk') { wren.x += wren.dir * 12 * dt; if (wren.x > rw - 40) wren.dir = -1; if (wren.x < 40) wren.dir = 1; if (time - wren.t0 > 6) { wren.mode = 'idle'; wren.t0 = time; } }
+        else if (time - wren.t0 > 3) { wren.mode = 'walk'; wren.t0 = time; }
+        drawFoot(c, 'wren', ox + Math.round(wren.x), top1 + h1 - 8, animFrameSafe('wren', wren.mode, time - wren.t0), wren.dir < 0);
+      }
+      // flygande frön
+      for (const f of fx) { f.life -= dt; f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 160 * dt; if (f.life > 0) draw(c, 'seed_fx', f.x, f.y, Math.floor(time * 10)) || (c.fillStyle = C.sun, c.fillRect(f.x, f.y, 2, 2)); }
+      for (let i = fx.length - 1; i >= 0; i--) if (fx[i].life <= 0) fx.splice(i, 1);
+      // nedtill: utanför rummet
+      c.fillStyle = C.ink; c.fillRect(0, top1 + h1, W, H - top1 - h1);
+      // valraden
+      c.fillStyle = C.ink; c.fillRect(0, 0, W, top2);
+      const sw = 30, gap = Math.max(1, Math.floor((W - 8 - SPECIES.length * sw) / (SPECIES.length - 1))), tot = SPECIES.length * sw + (SPECIES.length - 1) * gap, sx = (W - tot) >> 1;
+      SPECIES.forEach((s, i) => {
+        const x = sx + i * (sw + gap), own = save.unlocked.includes(s.id), sel = save.sel === s.id;
+        draw(c, sel ? 'slot_sel' : 'slot', x, rowY) || (c.fillStyle = sel ? C.sun : C.cream2, c.fillRect(x, rowY, sw, 36));
+        if (own) { draw(c, 'icon_g_' + s.id, x + 7, rowY + 4) || draw(c, 'icon_' + s.id, x + 7, rowY + 4); text(c, String(s.cost), x + sw / 2, rowY + 25, { font: 'small', align: 'center', color: C.ink }); }
+        else { icon(c, 's_lock', x + 10, rowY + 5); text(c, String(s.unlock), x + sw / 2, rowY + 25, { font: 'small', align: 'center', color: save.seeds >= s.unlock ? C.green3 : C.grey }); }
+        ui.hit(x, rowY, sw, 36, () => {
+          if (own) { save.sel = s.id; persist(); play('click'); say(t('{0}: {1} min, ger {2} frön', t(s.name), Math.round(s.min / speed()), s.yield) + (s.hints ? t(' och {0} tips', s.hints) : '')); }
+          else if (unlockSpecies(s.id)) { play('kvarter'); G.menus.reward({ sprite: 'gplant_' + s.id, frame: 3, title: t('Ny sort: {0}', t(s.name)), text: s.hints ? t('Regnliljan ger tips när du skördar den.') : t('Plantera den i en ledig låda.') }); }
+          else { play('fel'); say(t('{0} kostar {1} frön att låsa upp.', t(s.name), s.unlock)); }
+        }, { sound: false });
+      });
       roundButton(c, 4, y0, 'back', () => G.goto('start'), { sound: 'close' });
-      const title = t(room.name), wT = tw(title, 'big') + 20;
-      nine(c, 'panel_wood', (W - wT) >> 1, y0, wT, 24, (cc, X, Y, W2, H2) => { cc.fillStyle = '#b98d62'; cc.fillRect(X, Y, W2, H2); });
+      const title = t('Växthuset'), wT = tw(title, 'big') + 20;
+      nine(c, 'panel_wood', (W - wT) >> 1, y0, wT, 24, (cc, X, Y, W2, H2) => { cc.fillStyle = '#d07a45'; cc.fillRect(X, Y, W2, H2); });
       text(c, title, W / 2, y0 + 6, { font: 'big', align: 'center', color: C.paper, shadow: C.warm });
-      roundButton(c, W - 28, y0, 'play', () => G.goto('map', room.id), {});
-      // byt rum
-      const ay = top + rh / 2 - 12;
-      if (ri > 0) roundButton(c, 2, ay, 'arrow_l', () => { ri--; save.lastRoom = ROOMS[ri].id; nextDrop = 0.5; }, { sound: 'page' });
-      if (ri < ROOMS.length - 1) roundButton(c, W - 26, ay, 'arrow_r', () => { ri++; save.lastRoom = ROOMS[ri].id; nextDrop = 0.5; }, { sound: 'page', dot: fresh.some((it) => ROOMS.indexOf(it.room) > ri && !placedSet()[it.key]) });
-      // tillväxten
-      const py = top + rh + 14, pw = Math.min(W - 12, 210), px = (W - pw) >> 1, nu = (() => { const n = nextUnlock(); return n; })();
-      nine(c, 'panel_paper', px, py, pw, 52);
-      icon(c, 'star', px + 6, py + 5);
-      text(c, t('Tillväxt: {0}', save.growth) + (hasKey() ? ' (×2)' : ''), px + 25, py + 9, { color: C.ink });
-      const have = items.filter((it) => got(it)).length;
-      text(c, `${have}/${items.length || 12}`, px + pw - 8, py + 9, { align: 'right', color: C.green3 });
-      if (nu) { bar(c, px + 8, py + 23, pw - 16, nu.frac); text(c, fit(t('Nästa: {0} – {1} kvar', t(nu.name), nu.left), pw - 16, 'small'), px + 8, py + 36, { font: 'small', color: C.grey }); }
-      else text(c, t('Allt i de öppna rummen är på plats!'), px + 8, py + 30, { font: 'small', color: C.green3 });
-      if (toast) { toast.life -= dt; if (toast.life <= 0) toast = null; else { const w0 = Math.min(W - 8, tw(toast.s) + 16); nine(c, 'panel_dark', (W - w0) >> 1, top + rh - 30, w0, 17, (cc, X, Y, W2, H2) => { cc.fillStyle = C.ink; cc.fillRect(X, Y, W2, H2); }); text(c, toast.s, W >> 1, top + rh - 25, { align: 'center', color: C.cream }); } }
+      // fröräknaren
+      const st = String(save.seeds), sw2 = tw(st) + 26;
+      nine(c, 'panel_glass', W - sw2 - 4, y0 + 2, sw2, 20, (cc, X, Y, W2, H2) => { cc.fillStyle = 'rgba(220,232,238,0.7)'; cc.fillRect(X, Y, W2, H2); });
+      icon(c, 'seed', W - sw2 - 1, y0 + 4); text(c, st, W - 9, y0 + 9, { align: 'right', color: C.ink });
+      // hjälptext under rummet
+      const ty = top1 + h1 + 6;
+      para(c, two ? t('Allt växer dubbelt så fort med den nya våningen.') : t('Tryck på en låda för att plantera. Mogna plantor skördas med ett tryck.'), 8, ty, W - 16, { align: 'center', font: 'small', color: C.cream2 });
+      if (toast) { toast.life -= dt; if (toast.life <= 0) toast = null; else { const w0 = Math.min(W - 8, tw(toast.s) + 16); nine(c, 'panel_dark', (W - w0) >> 1, top1 + 8, w0, 17, (cc, X, Y, W2, H2) => { cc.fillStyle = C.ink; cc.fillRect(X, Y, W2, H2); }); text(c, fit(toast.s, W - 20), W >> 1, top1 + 13, { align: 'center', color: C.cream }); } }
     },
   };
 }
+function animFrameSafe(name, anim, tt) { const s = assets.sprites[name]; const a = s?.anims?.[anim]; if (!a) return Math.floor(tt * 6); return a[0] + (Math.floor(tt * a[2]) % a[1]); }
+export function fmtLeft(ms) { const m = Math.ceil(ms / MIN); return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`; }

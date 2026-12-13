@@ -12,28 +12,34 @@ try { muted = localStorage.getItem(LJUD_KEY) === 'av'; musicOff = localStorage.g
 // spelets namn → { f: fil i audio/sfx/, v: volym 0..1, j: slumpad tonhöjd ±, med: [[annat ljud, fördröjning s]] }
 const SFX = {
   click: { f: 'klick', v: 0.5, j: 0.05 },         // knappar och val
-  open: { f: 'oppna', v: 0.45, j: 0.03 },         // en ruta öppnas (fröpåse)
+  open: { f: 'oppna', v: 0.45, j: 0.03 },         // en ruta öppnas (paraplyet fälls upp)
   close: { f: 'stang', v: 0.4, j: 0.03 },
-  plant: { f: 'plantera', v: 0.6, j: 0.08 },      // ett frö trycks ner
-  dig: { f: 'sudda', v: 0.5, j: 0.06 },           // en växt tas upp
-  mark: { f: 'kryss', v: 0.45, j: 0.08 },         // märkpinnen
-  fel: { f: 'fel', v: 0.5, j: 0.03 },             // går inte / regeln bryts
-  rule: { f: 'regel', v: 0.4, j: 0.0 },           // en rad eller kolumn stämmer
-  bloom: { f: 'blom', v: 0.5, j: 0.12 },          // en växt slår ut
-  solved: { f: 'lost', v: 0.6, j: 0 },            // rabatten är löst
+  page: { f: 'sida', v: 0.45, j: 0.05 },
+  fel: { f: 'fel', v: 0.5, j: 0.03 },             // går inte / taket klarades inte
+  turn: { f: 'vrid', v: 0.55, j: 0.06 },          // kopparrännan vrids
+  leaf: { f: 'blad', v: 0.55, j: 0.08 },          // ett blad fälls ut/ihop
+  hatch: { f: 'lucka', v: 0.55, j: 0.05 },        // en lucka öppnas/stängs
+  spin: { f: 'snurr', v: 0.5, j: 0.06 },          // stupröret vrids
+  pump: { f: 'pump', v: 0.5, j: 0.05 },
+  rain: { f: 'regn', v: 0.55, j: 0 },             // molnet börjar regna
+  drop: { f: 'droppe', v: 0.3, j: 0.2 },          // en droppe slår i ett blad
+  drip: { f: 'droppe', v: 0.22, j: 0.25 },        // stadens småljud
+  splash: { f: 'plask', v: 0.28, j: 0.2 },        // en droppe spills på taket
+  catch: { f: 'klunk', v: 0.32, j: 0.18 },        // vatten i en kruka
+  cancatch: { f: 'kanna', v: 0.35, j: 0.15 },     // vatten i guldkannan
+  bloom: { f: 'pling', v: 0.6, j: 0.08 },         // en kruka blommar
+  solved: { f: 'lost', v: 0.6, j: 0 },            // taket räddat
   star: { f: 'stjarna', v: 0.5, j: 0.04 },
   hint: { f: 'tips', v: 0.55, j: 0.04 },
-  water: { f: 'vattna', v: 0.5, j: 0.03 },
   gift: { f: 'gava', v: 0.55, j: 0 },
-  pot: { f: 'kruka', v: 0.55, j: 0.05 },          // något nytt i växthuset
-  room: { f: 'rum', v: 0.55, j: 0 },              // nytt rum
   buy: { f: 'kop', v: 0.55, j: 0 },
-  page: { f: 'sida', v: 0.45, j: 0.05 },
-  bird: { f: 'fagel', v: 0.3, j: 0.1 },
-  drip: { f: 'droppe', v: 0.35, j: 0.15 },
+  room: { f: 'kvarter', v: 0.55, j: 0 },          // nytt kvarter
+  kvarter: { f: 'kvarter', v: 0.55, j: 0 },       // ny sort i växthuset
+  harvest: { f: 'skord', v: 0.55, j: 0.05 },
+  plant: { f: 'plantera', v: 0.55, j: 0.08 },
 };
-const LOOPS = { amb: { f: 'vaxthus', v: 0.22 } };
-const MUSIC = { meny: { f: 'meny', v: 0.3 }, pussel: { f: 'pussel', v: 0.26 }, pussel2: { f: 'pussel2', v: 0.26 } };
+const LOOPS = { amb: { f: 'regnloop', v: 0.2 }, flow: { f: 'porl', v: 0.16 } };
+const MUSIC = { meny: { f: 'meny', v: 0.3 }, tak: { f: 'tak', v: 0.26 }, vaxthus: { f: 'vaxthus', v: 0.28 } };
 
 // ---------- laddning ----------
 const buf = {};            // nyckel → AudioBuffer (null = gick inte att ladda)
@@ -115,22 +121,27 @@ const SYNTH = {
   click: () => tone(520, 420, 0.05, 'triangle', 0.3),
   open: () => { noise(0.06, 0.1, 2500); tone(523, 784, 0.08, 'triangle', 0.18); },
   close: () => { noise(0.05, 0.08, 2000); tone(600, 400, 0.07, 'triangle', 0.15); },
-  plant: () => { noise(0.07, 0.25, 500); tone(260, 180, 0.08, 'triangle', 0.25); tone(N.e5, N.g5, 0.08, 'sine', 0.12, 0.05); },
-  dig: () => { noise(0.09, 0.2, 350); tone(220, 300, 0.07, 'triangle', 0.15); },
-  mark: () => { noise(0.03, 0.2, 1500); tone(700, 500, 0.04, 'triangle', 0.18); },
+  plant: () => { noise(0.07, 0.25, 500); tone(260, 180, 0.08, 'triangle', 0.25); },
   fel: () => { tone(200, 160, 0.14, 'triangle', 0.3); tone(150, 120, 0.16, 'sine', 0.25, 0.05); },
-  rule: () => { tone(N.e6, N.e6, 0.22, 'sine', 0.2); tone(N.g6, N.g6, 0.3, 'sine', 0.12, 0.04); },
-  bloom: () => { tone(N.c6, N.c6, 0.12, 'sine', 0.18); tone(N.e6, N.e6, 0.16, 'sine', 0.14, 0.05); },
+  turn: () => { noise(0.05, 0.15, 1800); tone(420, 300, 0.08, 'triangle', 0.25); },
+  leaf: () => { noise(0.12, 0.18, 2500); },
+  hatch: () => { tone(180, 120, 0.07, 'square', 0.15); noise(0.04, 0.15, 900); },
+  spin: () => { tone(500, 700, 0.06, 'triangle', 0.2); tone(700, 500, 0.06, 'triangle', 0.2, 0.06); },
+  rain: () => noise(0.8, 0.12, 2200),
+  drop: () => tone(1500, 700, 0.05, 'sine', 0.1),
+  splash: () => noise(0.05, 0.08, 3000),
+  catch: () => tone(500, 300, 0.06, 'sine', 0.15),
+  cancatch: () => tone(1800, 1600, 0.06, 'sine', 0.1),
+  bloom: () => { tone(N.c6, N.c6, 0.12, 'sine', 0.18); tone(N.e6, N.e6, 0.16, 'sine', 0.14, 0.05); tone(N.g6, N.g6, 0.2, 'sine', 0.12, 0.1); },
   solved: () => [N.c5, N.e5, N.g5, N.c6, N.e6].forEach((f, i) => { tone(f, f, 0.5, 'sine', 0.2, i * 0.09); tone(f * 2, f * 2, 0.3, 'triangle', 0.05, i * 0.09); }),
   star: () => { tone(N.g6, N.g6, 0.1, 'sine', 0.22); tone(N.c6 * 2, N.c6 * 2, 0.25, 'sine', 0.14, 0.07); },
   hint: () => { tone(1400, 500, 0.09, 'sine', 0.3); tone(700, 900, 0.12, 'sine', 0.15, 0.09); },
-  water: () => { noise(0.5, 0.12, 1800); tone(900, 600, 0.3, 'sine', 0.08); },
   gift: () => [N.e5, N.g5, N.c6, N.e6].forEach((f, i) => tone(f, f, 0.25, 'sine', 0.22, i * 0.1)),
-  pot: () => { tone(900, 700, 0.05, 'triangle', 0.25); tone(1300, 1300, 0.18, 'sine', 0.14, 0.03); },
   room: () => [N.c5, N.g5, N.c6, N.e6, N.g6].forEach((f, i) => tone(f, f, 0.4, 'sine', 0.22, i * 0.13)),
+  kvarter: () => [N.c5, N.e5, N.g5].forEach((f, i) => tone(f, f, 0.3, 'sine', 0.2, i * 0.1)),
+  harvest: () => { noise(0.1, 0.15, 1500); tone(N.e6, N.g6, 0.15, 'sine', 0.15, 0.05); },
   buy: () => { tone(N.g5, N.g5, 0.1, 'sine', 0.22); tone(N.c6, N.c6, 0.1, 'sine', 0.22, 0.08); tone(N.e6, N.e6, 0.3, 'sine', 0.2, 0.16); },
   page: () => noise(0.09, 0.12, 2500),
-  bird: () => { tone(2800, 3400, 0.06, 'sine', 0.08); tone(3200, 2600, 0.07, 'sine', 0.08, 0.09); tone(3000, 3600, 0.05, 'sine', 0.06, 0.2); },
   drip: () => tone(1500, 700, 0.07, 'sine', 0.15),
 };
 
@@ -216,7 +227,7 @@ export function music(name) {
 }
 
 // för testerna: vilka filer som laddats och vilka som inte gick
-window.__ghSound = {
+window.__rgSound = {
   status: () => ({
     ctx: !!ac, muted, musicOff, music: curName, master: master ? master.gain.value : 0,
     loaded: Object.keys(buf).filter((k) => buf[k]), failed: Object.keys(buf).filter((k) => !buf[k]),

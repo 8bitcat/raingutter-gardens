@@ -1,939 +1,837 @@
 # -*- coding: utf-8 -*-
-"""C3: ikoner. Varje ikon är ett handritat rutnät (fyllnaden, högst 14×14) som får 1 px mörk kontur.
-Teckenförklaringen står i cutil.LEG. Kör: python tools/pix/c/icons.py"""
-import os, sys
+"""C3: ikoner 16×16 (stjärnor 24×24, små 10×10). Kör: python tools/pix/c/icons.py
+
+Ikonerna ritas som teckenrutnät utan kontur; konturen (1 px, mörk) läggs på automatiskt runt silhuetten.
+'#' och '=' skuggas automatiskt med ikonens ramp (ljus kant uppe/vänster, mörk nere/höger)."""
+import os, sys, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from cutil import *
-from PIL import ImageDraw
+from cutil import *  # noqa: F401,F403
+from cutil import new, col, px, paint, circle, erode, edge, outline, save, sheet, check_alpha, Image
 
-I = {}   # namn -> (rader, konturfärg)
-
-
-def ic(name, rows, oc='ink'):
-    rows = rows.split()
-    I[name] = (rows, oc)
-
-
-ic('sun', '''
-......oo......
-.o....oo....o.
-..o........o..
-.....yyYY.....
-....yyYYYo....
-...yyYYYYYo...
-oo.yYYYYYYo.oo
-oo.YYYYYYoo.oo
-...YYYYYooO...
-....YYoooO....
-.....ooOO.....
-..o........o..
-.o....oo....o.
-......oo......''', 'inkwarm')
-
-ic('shade', '''
-.333333333333.
-34444444444445
-34444466444445
-34444666644445
-34446666664445
-34446666664445
-34444666644445
-34664466444445
-36666444444445
-36666644466445
-34666444666645
-34444444466445
-34444444444445
-.555555555555.''', 'inkblue')
-
-ic('log', '''
-...hhhhhhhh...
-.hhhHHHHHHhhh.
-hhHHhhhhhhHHhh
-hhHhhHiiHhhHhh
-hhHHhhhhhhHHhh
-ihhhHHHHHHhhhz
-iihhhhhhhhhhzz
-ccIiiiIiiiIizz
-bccIiiIiiiIizz
-cdcciiIiiIiizz
-iddiiiIiiiIizz
-iiIiiiIiidIizz
-.iIiiiIidcdiz.
-..iiiiiiiiii..''', 'inkwarm')
-
-ic('water', '''
-..............
-..............
-...33333333...
-.334444444433.
-34411444444443
-3444444cc44443
-344444cdcc1143
-34114444dc4443
-34444444444453
-.354411444553.
-...55555555...
-..............
-..............
-..............''', 'inkblue')
-
-ic('no_same', '''
-..............
-.YYY..PP..YYY.
-YYiYY.PP.YYiYY
-YiIiY.PP.YiIiY
-YYiYY.PP.YYiYY
-.YYY..PP..YYY.
-..d...PP...d..
-.cd...PP...dc.
-ccd...PP...dcc
-.cd...PP...dc.
-..d...PP...d..
-..d...PP...d..
-..............
-..............''')
-
-ic('near', '''
-..............
-...o......o...
-..oo......oo..
-.oooooooooooo.
-..oo......oo..
-...o......o...
-..............
-bbbbbb..YYYYYY
-bccccd..YooooO
-bccccd..YooooO
-bccccd..YooooO
-bccccd..YooooO
-bddddd..YOOOOO
-..............''')
-
-ic('alone', '''
-.CCCCCCCCCCCC.
-C............C
-C............C
-C............C
-C............C
-C....bbbb....C
-C....bccd....C
-C....bccd....C
-C....bddd....C
-C............C
-C............C
-C............C
-C............C
-.CCCCCCCCCCCC.''')
-
-STAR = '''
-......yY......
-......yY......
-.....yYYo.....
-.....yYYo.....
-yyyyyYYYYooooo
-.yYYYYYYYYYYo.
-..yYYYYYYYYo..
-...YYYYYYYo...
-...YYYYYYYo...
-..yYYYooYYYo..
-..YYYo..oYYO..
-.yYoo....ooYO.
-.Yo........oO.
-..............'''
-ic('star', STAR, 'inkwarm')
-
-ic('drop', '''
-......34......
-......34......
-.....3445.....
-.....3445.....
-....344445....
-...31444455...
-...31444455...
-..3114444455..
-..3144444455..
-..3444444455..
-..3444444556..
-...34444556...
-....455566....
-..............''', 'inkblue')
-
-ic('can', '''
-..............
-.bb...........
-bbde...bbbb...
-.bdde.b....d..
-..eddbdddddded
-...edddddddd.e
-....bdddddde.e
-....bdddddde.e
-....bddddddee.
-....bdddddde..
-....bdddddde..
-....eeeeeeee..
-..............
-..............''')
-
-ic('key', '''
-.........bb...
-........bccd..
-..oYYo..cdd...
-.oYooYo.d.....
-oYo..oYo......
-oY....YYYYYYYo
-oY....YOOOOOOO
-oYo..oOo..O.OO
-.oOooOo...O.OO
-..oOOo......O.
-..............
-..............
-..............
-..............''', 'inkwarm')
-
-ic('lock', '''
-.....AAAA.....
-...AABBBBBB...
-..ABB....BBx..
-..AB......Bx..
-..AB......Bx..
-.yYYYYYYYYYYo.
-.yYYYYYYYYYYo.
-.yYYYYwwYYYYo.
-.YYYYYwwYYYYO.
-.YYYYYYwYYYYO.
-.YYYYYYwYYYYO.
-.YoooooooooOO.
-..OOOOOOOOOO..
-..............''', 'inkwarm')
-
-ic('gear', '''
-.....ABBx.....
-..AB.ABBx.Bx..
-.ABBBBBBBBBBx.
-.BBBBBBBBBBBx.
-..BBBx..xBBx..
-AABBx....BBBxx
-BBBB......BBBx
-BBBB......BBBx
-xxBBB....BBxxx
-..BBBB..BBBx..
-.BBBBBBBBBBBx.
-.xBBxBBBBxBBx.
-..xx.xBBx.xx..
-.....xxxx.....''')
-
-ic('close', '''
-.tt........tt.
-trrr......rrrr
-trrrr....rrrrR
-.rrrrr..rrrrR.
-..rrrrrrrrrR..
-...rrrrrrrR...
-....rrrrrr....
-....rrrrrr....
-...rrrrrrrr...
-..rrrrRRrrrr..
-.rrrrR..rrrrr.
-rrrrR....rrrrR
-RrrR......rrrR
-.RR........RR.''', 'inkwarm')
-
-ic('back', '''
-..............
-..............
-......bb......
-.....bcc......
-....bccc......
-...bccccccccc.
-..bccccccccccd
-..dcccccccccdd
-...dccccddddd.
-....dccd......
-.....dcd......
-......dd......
-..............
-..............''')
-
-ic('play', '''
-..............
-...bb.........
-...bccb.......
-...bccccb.....
-...bccccccb...
-...bccccccccb.
-...bcccccccccd
-...bcccccccccd
-...bccccccccd.
-...bccccccd...
-...bccccd.....
-...bccd.......
-...ddd........
-..............''')
-
-ic('pause', '''
-..............
-..bbbb..bbbb..
-..bccd..bccd..
-..bccd..bccd..
-..bccd..bccd..
-..bccd..bccd..
-..bccd..bccd..
-..bccd..bccd..
-..bccd..bccd..
-..bccd..bccd..
-..bccd..bccd..
-..bccd..bccd..
-..dddd..dddd..
-..............''')
-
-ic('calendar', '''
-...B......B...
-pppBppppppBppp
-PPPPPPPPPPPPPP
-PPPPPPPPPPPPPq
-CCCCCCCCCCCCCE
-CDDDDDDDDDDDDE
-CGGDGGDGGDGGDE
-CDDDDDDDDDDDDE
-CGGDGGDrrDGGDE
-CDDDDDDDDDDDDE
-CGGDGGDGGDDDDE
-CDDDDDDDDDDDDE
-EEEEEEEEEEEEEE
-..............''')
-
-ic('streak', '''
-......O.......
-.....OO.......
-.....OoO......
-....OooO..O...
-...OoooOO.OO..
-..OOoYYooOoO..
-..OoYYYYooOO..
-.OOoYeYYeYoOO.
-.OoYeccecceoO.
-.OoYYeceecYoO.
-.OOoYYeYYYoOO.
-..OOoYeYYoOO..
-...OOooooOO...
-.....OOOO.....''', 'inkwarm')
-
-ic('gift', '''
-...pp....pp...
-..pPPp..pPPp..
-...pPPppPPp...
-yyyyyypPyyyyyY
-YYYYYYpPYYYYYo
-oooooopPoooooO
-.YYYYYpPYYYYo.
-.YYYYYpPYYYYo.
-.YYYYYpPYYYYo.
-.YYYYYpPYYYYo.
-.YYYYYpPYYYYo.
-.YoooopPooooO.
-.OOOOOPqOOOOO.
-..............''', 'inkwarm')
-
-ic('friends', '''
-..............
-.........III..
-...zzz..I999I.
-..z888z.99999.
-..88888.99999.
-..88888..999..
-...888..trrrrR
-.bcccccdrrrrrR
-bcccccccdrrrrR
-bcccccccdrrrrR
-bcccccccdrrrrR
-bcccccccdRRRRR
-ddddddddd.....
-..............''', 'inkwarm')
-
-ic('share', '''
-......bb......
-.....bccd.....
-....bccccd....
-...bbbccddd...
-......cd......
-......cd......
-.CC...cd...CC.
-.CD...cd...DE.
-.CD........DE.
-.CD........DE.
-.CD........DE.
-.CDDDDDDDDDDE.
-.EEEEEEEEEEEE.
-..............''')
-
-ic('shop', '''
-....HHHHHH....
-...H......H...
-..H........H..
-..H..b.Y...H..
-.hH.bcbYoP.Hi.
-hhhhhhhhhhhhhi
-HHHHHHHHHHHHHi
-.HiHHiHHiHHiI.
-.HHiHHiHHiHHI.
-.HiHHiHHiHHiI.
-..HHiHHiHHiI..
-..iiiiiiiiII..
-..............
-..............''', 'inkwarm')
-
-ic('book', '''
-ebbbbbbbbbbb..
-edccccccccccC.
-edccccccccccCE
-edcccYYYccccCE
-edccYoooYcccCE
-edccYoIoYcccCE
-edccYoooYcccCE
-edcccYYYccccCE
-edccccccccccCE
-edccccccccccCE
-edccccccccccCE
-eddddddddddddE
-.eCCCCCCCCCCCE
-..EEEEEEEEEEE.''')
-
-ic('check', '''
-..............
-..............
-...........bb.
-..........bccd
-.........bccd.
-........bccd..
-.bb....bccd...
-bccb..bccd....
-bcccbbccd.....
-.dcccccd......
-..dcccd.......
-...ddd........
-..............
-..............''')
-
-ic('cross', '''
-..............
-..............
-..pp......pp..
-.pPPp....pPPq.
-..pPPp..pPPq..
-...pPPppPPq...
-....pPPPPq....
-....pPPPPq....
-...pPPqqPPq...
-..pPPq..qPPq..
-.pPPq....qPPq.
-..qq......qq..
-..............
-..............''')
-
-ic('music', '''
-..............
-....3333333333
-....4444444444
-....44......44
-....44......44
-....44......44
-....44......44
-....44......44
-..4444....4444
-.34444...34444
-.44445...44445
-..455.....455.
-..............
-..............''', 'inkblue')
-
-ic('sound', '''
-..............
-......A.......
-.....AB...4...
-....ABB....4..
-AAAABBB.4...4.
-ABBBBBB..4..4.
-ABBBBBB..4..4.
-ABBBBBB..4..4.
-ABBBBBB..4..4.
-xxxxBBB.4...4.
-....xBB....4..
-.....xB...4...
-......x.......
-..............''')
-
-ic('bell', '''
-......oo......
-.....yYYo.....
-....yYYYYo....
-...yYYYYYYo...
-...yYYYYYYo...
-...YYYYYYYo...
-...YYYYYYYo...
-..yYYYYYYYYo..
-..YYYYYYYYYO..
-.yYYYYYYYYYYO.
-.ooooooooooOO.
-......OO......
-.....oOO......
-..............''', 'inkwarm')
-
-ic('globe', '''
-....344443....
-..3344cc4443..
-.334ccccc4445.
-.34cccc444445.
-344ccc4444c445
-3444c44444cc45
-34444444ccc455
-344444cccc4455
-3444444ccc4455
-.34444444c455.
-.354444444555.
-..5554444555..
-....555555....
-..............''', 'inkblue')
-
-ic('restore', '''
-.....bbbb.....
-...bccccccb...
-..ccc....ccc..
-.cc........cc.
-.cc........cc.
-bccccc.....cc.
-.cccc......cd.
-..cc.......cd.
-..........ccd.
-..cc.....ccd..
-..dcccccccd...
-....ddddd.....
-..............
-..............''')
-
-ic('heart', '''
-..............
-..ppp....PPP..
-.pmpPP..PPPPP.
-pmpPPPPPPPPPPq
-ppPPPPPPPPPPPq
-pPPPPPPPPPPPPq
-PPPPPPPPPPPPqq
-.PPPPPPPPPPqq.
-..PPPPPPPPqq..
-...PPPPPPqq...
-....PPPPqq....
-.....PPqq.....
-......qq......
-..............''')
-
-ic('clock', '''
-....bbbbbb....
-..bbCCCCCCdd..
-.bCCCCCkCCCCd.
-.bCCCCCkCCCCd.
-bCCCCCCkCCCCDd
-bCCCCCCkCCCCDd
-bCCCCCCkkkkCDd
-bCCCCCCCCCCCDd
-bCCCCCCCCCCDDd
-dCCCCCCCCCDDDe
-.dCCCCCCDDDDe.
-.dDDDDDDDDDDe.
-..ddDDDDDDee..
-....eeeeee....''')
-
-ic('trophy', '''
-..yyyyyyyyyy..
-ooyYYYYYYYYooo
-o.yYYYYYYYYo.o
-o.yYYYYYYYYo.o
-.ooYYYYYYYYoo.
-...yYYYYYYo...
-....YYYYYo....
-.....YYoo.....
-......Yo......
-......Yo......
-....yYYYoo....
-...IIIIIIII...
-...zzzzzzzz...
-..............''', 'inkwarm')
-
-ic('pot', '''
-...bb...bb....
-..bccd.bccd...
-...ddcecdd....
-......e.......
-.tTTTTeTTTTTr.
-.TrrrrrrrrrrR.
-.RRRRRRRRRRRs.
-..TrrrrrrrrR..
-..TrrrrrrrrR..
-..TrrrrrrrrR..
-...TrrrrrrR...
-...TrrrrrrR...
-...RRRRRRRs...
-..............''', 'inkwarm')
-
-ic('arrow_r', '''
-..............
-...yy.........
-...yYYy.......
-...yYYYYy.....
-...yYYYYYYy...
-...yYYYYYYYYy.
-...yYYYYYYYYYo
-...YYYYYYYYYYo
-...YYYYYYYYYo.
-...YYYYYYYo...
-...YYYYYo.....
-...YYYo.......
-...ooo........
-..............''', 'inkwarm')
-
-ic('info', '''
-....444444....
-..4444444444..
-.44444CC44445.
-.44444CC44445.
-44444444444455
-44444CCC444455
-444444CC444455
-444444CC444455
-444444CC444455
-444444CC444555
-.4444CCCC4455.
-.444444445555.
-..4455555555..
-....555555....''', 'inkblue')
-
-ic('more', '''
-.oo........oo.
-oYYo......oYYo
-oYmYo....oYmYo
-oYmYYooooYYmYo
-oYYYYYYYYYYYYo
-oYYYYYYYYYYYYo
-oYYkkYYYYkkYYo
-oYYkkYYYYkkYYo
-oYYYYYMMYYYYYo
-oCCYYkYYkYYCCo
-.oCCYYkkYYCCo.
-..ooCCCCCCoo..
-....oooooo....
-..............''', 'inkwarm')
-
-ic('trowel', '''
-...........hH.
-..........hHHi
-.........hHHi.
-........hHHi..
-.......xHHi...
-......xx......
-...AABBx......
-..ABBBBx......
-.ABBBBBx......
-.ABBBBx.......
-ABBBBx........
-ABBBx.........
-ABxx..........
-xx............''', 'inkwarm')
-
-ic('marker', '''
-.hhhhhhhhhhhh.
-hHHHHHHHHHHHHi
-hHHHwHHHHwHHHi
-hHHHHwHHwHHHHi
-hHHHHHwwHHHHHi
-hHHHHwHHwHHHHi
-hHHHwHHHHwHHHi
-hHHHHHHHHHHHHi
-.iiiiihHiiiii.
-......hHi.....
-......hHi.....
-......hHi.....
-......hHi.....
-.......H......''', 'inkwarm')
-
-ic('undo', '''
-..............
-....22........
-...233........
-..23333333....
-.2333333333...
-..4333444433..
-...433....433.
-....44.....33.
-...........33.
-..........334.
-....33333334..
-....4444444...
-..............
-..............''', 'inkblue')
-
-ic('home', '''
-......dd......
-.....d22d.....
-....d2112d....
-...d221122d...
-..d22212222d..
-.d2222122222d.
-dddddddddddddd
-e122e1221e122e
-e222e2222e222e
-e222e2222e222e
-e222e2222e222e
-e222e2222e222e
-NNNNNNNNNNNNNN
-..............''')
-
-ic('crown', '''
-..............
-..............
-yo....yY....oO
-yYo..yYYo..oYO
-yYYooYYYYooYYO
-yYYYYYYYYYYYYO
-yYYpYYY4YYYpYO
-yYYYYYYYYYYYYO
-oOOOOOOOOOOOOO
-.yyyyyyyyyyyy.
-.oooooooooooO.
-..............
-..............
-..............''', 'inkwarm')
-
-ic('snow', '''
-......22......
-......22......
-.22...22...22.
-.222..22..222.
-...22.22.22...
-....222222....
-2222221122222 2
-22222211222222
-....222222....
-...22.22.22...
-.222..22..222.
-.22...22...22.
-......22......
-......22......'''.replace('2 2', '22'), 'inkblue')
-
-ic('mail', '''
-..............
-..............
-CCCCCCCCCCCCCC
-CGDDDDDDDDDDGE
-CDGDDDDDDDDGDE
-CDDGDDDDDDGDDE
-CDDDGDDDDGDDDE
-CDDDDGPPGDDDDE
-CDDDDDPPDDDDDE
-CDDDDDDDDDDDDE
-CDDDDDDDDDDDDE
-EEEEEEEEEEEEEE
-..............
-..............''')
-
-ic('plus', '''
-.....bbbb.....
-.....bccd.....
-.....bccd.....
-.....bccd.....
-.....bccd.....
-bbbbbbccbbbbbd
-bccccccccccccd
-bccccccccccccd
-bddddbccdddddd
-.....bccd.....
-.....bccd.....
-.....bccd.....
-.....bccd.....
-.....dddd.....''')
-
-# ---- små 10×10 (fyllnad 8×8)
-S = {}
+LEG = {
+    'k': 'ink', 'K': 'ink2', 'w': 'inkwarm', 'Q': 'inkgreen',
+    '1': 'n1', '2': 'n2', '3': 'n3', '4': 'n4', '5': 'n5', '6': 'n6', '7': 'n7', '8': 'n8',
+    'a': 'w1', 'b': 'w2', 'c': 'w3', 'd': 'w4', 'D': 'w5',
+    'y': 'y1', 'Y': 'y2', 'o': 'y3', 'O': 'y4', 'u': 'y5', 'U': 'y6',
+    'p': 'r1', 'P': 'r2', 'r': 'r3', 'R': 'r4', 'q': 'r5',
+    'C': 'cu1', 'x': 'cu2', 'X': 'cu3', 'z': 'cu4', 'Z': 'cu5',
+    'i': 'g1', 'j': 'g2', 'J': 'g3', 'l': 'g4', 'L': 'g5', 'G': 'g6',
+    'm': 'p1', 'M': 'p2', 'n': 'p3', 'N': 'p4', 'v': 'p5',
+    'H': 't1', 't': 't2', 'T': 't3', 's': 't4', 'S': 't5',
+    'A': 'e1', 'e': 'e2', 'E': 'e3', 'B': 'e4', 'F': 'e5',
+    'g': 's1', 'V': 's2', 'W': 's3', '9': 's4', '0': 's5',
+    'f': 'l2', 'h': 'l3',
+    '@': 'o1', '$': 'o2', '+': 'white',
+}
+RAMP = {
+    'navy': ('n4', 'n5', 'n6'), 'green': ('g2', 'g3', 'g4'), 'red': ('r2', 'r3', 'r4'),
+    'gold': ('y2', 'y3', 'y4'), 'copper': ('cu2', 'cu3', 'cu4'), 'water': ('w2', 'w3', 'w4'),
+    'steel': ('s1', 's2', 's3'), 'cream': ('n1', 'n2', 'n3'), 'pink': ('p2', 'p3', 'p4'),
+    'storm': ('n4', 'n5', 'n6'), 'cloud': ('n1', 'n2', 'n3'), 'wood': ('e1', 'e2', 'e3'),
+    'terra': ('t2', 't3', 't4'), 'ice': ('w1', 'w2', 'w3'), 'dark': ('n6', 'n7', 'n8'),
+}
 
 
-def sc(name, rows, oc='ink'):
-    S[name] = (rows.split(), oc)
-
-
-sc('s_sun', '''
-..yYYo..
-.yYYYYo.
-yYYYYYYo
-YYYYYYYo
-YYYYYYoo
-YYYYYooO
-.YYooOO.
-..ooOO..''', 'inkwarm')
-sc('s_shade', '''
-33333333
-34446445
-34466645
-34466645
-36446445
-36644445
-34444445
-55555555''', 'inkblue')
-sc('s_log', '''
-.hhhhhh.
-hHHhhHHh
-hHhiihHh
-hhHHHHhz
-ciIiiIiz
-cdIiiIiz
-iiIiiIiz
-.iiiiii.''', 'inkwarm')
-sc('s_water', '''
-........
-.333333.
-34114443
-34444113
-31144443
-34444453
-.555555.
-........''', 'inkblue')
-sc('s_star', '''
-...yY...
-...YY...
-yYYYYYoo
-.YYYYYo.
-..YYYo..
-.yYooYo.
-.Yo..oO.
-........''', 'inkwarm')
-sc('s_drop', '''
-...3....
-...34...
-..3445..
-..3445..
-.314445.
-.344455.
-.344455.
-..4555..''', 'inkblue')
-sc('s_lock', '''
-..AAAA..
-.AB..Bx.
-.A....x.
-yYYYYYYo
-YYYwwYYo
-YYYwwYYo
-YYYYYYYo
-oooooooO''', 'inkwarm')
-sc('s_check', '''
-........
-......bc
-.....bcd
-....bcd.
-bc.bcd..
-bcccd...
-.dcd....
-........''')
-sc('s_clock', '''
-..bbbb..
-.bCCCCd.
-bCCkCCCd
-bCCkCCCd
-bCCkkCDd
-bCCCCDDd
-.dCDDDe.
-..ddee..''')
-sc('s_streak', '''
-...O....
-..OO....
-..OoO.O.
-.OoYoOO.
-.OYYYoO.
-OoYeYYoO
-OoYYeYoO
-.OooooO.''', 'inkwarm')
-
-
-def render(rows, oc, size=16, off=1):
+def render(rows, ramp='navy', ramp2='gold', size=16, ink='ink', dx=0, dy=0):
+    """Rutnät -> ikon size×size, centrerad, med automatisk kontur."""
+    w = max(len(r) for r in rows)
+    for r in rows:
+        if len(r) != w:
+            raise ValueError('ojämn rad %r (%d != %d)' % (r, len(r), w))
+    hh = len(rows)
     im = new(size, size)
-    hh = len(rows); w = max(len(r) for r in rows)
-    if w > size - 2 or hh > size - 2:
-        raise ValueError('för stort rutnät %dx%d' % (w, hh))
-    g(im, off, off, rows)
-    return outline(im, oc)
+    ox = (size - w) // 2 + dx; oy = (size - hh) // 2 + dy
+    inside = {(i, j) for j, r in enumerate(rows) for i, ch in enumerate(r) if ch != '.'}
+    for j, r in enumerate(rows):
+        for i, ch in enumerate(r):
+            if ch == '.':
+                continue
+            if ch in '#=':
+                rp = RAMP[ramp if ch == '#' else ramp2]
+                if (i, j - 1) not in inside or (i - 1, j) not in inside:
+                    c = rp[0]
+                elif (i, j + 1) not in inside or (i + 1, j) not in inside:
+                    c = rp[2]
+                else:
+                    c = rp[1]
+            else:
+                c = LEG[ch]
+            px(im, ox + i, oy + j, c)
+    if ink:
+        outline(im, ink)
+    return im
 
 
-def big_star(empty=False):
-    """24×24: stjärnan för resultatskärmen."""
-    import math
-    sc_ = 8
-    m = Image.new('L', (22 * sc_, 22 * sc_), 0)
+def mask_rows(m, w, hh, ch='#'):
+    return [''.join(ch if (x, y) in m else '.' for x in range(w)) for y in range(hh)]
+
+
+def overlay(rows, extra, x0=0, y0=0):
+    """Lägg tecken från extra (samma format, '.' = behåll) ovanpå rows."""
+    rows = [list(r) for r in rows]
+    for j, r in enumerate(extra):
+        for i, ch in enumerate(r):
+            if ch != '.' and 0 <= y0 + j < len(rows) and 0 <= x0 + i < len(rows[0]):
+                rows[y0 + j][x0 + i] = ch
+    return [''.join(r) for r in rows]
+
+
+# ---------------------------------------------------------------- procedurella former
+def star_mask(n, R, rin=0.47, cx=None, cy=None):
+    cx = (n / 2) if cx is None else cx; cy = (n / 2 + R * 0.1) if cy is None else cy
     pts = []
-    cx, cy, R, r = 11 * sc_, 11.6 * sc_, 11.3 * sc_, 5.0 * sc_
     for k in range(10):
         a = -math.pi / 2 + k * math.pi / 5
-        rad = R if k % 2 == 0 else r
-        pts.append((cx + rad * math.cos(a), cy + rad * math.sin(a)))
-    ImageDraw.Draw(m).polygon(pts, fill=255)
-    m = m.resize((22, 22), Image.BOX)
-    mask = {(x + 1, y + 1) for x in range(22) for y in range(22) if m.getpixel((x, y)) >= 118}
-    im = new(24, 24)
+        r = R if k % 2 == 0 else R * rin
+        pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+    m = set()
+    for y in range(n):
+        for x in range(n):
+            X, Y = x + 0.5, y + 0.5
+            ins = False; j = len(pts) - 1
+            for i in range(len(pts)):
+                xi, yi = pts[i]; xj, yj = pts[j]
+                if (yi > Y) != (yj > Y) and X < (xj - xi) * (Y - yi) / (yj - yi) + xi:
+                    ins = not ins
+                j = i
+            if ins:
+                m.add((x, y))
+    return m
+
+
+def star(size=16, empty=False):
+    n = size - 2
+    m = star_mask(n, n / 2 + 0.6)
+    im = new(size, size)
+    cx = n / 2
     if empty:
-        base, hi, hi2, sh, sh2, oc = 'c4', 'c3', 'c2', 'c5', 'c5', '#6b654f'
+        lo, mid, hi_, dk = 'n5', 'n4', 'n3', 'n6'
     else:
-        base, hi, hi2, sh, sh2, oc = 'y2', 'y1', 'c1', 'y3', 'y4', 'inkwarm'
-    paint(im, mask, base)
-    # skugga nere till höger: allt under en sned linje
-    for (x, y) in mask:
-        if (x - 12) * 0.55 + (y - 12) > 3.2:
-            px(im, x, y, sh)
-    paint(im, (edge(mask, 'b') | edge(mask, 'r')) - edge(mask, 't') - edge(mask, 'l'), sh2)
-    paint(im, (edge(mask, 't') | edge(mask, 'l')) - edge(mask, 'b') - edge(mask, 'r'), hi)
+        lo, mid, hi_, dk = 'y4', 'y3', 'y2', 'y5'
+    for (x, y) in m:
+        t = (x - cx) * 0.6 + (y - n / 2) * 0.8
+        c = mid
+        if t > n * 0.18:
+            c = lo
+        if (x, y - 1) not in m or (x - 1, y) not in m:
+            c = hi_
+        elif (x + 1, y) not in m and (x, y + 1) not in m:
+            c = dk
+        elif (x, y + 1) not in m:
+            c = lo if c == mid else dk
+        px(im, x + 1, y + 1, c)
     if not empty:
-        for (x, y) in ((10, 7), (10, 8), (9, 9), (8, 10), (9, 10)):
-            if (x, y) in mask:
-                px(im, x, y, hi2)
+        # glans
+        s = n / 14.0
+        for (a, b) in ((cx - 2.2 * s, n / 2 - 1.2 * s), (cx - 1.2 * s, n / 2 - 2.0 * s)):
+            px(im, int(a) + 1, int(b) + 1, 'y1')
+        if size >= 24:
+            for (a, b) in ((cx - 3.2, n / 2 - 0.4), (cx - 2.2, n / 2 - 2.2), (cx - 1.2, n / 2 - 3.2)):
+                px(im, int(a) + 1, int(b) + 1, 'y1')
     else:
-        inner = erode(mask, 2)
-        paint(im, inner, 'c3')
-    return outline(im, oc)
+        # tom: mörkt «hål» med ljus kant (stjärnan saknas)
+        inner = erode(m, 1 if size < 24 else 2)
+        for (x, y) in inner:
+            px(im, x + 1, y + 1, 'n6')
+        for (x, y) in edge(inner, 't'):
+            px(im, x + 1, y + 1, 'n7')
+    outline(im, 'ink')
+    return im
+
+
+def drop_rows(w=10, hh=13):
+    """Droppe: rund botten, spets upptill."""
+    cx = w / 2; r = w / 2 - 0.1; cy = hh - r - 0.3
+    m = set()
+    for y in range(hh):
+        for x in range(w):
+            X, Y = x + 0.5, y + 0.5
+            if (X - cx) ** 2 + (Y - cy) ** 2 <= r * r:
+                m.add((x, y))
+            elif Y < cy:
+                # konen upp mot spetsen
+                t = (cy - Y) / (cy)            # 0 vid cirkelns mitt, 1 vid toppen
+                half = r * (1 - t) ** 1.25
+                if abs(X - cx) <= half + 0.15:
+                    m.add((x, y))
+    return mask_rows(m, w, hh)
+
+
+def disk_rows(n, r=None, cx=None, cy=None):
+    r = (n / 2 - 0.05) if r is None else r
+    cx = n / 2 if cx is None else cx; cy = n / 2 if cy is None else cy
+    return mask_rows(circle(cx, cy, r), n, n)
+
+
+# ---------------------------------------------------------------- ikonerna
+def icons16():
+    I = {}
+
+    I['star'] = star(16)
+    I['star_empty'] = star(16, True)
+
+    d = drop_rows(10, 13)
+    d = overlay(d, ['..', '..', '..', '..', '..', '..a', '.ab', '.a.'], 2, 0)
+    I['drop'] = render(d, 'water')
+
+    I['can'] = render([
+        '...uuuu.......',
+        '..u....u......',
+        '..u....u....Oo',
+        '.YYYYYYYYo..oO',
+        '.YyyYYYYoo.oO.',
+        '.YyYYYYYoooO..',
+        '.YYYYYYoooO...',
+        '.YYYYYYooo....',
+        '.YYYYYoooO....',
+        '.YYYYooooO....',
+        '.YoooooooO....',
+        '.OoooooOOO....',
+        '..uuuuuuu.....'])
+
+    I['raincoat'] = render([
+        '.....YYYY.....',
+        '....YyyYYo....',
+        '...YYUUUUoo...',
+        '...YyUUUUOo...',
+        '..YYYYUUOooo..',
+        '.YyYYYkYoooOo.',
+        '.YYYYYYYooooO.',
+        '.YYYYYkYoooOO.',
+        '.YY.YYYYoooOO.',
+        '.Ok.YYkYooo.O.',
+        '....YYYYoooO..',
+        '...YYYYYooooO.',
+        '...uuuuuuuuu..'])
+
+    I['storm'] = render([
+        '....###.......',
+        '..#######.##..',
+        '.###########..',
+        '.############.',
+        '##############',
+        '##############',
+        '.############.',
+        '...6YO6666....',
+        '....YO........',
+        '...YYYYO......',
+        '.....YO.......',
+        '....YO........',
+        '...O..........'], 'storm')
+
+    I['floor'] = render([
+        '......ZZ......',
+        '.....ZabZ.....',
+        '....ZabbbZ....',
+        '...ZabbbbbZ...',
+        '..ZZZZZZZZZZ..',
+        '..ZyYZYYZYoZ..',
+        '..ZYoZYoZooZ..',
+        '.ZZZZZZZZZZZZ.',
+        '..ZabZbbZbcZ..',
+        '..ZbbZddZbcZ..',
+        '..ZbbZddZccZ..',
+        '..ZbcZddZccZ..',
+        '..ZZZZZZZZZZ..'], ink='ink')
+
+    I['seed'] = render([
+        '....##....',
+        '...####...',
+        '...#B##...',
+        '..##B##B..',
+        '..#AB##B..',
+        '.##AB##B#.',
+        '.##AB##B#.',
+        '.###B##B#.',
+        '.###B##B#.',
+        '..##B##B..',
+        '..######..',
+        '...####...'], 'wood', ink='inkwarm')
+
+    I['lock'] = render([
+        '...VVVVVV...',
+        '..VVWWWWWW..',
+        '..VW....W9..',
+        '..VW....W9..',
+        '..VW....W9..',
+        '.YYYYYYYYYo.',
+        '.YyyYYYYYoo.',
+        '.YyYYkkYYoO.',
+        '.YYYYkkYooO.',
+        '.YYYYYkYooO.',
+        '.YYYoYkoooO.',
+        '.OoooooooOO.',
+        '..uuuuuuuu..'])
+
+    # kugghjul (procedurellt)
+    m = set(); cxg = cyg = 7.0
+    for y in range(14):
+        for x in range(14):
+            X, Y = x + 0.5 - cxg, y + 0.5 - cyg
+            r = math.hypot(X, Y); a = math.atan2(Y, X)
+            tooth = math.cos(a * 8) > 0.15
+            if (r <= 5.0 or (r <= 6.9 and tooth)) and r > 2.0:
+                m.add((x, y))
+    g = mask_rows(m, 14, 14)
+    I['gear'] = render(g, 'steel')
+
+    def xshape(n, t):
+        mm = set()
+        for y in range(n):
+            for x in range(n):
+                if abs(x - y) <= t or abs(x + y - (n - 1)) <= t:
+                    mm.add((x, y))
+        return mask_rows(mm, n, n)
+
+    I['close'] = render(xshape(11, 1), 'navy')
+    I['cross'] = render(xshape(11, 1), 'red')
+
+    chk = ['..........##',
+           '.........###',
+           '........###.',
+           '.......###..',
+           '##....###...',
+           '###..###....',
+           '.######.....',
+           '..####......',
+           '...##.......']
+    I['check'] = render(chk, 'green')
+
+    I['back'] = render([
+        '...#.........',
+        '..##.........',
+        '.#########...',
+        '###########..',
+        '.##########..',
+        '..##.....###.',
+        '...#......###',
+        '..........###',
+        '..........###',
+        '.........###.',
+        '....########.',
+        '....#######..',
+        '....######...'], 'navy')
+
+    I['play'] = render([
+        '##.........',
+        '####.......',
+        '######.....',
+        '########...',
+        '##########.',
+        '###########',
+        '###########',
+        '##########.',
+        '########...',
+        '######.....',
+        '####.......',
+        '##.........'], 'green', dx=1)
+
+    I['pause'] = render(['####..####'] * 12, 'navy')
+
+    I['calendar'] = render([
+        '..V......V...',
+        '.rVrrrrrrVrr.',
+        '.PPPPPPPPPPP.',
+        '.rrrrrrrrrrr.',
+        '.RRRRRRRRRRR.',
+        '.11111111111.',
+        '.13313313311.',
+        '.13313313311.',
+        '.11111111111.',
+        '.133133YY311.',
+        '.133133YY311.',
+        '.11111111111.',
+        '.22222222222.'])
+
+    sd = drop_rows(9, 12)
+    sd = overlay(sd, ['.', '.', '.', '.', '.', 'a', 'a'], 2, 0)
+    st = [r + '.....' for r in sd]
+    st = overlay(st, ['....Y.',
+                      '...YoY',
+                      '..YooO',
+                      '...oO.'], 8, 0)
+    I['streak'] = render(st, 'water')
+
+    I['gift'] = render([
+        '..YYY...YYY..',
+        '.Y..YY.YY..Y.',
+        '.YY..YYY..YY.',
+        'PPPPPPYPPPPPP',
+        'rrrrrrorrrrrR',
+        'RRRRRRORRRRRR',
+        '.rrrrroOrrrR.',
+        '.PrrrroOrrrR.',
+        '.rrrrroOrrrR.',
+        '.rrrrroOrrrR.',
+        '.rrrrroOrrRR.',
+        '.RRRRRuuRRRq.'])
+
+    I['friends'] = render([
+        '...444........',
+        '..45556.......',
+        '..45556..YYY..',
+        '..45566.YoooO.',
+        '...666..YoooO.',
+        '.4455556YoooO.',
+        '455555666OOO..',
+        '45555566YYYYO.',
+        '4555566YoooooO',
+        '4555566YoooooO',
+        '6666666YoooooO',
+        '.......OOOOOOO'])
+
+    I['share'] = render([
+        '.....##.....',
+        '....####....',
+        '...######...',
+        '..###==###..',
+        '.....==.....',
+        '.....==.....',
+        '##...==...##',
+        '##...==...##',
+        '##........##',
+        '##........##',
+        '############',
+        '############'], 'navy', 'navy')
+
+    I['shop'] = render([
+        '.rr11rr11rr1.',
+        'rrr11rr11rr11',
+        'PPp22PP22PP22',
+        'RRR33RR33RR33',
+        '.q.q..q..q.q.',
+        '.e.........e.',
+        '.e..oo.mn..e.',
+        '.e.oOO.nN..e.',
+        'AAAAAAAAAAAAA',
+        'eeeeeeeeeeeeE',
+        'EEEEEEEEEEEEB',
+        'BBBBBBBBBBBBB'], ink='ink')
+
+    I['book'] = render([
+        '.1111....1111.',
+        '611112..211116',
+        '6133312213336.',
+        '6111112211116.',
+        '6133312213336.',
+        '6111112211116.',
+        '6133312213336.',
+        '6111112211116.',
+        '6111122221116.',
+        '66666622666666',
+        '.777777777777.'], ink='ink')
+
+    I['music'] = render([
+        '.....######',
+        '.....######',
+        '.....#....#',
+        '.....#....#',
+        '.....#....#',
+        '.....#....#',
+        '.....#....#',
+        '..####..###',
+        '.#####.####',
+        '######.###.',
+        '#####..###.',
+        '.###.......'], 'navy')
+
+    I['sound'] = render([
+        '.....#.......',
+        '....##....=..',
+        '...###..=..=.',
+        '####Y#...=.=.',
+        '#####Y#..=..=',
+        '#####Y#..=..=',
+        '#####Y#..=..=',
+        '####Y#...=.=.',
+        '...###..=..=.',
+        '....##....=..',
+        '.....#.......'], 'navy', 'water')
+
+    I['bell'] = render([
+        '.....Oo.....',
+        '....YYoo....',
+        '...YyYooO...',
+        '..YyYYoooO..',
+        '..YyYYoooO..',
+        '..YYYYoooO..',
+        '.YYYYoooooO.',
+        '.YYYoooooOO.',
+        'YYoooooooOOO',
+        'OOOOOOOOOOOu',
+        '....uZZu....',
+        '.....uu.....'])
+
+    gl = disk_rows(13)
+    gw = []
+    for y, r in enumerate(gl):
+        s = ''
+        for x, ch in enumerate(r):
+            if ch == '.':
+                s += '.'; continue
+            land = ((x - 3) ** 2 / 6 + (y - 4) ** 2 / 4 < 1.4) or ((x - 8.5) ** 2 / 4 + (y - 8.5) ** 2 / 6 < 1.2) \
+                or (x in (9, 10) and y in (2, 3))
+            s += 'J' if land else '#'
+        gw.append(s)
+    landset = {(i, j) for j, rr in enumerate(gw) for i, c in enumerate(rr) if c == 'J'}
+    g2 = [''.join('j' if (c == 'J' and (x, y - 1) not in landset) else c for x, c in enumerate(r))
+          for y, r in enumerate(gw)]
+    g2 = overlay(g2, ['....', '....', '..a.', '.a..'], 0, 0)
+    I['globe'] = render(g2, 'water')
+
+    I['heart'] = render([
+        '.PPP...PPP..',
+        'PppPP.PpPrR.',
+        'PpPrrrrrrrrR',
+        'PPrrrrrrrrrR',
+        'Prrrrrrrrrrq',
+        '.rrrrrrrrrq.',
+        '..rrrrrrrq..',
+        '...rrrrRq...',
+        '....rrRq....',
+        '.....Rq.....'])
+
+    cl = disk_rows(14)
+    cm = {(x, y) for y, r in enumerate(cl) for x, ch in enumerate(r) if ch == '#'}
+    face = erode(cm, 2)
+    crows = []
+    for y in range(14):
+        s = ''
+        for x in range(14):
+            if (x, y) in face:
+                s += '1' if (x + y) < 15 else '2'
+            elif (x, y) in cm:
+                s += '#'
+            else:
+                s += '.'
+        crows.append(s)
+    crows = overlay(crows, ['......k',
+                            '......k',
+                            '......k',
+                            '......kkk',
+                            '.........k'], 0, 3)
+    crows = overlay(crows, ['k'], 6, 2)
+    crows = overlay(crows, ['3'], 6, 11)
+    crows = overlay(crows, ['3'], 2, 7)
+    crows = overlay(crows, ['3'], 11, 7)
+    I['clock'] = render(crows, 'copper')
+
+    I['trophy'] = render([
+        '..YYYYYYYYY..',
+        'YYYyYYYYoooOu',
+        'Y.YyYYYYoooOu',
+        'Y.YyYYYYoooOu',
+        '.YYYYYYYooOO.',
+        '..YYYYYoooO..',
+        '...YYYooOO...',
+        '.....oOO.....',
+        '.....oOO.....',
+        '....YoooO....',
+        '...zzzzzzz...',
+        '...zxxxxxz...',
+        '..ZZZZZZZZZ..'])
+
+    ar = ['......#.....',
+          '......##....',
+          '......###...',
+          '##########..',
+          '###########.',
+          '############',
+          '###########.',
+          '##########..',
+          '......###...',
+          '......##....',
+          '......#.....']
+    I['arrow_r'] = render(ar, 'navy')
+    I['arrow_l'] = render([r[::-1] for r in ar], 'navy')
+
+    inf = disk_rows(14)
+    inf = overlay(inf, ['......', '......++', '......++', '........', '.....+++', '......++', '......++',
+                        '......++', '......++', '.....++++'], 0, 2)
+    I['info'] = render(inf, 'water')
+
+    I['more'] = render([
+        '.x.........x..',
+        '.xx.......xX..',
+        '.xCx.....xzX..',
+        '.xCxxxxxxxzX..',
+        '.xxxxxxxxxxX..',
+        'xxxxxxxxxxxxX.',
+        'xxkkxxxxxkkxX.',
+        'xxk+xxxxxk+xX.',
+        'xxxxxxvxxxxxX.',
+        'xxxxxkxkxxxxX.',
+        '.xxxxxxxxxxX..',
+        '..XXXXXXXXX...'])
+
+    I['home'] = render([
+        '......ZZ......',
+        '.....ZabZ.....',
+        '....ZabbbZ....',
+        '...ZabbbbbZ...',
+        '..ZabbbbbbbZ..',
+        '.ZZZZZZZZZZZZ.',
+        '..ZabZJlZbbZ..',
+        '..ZbbZ@@ZbcZ..',
+        '..ZjJZ@@ZjjZ..',
+        '..ZJlZ@$ZJlZ..',
+        '..ZZZZZZZZZZ..'])
+
+    I['city'] = render([
+        '.......VV.....',
+        '..s....VV.....',
+        '.sss..TTTT....',
+        'sssss.TTTTT...',
+        '.e@e.TTTTTTT..',
+        '.e$e..eeeee...',
+        '.eee..e@e$e...',
+        'TTTTT.eeeee.s.',
+        '.e@e..e$e@e.s.',
+        '.eFe..eeFee.s.',
+        'BBBBBBBBBBBBB.'], ink='inkwarm')
+
+    I['rain'] = render([
+        '....###.......',
+        '..#######.##..',
+        '.###########..',
+        '.############.',
+        '##############',
+        '##############',
+        '.############.',
+        '..............',
+        '..c...c...c...',
+        '.cd..cd..cd...',
+        '..............',
+        '...c...c...c..',
+        '..cd..cd..cd..'], 'cloud')
+
+    hd = drop_rows(10, 13)
+    hd = overlay(hd, ['.', '.', '.', '.', '.', '.a', 'ab', '.a'], 2, 0)
+    hd = [r + '....' for r in hd]
+    hd = overlay(hd, ['...+..',
+                      '...+..',
+                      '.+++++',
+                      '...+..',
+                      '...+..'], 8, 0)
+    I['hint'] = render(hd, 'water')
+
+    I['crown'] = render([
+        '.p....r....p.',
+        'pPp..rRr..pPp',
+        '.Y...YoO...o.',
+        '.YY.YYooO.oo.',
+        '.YYYYYoooooo.',
+        '.YyYYYooooOO.',
+        '.YYYbYoocooO.',
+        '.YYYYYooooOO.',
+        '.OOOOOOOOOOO.',
+        '..uuuuuuuuu..'])
+
+    sn = disk_rows(14)
+    sn = overlay(sn, ['....a....',
+                      '.b..a..b.',
+                      '..b.a.b..',
+                      '...aaa...',
+                      'aaaa+aaaa',
+                      '...aaa...',
+                      '..b.a.b..',
+                      '.b..a..b.',
+                      '....a....'], 3, 3)
+    sn = overlay(sn, ['+'], 7, 3)
+    I['snow'] = render(sn, 'dark')     # snöflinga på en marinblå bricka (frysskydd)
+
+    I['mail'] = render([
+        '2222222222222',
+        '2311111111132',
+        '2131111111312',
+        '2113111113112',
+        '2111311131112',
+        '2112131312112',
+        '2121113111212',
+        '2211111111122',
+        '2111111111112',
+        '3333333333333'], ink='ink')
+
+    I['plus'] = render([
+        '....####....',
+        '....####....',
+        '....####....',
+        '....####....',
+        '############',
+        '############',
+        '############',
+        '############',
+        '....####....',
+        '....####....',
+        '....####....',
+        '....####....'], 'green')
+
+    I['umbrella'] = render([
+        '......#......',
+        '....#####....',
+        '..#########..',
+        '.###########.',
+        '#############',
+        '#############',
+        'RR.qq.W.qq.RR',
+        '......W......',
+        '......W......',
+        '......W......',
+        '......W......',
+        '...W..W......',
+        '...WWWW......'], 'red')
+
+    I['harvest'] = render([
+        '...BBBBBBBB...',
+        '..B........B..',
+        '..B........B..',
+        '.B.BeBjJB.e.B.',
+        'eeYoBeJlYoBeeE',
+        'AAAAAAAAAAAAAE',
+        '.eEeEeEeEeEeB.',
+        '.AeAeAeAeAeAB.',
+        '.eEeEeEeEeEeB.',
+        '..AeAeAeAeAB..',
+        '..BBBBBBBBBB..'], ink='inkwarm')
+
+    I['plant'] = render([
+        '.....jj.......',
+        '..jjjJl.jj....',
+        '.jJJJlJjJJJ...',
+        '..LLLJlJJlL...',
+        '......l.LL....',
+        '......l.......',
+        '.HHHHHHHHHHH..',
+        '.ttttttttttT..',
+        '..TTTTTTTTs...',
+        '..tTTTTTTTs...',
+        '...TTTTTTs....',
+        '...TTTTTTs....',
+        '....ssssS.....'], ink='ink')
+
+    I['trowel'] = render([
+        '...........EB',
+        '..........EeB',
+        '.........eEB.',
+        '........eEB..',
+        '.......zZ....',
+        '......ZZ.....',
+        '..VVVgZ......',
+        '.VgggVV......',
+        'VgVVVVW......',
+        'VgVVVW9......',
+        'VVVVW9.......',
+        'VWW99........',
+        'W99..........'], ink='ink')
+
+    # retry: rund pil (procedurell ring, öppen uppe till höger, pilspets som pekar uppåt i högra änden)
+    def ring_arrow(mirror=False):
+        n = 14; cxr, cyr = 6.5, 7.5
+        mm = set()
+        for y in range(n):
+            for x in range(n):
+                X, Y = x + 0.5 - cxr, y + 0.5 - cyr
+                r = math.hypot(X, Y)
+                ang = math.degrees(math.atan2(-Y, X))
+                if 3.4 <= r <= 5.8 and not (-8 <= ang <= 75):
+                    mm.add((x, y))
+                # pilspetsen: triangel med spetsen uppåt, basen strax ovanför ringens högra ände
+                if 2.0 <= y + 0.5 <= 7.0:
+                    half = (y + 0.5 - 2.0) * 0.62
+                    if abs(x + 0.5 - 11.2) <= half + 0.2:
+                        mm.add((x, y))
+        rows = mask_rows(mm, n, n)
+        if mirror:
+            rows = [r[::-1] for r in rows]
+        return rows
+
+    I['retry'] = render(ring_arrow(), 'navy')
+    rr = ring_arrow(True)
+    rr = overlay(rr, ['.YY.', 'YyoO', 'YooO', '.OO.'], 5, 6)     # ett litet guldmynt (köpet) i mitten
+    I['restore'] = render(rr, 'navy')
+    return I
+
+
+def icons_big():
+    return {'star_big': star(24), 'star_big_empty': star(24, True)}
+
+
+def icons_small():
+    S = {}
+    S['s_star'] = star(10)
+    S['s_drop'] = render(['..##..', '..##..', '.####.', '.#a###', '##a###', '######', '.####.'], 'water', size=10)
+    S['s_lock'] = render([
+        '..VVW..',
+        '.V...W.',
+        '.V...W.',
+        'YYYYYoo',
+        'YyYkoOO',
+        'YYYkoOO',
+        'OOOOOOu'], size=10)
+    S['s_check'] = render([
+        '......##',
+        '.....##.',
+        '##..##..',
+        '.####...',
+        '..##....'], 'green', size=10)
+    cm = circle(4, 4, 4)
+    rows = []
+    for y in range(8):
+        s = ''
+        for x in range(8):
+            if (x, y) in erode(cm, 1):
+                s += '1'
+            elif (x, y) in cm:
+                s += '#'
+            else:
+                s += '.'
+        rows.append(s)
+    rows = overlay(rows, ['k', 'k', 'kk'], 4, 2)
+    S['s_clock'] = render(rows, 'copper', size=10)
+    d = ['..##....', '..##....', '.####...', '.#a###..', '##a###..', '######..', '.####...']
+    d = overlay(d, ['....o', '...oY', '...oO'], 3, 0)
+    S['s_streak'] = render(d, 'water', size=10)
+    S['s_seed'] = render([
+        '..##..',
+        '.#B##.',
+        '.#B#B#',
+        '#AB#B#',
+        '#AB#B#',
+        '.#B#B.',
+        '..##..'], 'wood', size=10, ink='inkwarm')
+    return S
+
+
+ORDER16 = ['star', 'star_empty', 'drop', 'can', 'raincoat', 'storm', 'floor', 'seed', 'lock', 'gear', 'close', 'back',
+           'play', 'pause', 'calendar', 'streak', 'gift', 'friends', 'share', 'shop', 'book', 'check', 'cross', 'music',
+           'sound', 'bell', 'globe', 'restore', 'heart', 'clock', 'trophy', 'arrow_l', 'arrow_r', 'info', 'more',
+           'home', 'city', 'retry', 'rain', 'hint', 'crown', 'snow', 'mail', 'plus', 'umbrella', 'harvest', 'plant',
+           'trowel']
+ORDERBIG = ['star_big', 'star_big_empty']
+ORDERS = ['s_star', 's_drop', 's_lock', 's_check', 's_clock', 's_streak', 's_seed']
 
 
 def build():
+    I = icons16(); I.update(icons_big()); I.update(icons_small())
     out = []; man = {}
-
-    def add(name, im):
+    for name in ORDER16 + ORDERBIG + ORDERS:
+        im = I[name]
         save(im, 'icons/%s.png' % name)
+        check_alpha(im, name)
         man[name] = {'file': 'icons/%s.png' % name, 'w': im.width, 'h': im.height}
         out.append((name, im))
-
-    order = ['sun', 'shade', 'log', 'water', 'no_same', 'near', 'alone', 'star', 'star_empty', 'star_big',
-             'star_big_empty', 'drop', 'can', 'key', 'lock', 'gear', 'close', 'back', 'play', 'pause', 'calendar',
-             'streak', 'gift', 'friends', 'share', 'shop', 'book', 'check', 'cross', 'music', 'sound', 'bell',
-             'globe', 'restore', 'heart', 'clock', 'trophy', 'pot', 'arrow_l', 'arrow_r', 'info', 'more', 'trowel',
-             'marker', 'undo', 'home', 'crown', 'snow', 'mail', 'plus']
-    for name in order:
-        if name == 'star_empty':
-            im = render(I['star'][0], '#6b654f')
-            im = recolor(im, {'y1': 'c2', 'y2': 'c3', 'y3': 'c4', 'y4': 'c5'})
-        elif name == 'star_big':
-            im = big_star()
-        elif name == 'star_big_empty':
-            im = big_star(True)
-        elif name == 'arrow_l':
-            im = render(*I['arrow_r']).transpose(Image.FLIP_LEFT_RIGHT)
-        else:
-            im = render(*I[name])
-        if name == 's_sun':
-            pass
-        add(name, im)
-    for name in ['s_sun', 's_shade', 's_log', 's_water', 's_star', 's_drop', 's_lock', 's_check', 's_clock', 's_streak']:
-        im = render(S[name][0], S[name][1], 10, 1)
-        if name == 's_sun':
-            pass
-        add(name, im)
+    missing = set(I) - set(man)
+    if missing:
+        raise ValueError('ikoner utan plats i ordningen: %s' % missing)
     return out, man
 
 
 def previews(out):
-    sheet('c_ikoner', [im for _, im in out], scale=4, cols=10, bgs=('#f4f1de', '#1f3a2d', '#b98d62'))
+    d = dict(out)
+    sheet('c_icons', [d[n] for n in ORDER16], scale=5, cols=12, bgs=('#f4f9fb', '#2b4257', '#5b7f99'))
+    sheet('c_icons_ovr', [d[n] for n in ORDERBIG + ORDERS], scale=6, cols=9, bgs=('#f4f9fb', '#2b4257'))
+    # skarpt 1:1 och 2:1 (så som de syns i spelet)
+    sheet('c_icons_1x', [d[n] for n in ORDER16], scale=2, cols=24, bgs=('#f4f9fb', '#2b4257'))
 
 
 if __name__ == '__main__':

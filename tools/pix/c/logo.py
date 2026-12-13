@@ -1,327 +1,409 @@
 # -*- coding: utf-8 -*-
-"""C4: logotyp och appikon. Kör: python tools/pix/c/logo.py"""
+"""C4: logotyp (192×80, genomskinlig) och appikon (ritad i 64×64, uppskalad med närmaste granne till 1024×1024,
+RGB utan alfa; 180×180 nedskalad mjukt från 1024 som iOS själv gör). Kör: python tools/pix/c/logo.py"""
 import os, sys, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from cutil import *
-import fonts, panels
-
-LW, LH, T = 14, 24, 4   # logotypens bokstäver: bredd, höjd, streck
-
-
-def R(x, y, w, hh, r=0):
-    return rmask(x, y, w, hh, r)
+from cutil import *  # noqa: F401,F403
+from cutil import new, col, px, rect, paint, circle, erode, edge, shift, outline, mix, save, PREV, ASSETS, Image
+from fontlib import parse, pen
+import font_big_data
 
 
-def letter(ch):
-    """Egna rundade versaler, 14×24 med 4 px streck (byggda av rundade former)."""
-    if ch == 'O':
-        return R(0, 0, 14, 24, 5) - R(4, 4, 6, 16, 2)
-    if ch == 'U':
-        return R(0, 0, 14, 24, (1, 1, 5, 5)) - R(4, 0, 6, 20, (0, 0, 2, 2))
-    if ch == 'G':
-        m = R(0, 0, 14, 24, 5) - R(4, 4, 6, 16, 2)
-        m -= R(8, 7, 6, 5)
-        m |= R(7, 12, 7, 4, (1, 1, 0, 0))
-        return m
-    if ch == 'S':
-        up = R(0, 0, 14, 14, 5) - R(4, 4, 6, 6, 2)
-        lo = R(0, 10, 14, 14, 5) - R(4, 14, 6, 6, 2)
-        up -= R(8, 6, 6, 4); lo -= R(0, 14, 6, 4)
-        m = up | lo
-        m |= {(10, 5), (11, 5), (12, 5)} | {(1, 18), (2, 18), (3, 18)}
-        m -= {(13, 5), (0, 18)}
-        return m
-    if ch == 'E':
-        return (R(0, 0, 4, 24, (2, 0, 0, 2)) | R(0, 0, 13, 4, (2, 1, 1, 0)) | R(0, 10, 11, 4, (0, 1, 1, 0))
-                | R(0, 20, 13, 4, (0, 1, 1, 2)))
-    if ch == 'H':
-        return R(0, 0, 4, 24, 1) | R(10, 0, 4, 24, 1) | R(0, 10, 14, 4)
-    if ch == 'N':
-        m = R(0, 0, 4, 24, 1) | R(10, 0, 4, 24, 1)
-        for y in range(24):
-            x0 = int(round(1 + y * 8.0 / 23))
-            for x in range(x0, x0 + 5):
-                if 0 <= x < 14:
-                    m.add((x, y))
-        m -= {(0, 0)}
-        return m
-    if ch == 'R':
-        m = R(0, 0, 4, 24, (2, 0, 0, 1)) | (R(0, 0, 14, 14, (2, 5, 5, 0)) - R(4, 4, 6, 6, 2))
-        for y in range(13, 24):
-            x0 = int(round(5 + (y - 13) * 5.0 / 10))
-            for x in range(x0, x0 + 4):
+# ---------------------------------------------------------------- bokstäverna
+SKEL = parse(font_big_data.DATA)
+
+
+def letter_mask(ch, scale, pw):
+    """Logobokstav: skelettet ur font_big skalas upp och görs tjockt med en pw×pw-penna."""
+    dy, rows = SKEL[ch]
+    big = []
+    for r in rows:
+        line = ''.join(c * scale for c in r)
+        big += [line] * scale
+    rows = pen(big, pw, pw)
+    return {(x, y) for y, r in enumerate(rows) for x, c in enumerate(r) if c == '#'}, len(rows[0]), len(rows)
+
+
+def word(text, scale, pw, gap):
+    ms = []; x = 0; hh = 0
+    for ch in text:
+        m, w, h_ = letter_mask(ch, scale, pw)
+        ms.append(shift(m, x, 0)); x += w + gap; hh = max(hh, h_)
+    allm = set().union(*ms)
+    return allm, x - gap, hh
+
+
+def shade_word(im, m, ox, oy, hh, ramp, glint=None):
+    """ramp: (glans, ljus, mitt, mörk, djup). Ljus uppifrån vänster, glanslinje en bit ner."""
+    gl, li, mi, dk, dp = ramp
+    for (x, y) in m:
+        t = y / (hh - 1)
+        c = li if t < 0.30 else (mi if t < 0.72 else dk)
+        if y <= 1 and (x, y - 1) not in m:
+            c = gl
+        if (x, y - 1) not in m:
+            c = gl if t < 0.5 else li
+        elif (x - 1, y) not in m and t < 0.72:
+            c = gl if t < 0.3 else li
+        if (x, y + 1) not in m:
+            c = dp
+        elif (x + 1, y) not in m and t > 0.3:
+            c = dk if c != dp else dp
+        if glint is not None and y == glint and (x, y - 1) in m and (x, y + 1) in m:
+            c = gl
+        px(im, ox + x, oy + y, c)
+
+
+def drop(im, x, y, big=False):
+    rows = (['.a.', 'abc', 'bcd', '.d.'] if not big else ['..a..', '.abc.', 'abbcd', 'bccdd', '.cdd.'])
+    leg = {'a': 'w1', 'b': 'w2', 'c': 'w3', 'd': 'w4'}
+    d = new(len(rows[0]), len(rows))
+    for j, r in enumerate(rows):
+        for i, ch in enumerate(r):
+            if ch != '.':
+                px(d, i, j, leg[ch])
+    d2 = new(d.width + 2, d.height + 2); d2.alpha_composite(d, (1, 1)); outline(d2, 'ink')
+    im.alpha_composite(d2, (x - 1, y - 1))
+
+
+def leaf(im, x, y, flip=False, size=1):
+    rows = ['..JJ', '.JjJ', 'JjJl', 'Jll.'] if size == 1 else ['...JJJ', '.JJjjJ', 'JjjJJl', 'JJJll.', 'll....']
+    if flip:
+        rows = [r[::-1] for r in rows]
+    leg = {'j': 'g2', 'J': 'g3', 'l': 'g4'}
+    for j, r in enumerate(rows):
+        for i, ch in enumerate(r):
+            if ch != '.':
+                px(im, x + i, y + j, leg[ch])
+
+
+def flower(im, cx, cy):
+    """Liten rosa blomma (7×7) med gul mitt."""
+    rows = ['..MM...',
+            '.MmMNN.',
+            'MmMnnNN',
+            'MMnYonN',
+            '.MnooNN',
+            '.NNnNN.',
+            '..NN...']
+    leg = {'m': 'p1', 'M': 'p2', 'n': 'p3', 'N': 'p4', 'Y': 'y2', 'o': 'y3'}
+    for j, r in enumerate(rows):
+        for i, ch in enumerate(r):
+            if ch != '.':
+                px(im, cx - 3 + i, cy - 3 + j, leg[ch])
+
+
+def gutter_arc(im, x0, x1, y_top, y_end, thick=5):
+    """Kopparränna som en båge: ovansidan följer en parabel från (x0, y_end) via toppen till (x1, y_end)."""
+    cxa = (x0 + x1) / 2; half = (x1 - x0) / 2
+    tops = {}
+    for x in range(x0, x1 + 1):
+        u = (x - cxa) / half
+        tops[x] = round(y_top + (y_end - y_top) * u * u)
+    m = set()
+    for x, yt in tops.items():
+        # gör bågen sammanhängande även där den är brant
+        nb = [tops.get(x - 1, yt), tops.get(x + 1, yt)]
+        lo = min([yt] + nb); hi_ = max([yt] + nb)
+        for y in range(min(yt, lo + 0), max(yt, hi_) + thick):
+            if yt <= y < yt + thick or (lo <= y <= hi_ and y < yt + thick):
                 m.add((x, y))
-        m -= {(13, 23)}
-        return m
-    raise KeyError(ch)
+    for (x, y) in m:
+        d = y - tops[x]
+        c = ('cu1', 'cu6', 'w3', 'w2', 'cu1', 'cu2', 'cu3', 'cu4')[max(0, min(7, d))]
+        px(im, x, y, c)
+    # kanterna: ränna sedd snett ovanifrån – ljus läpp överst, mörk insida, vatten, framkant
+    for x in (x0, x1):
+        for y in range(tops[x], tops[x] + thick):
+            px(im, x, y, 'cu4')
+    return m, tops
 
 
-LEAF = ['..bb..',
-        '.bccd.',
-        'bccdd.',
-        'bcdde.',
-        '.dee..']
-LEAF2 = ['.bb....',
-         'bccb...',
-         'bcccdd.',
-         '.dcdde.',
-         '..ddee.']
-FLOWER = ['...yY.Yy...',
-          '.yYYoYoYYy.',
-          '.YYoIIIoYY.',
-          'yYoIiiiIoYy',
-          'YoIiiiiiIoY',
-          '.YIiwiwiIY.',
-          'YoIiiiiiIoY',
-          'yYoIiiiIoYo',
-          '.YYoIIIoYo.',
-          '.oYYoYoYYo.',
-          '...oY.Yo...']
-
-
-def sprite(rows, oc='ink', flip=False):
-    im = new(len(rows[0]) + 2, len(rows) + 2)
-    g(im, 1, 1, rows)
-    outline(im, oc)
-    return im.transpose(Image.FLIP_LEFT_RIGHT) if flip else im
-
-
-def logo():
-    W, H = 170, 84
+def make_logo():
+    W, H = 192, 80
     im = new(W, H)
-    word = 'GREENHOUSE'
-    arc = [5, 3, 1, 0, 0, 0, 0, 1, 3, 5]
-    gap = 2
-    total = len(word) * LW + (len(word) - 1) * gap - 1   # E är 13 bred
-    x0 = (W - total) // 2
-    top = 15
-    face = new(W, H)
-    xs = []
-    x = x0
-    for k, ch in enumerate(word):
-        m = shift(letter(ch), x, top + arc[k])
-        xs.append(x)
-        paint(face, m, 'c2')
-        lo = {p for p in m if p[1] - (top + arc[k]) >= 15}
-        paint(face, lo, 'c3')
-        # mjuk övergång: varannan pixel på gränsraden
-        paint(face, {p for p in m if p[1] - (top + arc[k]) == 14 and (p[0] + p[1]) % 2 == 0}, 'c3')
-        paint(face, (edge(m, 't') | edge(m, 'l')) - edge(m, 'b'), 'c1')
-        paint(face, edge(m, 'b'), 'c4')
-        paint(face, edge(m, 'r') - edge(m, 't') - edge(m, 'b'), 'c3')
-        x += (13 if ch == 'E' else LW) + gap
-    # kontur 2 px + skugga
-    sil = face.copy()
-    outline(sil, 'ink', diagonal=True)
-    outline(sil, 'ink')
-    shadow = {(xx, yy) for xx in range(W) for yy in range(H) if sil.getpixel((xx, yy))[3]}
-    paint(im, shift(shadow, 0, 2), 'ink2')
-    paint(im, shift(shadow, 0, 1), 'ink2')
-    im.alpha_composite(sil)
-
-    # solrosen växer upp ur O:et
-    ox = xs[6]
-    for y in range(9, top + 3):
-        px(im, ox + 6, y, 'g4'); px(im, ox + 7, y, 'g5')
-        px(im, ox + 5, y, 'ink'); px(im, ox + 8, y, 'ink')
-    im.alpha_composite(sprite(FLOWER, 'inkwarm'), (ox, 0))
-    im.alpha_composite(sprite(LEAF), (ox + 8, 8))
-    # blad som växer ur bokstäverna
-    for (lx, ly, rows, fl) in ((xs[0] - 5, top + arc[0] + 16, LEAF2, False),
-                               (xs[1] + 9, top + arc[1] - 5, LEAF, False),
-                               (xs[3] - 3, top + arc[3] - 5, LEAF, True),
-                               (xs[4] + 8, top + arc[4] + 6, LEAF2, True),
-                               (xs[8] + 2, top + arc[8] - 5, LEAF, True),
-                               (xs[9] + 9, top + arc[9] + 15, LEAF2, True),
-                               (xs[5] + 3, top + arc[5] + 20, LEAF2, False)):
-        im.alpha_composite(sprite(rows, 'ink', fl), (lx, ly))
-
-    # träskylten med «GRID LOGIC»
-    fb = fonts.load('font_big')
-    text = 'GRID LOGIC'
-    tw = sum(fb.pos[c][1] + 2 for c in text) - 2
-    sw, sh = tw + 20, 24
-    sx, sy = (W - sw) // 2, 52
-    # snören
-    for cx in (sx + 9, sx + sw - 10):
-        for y in range(44, sy + 2):
-            px(im, cx, y, 'e2' if y % 2 else 'e4'); px(im, cx - 1, y, 'inkwarm'); px(im, cx + 1, y, 'inkwarm')
-    sign = nine(panels.panel_wood(), 8, sw, sh)
-    im.alpha_composite(sign, (sx, sy))
-    x = sx + 10
-    for c in text:
-        fb.draw(im, x, sy + 4, c, 'inkwarm')
-        fb.draw(im, x, sy + 3, c, 'c1')
-        x += fb.pos[c][1] + 2
+    # RAINGUTTER
+    m, ww, hh = word('RAINGUTTER', 2, 3, 2)
+    ox = (W - ww) // 2; oy = 19
+    # skugga (2 px ner) i mörk marin
+    sh = new(W, H)
+    paint(sh, shift(m, ox, oy + 3), 'ink2')
+    outline(sh, 'ink2')
+    letters = new(W, H)
+    shade_word(letters, m, ox, oy, hh, ('cu1', 'cu2', 'cu3', 'cu4', 'cu5'), glint=None)
+    # glansband: en ljus rad en bit ner i varje bokstav
+    for (x, y) in m:
+        if y == 6 and (x, y - 1) in m and (x, y + 1) in m and (x - 1, y) in m:
+            px(letters, ox + x, oy + y, 'cu1')
+    # lite ärg i ett par skrymslen
+    for (x, y) in m:
+        if y == hh - 3 and (x * 7 + y) % 23 == 0:
+            px(letters, ox + x, oy + y, 'v2')
+    outline(letters, 'ink')
+    # rännan som en båge över ordet
+    arc = new(W, H)
+    am, tops = gutter_arc(arc, 4, W - 5, 1, 22, 8)
+    outline(arc, 'ink')
+    # fästen som håller rännan (små järnkrokar uppåt)
+    im.alpha_composite(sh)
+    im.alpha_composite(arc)
+    im.alpha_composite(letters)
+    # droppar som faller från rännans ändar och undersida
+    for (x, y, b) in ((5, 32, True), (6, 41, False), (W - 8, 31, True), (W - 8, 40, False), (W - 7, 47, False),
+                      (36, 16, False), (150, 15, False), (96, 11, False)):
+        drop(im, x, y, b)
+    # GARDENS
+    g, gw, gh = word('GARDENS', 1, 3, 2)
+    gx = (W - gw) // 2; gy = 52
+    gs = new(W, H)
+    paint(gs, shift(g, gx, gy + 2), 'ink2')
+    outline(gs, 'ink2')
+    gl_ = new(W, H)
+    shade_word(gl_, g, gx, gy, gh, ('g1', 'g2', 'g3', 'g4', 'g5'))
+    outline(gl_, 'inkgreen')
+    im.alpha_composite(gs)
+    im.alpha_composite(gl_)
+    # blad och blomma
+    deco = new(W, H)
+    leaf(deco, gx - 9, gy + 1, flip=False, size=2)
+    leaf(deco, gx - 6, gy + 7, flip=True, size=1)
+    # stjälk och blomma efter S
+    sx = gx + gw + 4
+    for y in range(gy + 4, gy + gh):
+        px(deco, sx, y, 'g4')
+    leaf(deco, sx + 1, gy + 7, flip=False, size=1)
+    flower(deco, sx, gy + 1)
+    outline(deco, 'inkgreen')
+    im.alpha_composite(deco)
     return im
 
 
-# ------------------------------------------------------------------ appikonen (64×64 → 1024)
-def ellipse_pts(cx, cy, a, b, ang):
-    ca, sa = math.cos(ang), math.sin(ang)
-    m = set()
-    for y in range(int(cy - a - 2), int(cy + a + 3)):
-        for x in range(int(cx - a - 2), int(cx + a + 3)):
-            dx, dy = x + 0.5 - cx, y + 0.5 - cy
-            u = dx * ca + dy * sa; v = -dx * sa + dy * ca
-            if (u / a) ** 2 + (v / b) ** 2 <= 1:
-                m.add((x, y))
-    return m
+# ---------------------------------------------------------------- appikonen
+BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
 
 
 def app_icon():
-    S = 64
-    im = new(S, S, col('b2'))
-    vb = [(0, 2), (20, 3), (41, 3), (62, 2)]      # lodräta spröjsar (x, bredd)
-    hb = [(0, 2), (16, 3), (35, 3)]               # vågräta
-    shelf = 54
-    # glaset: himmel som ljusnar nedåt, kullar längst ner
-    for y in range(shelf):
-        c = 'b3' if y < 9 else ('b2' if y < 30 else 'b1')
-        rect(im, 0, y, S, 1, c)
-    for x in range(S):
-        if (x + 8) % 2 == 0: px(im, x, 9, 'b2')
-        if x % 2 == 0: px(im, x, 30, 'b2')
-    for x in range(S):
-        hgt = int(4 + 3 * math.sin(x / 7.0) + 2 * math.sin(x / 3.1 + 1))
-        for y in range(shelf - hgt - 3, shelf):
-            px(im, x, y, 'g3' if y > shelf - hgt - 1 else 'g2')
-    # solrutan uppe till vänster + solstråle snett ner genom glaset
-    rect(im, 2, 2, 18, 14, 'y1')
-    sun = circle(2, 2, 9.5)
-    paint(im, {p for p in sun if 2 <= p[0] < 20 and 2 <= p[1] < 16}, 'y2')
-    paint(im, {p for p in circle(2, 2, 6.2) if 2 <= p[0] < 20 and 2 <= p[1] < 16}, 'y3')
-    for (x, y) in ((13, 5), (14, 6), (15, 7), (11, 10), (12, 11), (13, 12), (6, 12), (6, 13), (17, 3)):
-        px(im, x, y, 'y2')
-    for y in range(2, shelf):
-        for x in range(2, 62):
-            d = x - y * 0.8
-            if (x < 20 and y < 16):
-                continue
-            if 3 <= d < 12 or 16 <= d < 19:
-                c = im.getpixel((x, y))
-                im.putpixel((x, y), mix(c, 'c1', 0.55))
-    # blänk i rutorna
-    for (gx, gy) in ((27, 5), (48, 5), (48, 24), (6, 24)):
-        for k in range(6):
-            px(im, gx + 5 - k, gy + k, 'white')
+    N = 64
+    im = Image.new('RGBA', (N, N), col('n7'))
+    # himmel: n8 överst -> n6 nedtill, ordnad dithering
+    stops = ['n8', 'n7', 'n6', 'n6']
+    for y in range(N):
+        t = y / (N - 1) * (len(stops) - 1.0001)
+        k = int(t); f = t - k
+        for x in range(N):
+            c = stops[k + 1] if f * 16 > BAYER[y % 4][x % 4] else stops[k]
+            px(im, x, y, c)
+    # regnstreck
+    for (x, y) in ((50, 3), (58, 9), (40, 2), (12, 22), (6, 36), (60, 18), (46, 14), (30, 6), (2, 50), (10, 58)):
         for k in range(3):
-            px(im, gx + 8 - k, gy + 1 + k, 'white')
-    # järnstommen
-    for (x, w) in vb:
-        rect(im, x, 0, w, shelf, 'g6')
-        rect(im, x, 0, 1, shelf, 'g5' if w == 3 else 'g6')
-        rect(im, x + w - 1, 0, 1, shelf, 'ink')
-    for (y, w) in hb:
-        rect(im, 0, y, S, w, 'g6')
-        rect(im, 0, y, S, 1, 'g5' if w == 3 else 'g6')
-        rect(im, 0, y + w - 1, S, 1, 'ink')
-    for (x, w) in vb:       # knutpunkter
-        for (y, hw) in hb:
-            if w == 3 and hw == 3:
-                rect(im, x, y, 3, 3, 'g6'); px(im, x + 1, y + 1, 'g4')
-    # hyllan
-    rect(im, 0, shelf, S, 10, 'e2')
-    rect(im, 0, shelf, S, 1, 'inkwarm'); rect(im, 0, shelf + 1, S, 1, 'e1')
-    rect(im, 0, shelf + 5, S, 1, 'e3'); rect(im, 0, shelf + 8, S, 2, 'e4')
-    for x in (9, 30, 50):
-        px(im, x, shelf + 3, 'e3'); px(im, x + 1, shelf + 3, 'e3')
-
-    fg = new(S, S)
-    # stjälk och blad
-    for y in range(32, 47):
-        px(fg, 31, y, 'g3'); px(fg, 32, y, 'g4'); px(fg, 33, y, 'g5')
-    lf = ['....bbbb...',
-          '..bbcccccb.',
-          '.bccccccddd',
-          'bccccddddd.',
-          '.cddddde...',
-          '..ddee.....']
-    g(fg, 34, 37, lf)
-    t = new(11, 6); g(t, 0, 0, lf); fg.alpha_composite(t.transpose(Image.FLIP_LEFT_RIGHT), (20, 39))
-    # krukan
-    rim = rmask(19, 45, 26, 5, 1)
-    paint(fg, rim, 't3'); paint(fg, edge(rim, 't'), 't1'); paint(fg, edge(rim, 'b'), 't4')
-    for y in range(50, 62):
-        ins = (y - 50) // 3
-        for x in range(21 + ins, 43 - ins):
-            px(fg, x, y, 't3')
-        px(fg, 21 + ins, y, 't2'); px(fg, 22 + ins, y, 't2')
-        px(fg, 42 - ins, y, 't5'); px(fg, 41 - ins, y, 't4'); px(fg, 40 - ins, y, 't4')
-    rect(fg, 21, 50, 22, 1, 't5')
-    for x in range(20, 24): px(fg, x, 46, 't1')
-    px(fg, 21, 47, 'c1'); px(fg, 22, 47, 't1')
-    for y in range(46, 49): px(fg, 43, y, 't4')
-    # solrosens kronblad: bakre varv (mörkare) och främre
-    cx, cy = 32.0, 22.0
-    back = set(); front = set()
-    for k in range(12):
-        a = k * math.pi / 6 + math.pi / 12
-        back |= ellipse_pts(cx + 10.0 * math.cos(a), cy + 10.0 * math.sin(a), 5.2, 2.8, a)
-    paint(fg, back, 'y4')
-    for k in range(12):
-        a = k * math.pi / 6
-        pet = ellipse_pts(cx + 10.0 * math.cos(a), cy + 10.0 * math.sin(a), 5.6, 2.9, a)
-        paint(fg, pet, 'y3')
-        paint(fg, erode(pet) , 'y2')
-        paint(fg, {p for p in erode(pet) if (p[0] - 1, p[1] - 1) not in erode(pet) and (p[0], p[1] - 1) not in erode(pet)}, 'y1')
-        front |= pet
-    # ansiktet
-    disc = circle(cx, cy, 8.2)
-    paint(fg, disc, 'e3')
-    paint(fg, {p for p in disc if (p[0] - cx) * 0.6 + (p[1] - cy) > 4.5}, 'e4')
-    paint(fg, (edge(disc, 't') | edge(disc, 'l')) - edge(disc, 'b') - edge(disc, 'r'), 'e2')
-    ring = disc - erode(disc, 1)
-    for (x, y) in ring:
-        if (x + y) % 2 == 0:
-            px(fg, x, y, 'e4')
-    for (ex, ey) in ((28, 19), (35, 19)):
-        rect(fg, ex, ey, 2, 4, 'e6'); px(fg, ex, ey, 'c1')
-    g(fg, 27, 25, ['Z........Z',
-                   '.Z......Z.',
-                   '..ZZZZZZ..',
-                   '...pppp...'], {'Z': 'e6', 'p': 't2'})
-    px(fg, 26, 24, 't2'); px(fg, 27, 24, 't2'); px(fg, 37, 24, 't2'); px(fg, 38, 24, 't2')
-    outline(fg, 'inkwarm')
-    # mjuk skugga på hyllan under krukan
-    for x in range(22, 48):
-        for y in (62, 63):
-            c = im.getpixel((x, y)); im.putpixel((x, y), mix(c, 'e6', 0.45))
-    im.alpha_composite(fg)
+            px(im, x - k, y + 2 * k, 'n5'); px(im, x - k, y + 2 * k + 1, 'n5')
+    # hus till höger med varmt fönster
+    rect(im, 46, 22, 18, 42, 'n8')
+    for x in range(44, 64):
+        px(im, x, 21, 'ink2')
+    for k in range(6):
+        rect(im, 44 + k, 21 - k, 20 - 2 * k if 20 - 2 * k > 0 else 1, 1, 'n8')
+    # fönsterglöd
+    for rr, t in ((9.5, 0.16), (7.5, 0.30)):
+        for (x, y) in circle(55.5, 33.5, rr):
+            if 0 <= x < N and 0 <= y < N:
+                im.putpixel((x, y), mix('n8', 'o3', t))
+    rect(im, 51, 28, 9, 11, 'inkwarm')
+    rect(im, 52, 29, 7, 9, 'o2')
+    rect(im, 52, 29, 7, 3, 'o1')
+    rect(im, 55, 29, 1, 9, 'inkwarm'); rect(im, 52, 33, 7, 1, 'inkwarm')
+    rect(im, 50, 39, 11, 2, 's3'); rect(im, 50, 40, 11, 1, 's4')
+    # litet moln uppe till vänster
+    cl = circle(8, 9, 5) | circle(15, 7, 6.2) | circle(22, 10, 4.5) | {(x, y) for x in range(4, 26) for y in range(10, 14)}
+    cl = {(x, y) for (x, y) in cl if y < 15}
+    for (x, y) in cl:
+        px(im, x, y, 'n3')
+    for (x, y) in cl:
+        if (x, y - 1) not in cl or (x, y - 2) not in cl:
+            px(im, x, y, 'n2')
+        if (x, y + 1) not in cl:
+            px(im, x, y, 'n4')
+    for (x, y) in edge(cl, 't'):
+        if x < 16:
+            px(im, x, y, 'n1')
+    # kontur runt molnet
+    for (x, y) in cl:
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            if (x + dx, y + dy) not in cl and 0 <= x + dx < N and 0 <= y + dy < N:
+                px(im, x + dx, y + dy, 'ink')
+    # kopparrännan: lutar ner åt höger från vänsterkanten, öppen ände vid x 30
+    gx0, gx1 = -1, 30
+    y0, y1 = 17, 25
+    tops = {}
+    for x in range(gx0, gx1 + 1):
+        tops[x] = round(y0 + (y1 - y0) * (x - gx0) / (gx1 - gx0))
+    prof = ['ink', 'cu1', 'cu2', 'cu5', 'w2', 'w3', 'cu2', 'cu3', 'cu3', 'cu4', 'cu5', 'ink']
+    for x in range(gx0, gx1 + 1):
+        for d, c in enumerate(prof):
+            px(im, x, tops[x] + d, c)
+    # mellanliggande trappsteg: fyll hål där rännan tar ett steg ner
+    for x in range(gx0 + 1, gx1 + 1):
+        if tops[x] > tops[x - 1]:
+            px(im, x, tops[x], 'ink')
+    # öppen ände (mynning)
+    yt = tops[gx1]
+    for d in range(1, len(prof) - 1):
+        px(im, gx1 + 1, yt + d, 'ink')
+    px(im, gx1, yt + 3, 'cu6'); px(im, gx1, yt + 4, 'w2'); px(im, gx1, yt + 5, 'w3')
+    # järnkrokar
+    for x in (6, 20):
+        for y in range(0, tops[x]):
+            if y > tops[x] - 6:
+                px(im, x, y, 's4')
+        px(im, x + 1, tops[x] - 5, 's3')
+    # vattenstråle + droppar ner i krukan
+    for y in range(yt + 4, yt + 9):
+        px(im, gx1 + 2, y, 'w3'); px(im, gx1 + 3, y, 'w2' if y < yt + 6 else 'w3')
+    def big_drop(x, y):
+        rows = ['.kk.', 'kabk', 'kbck', 'kccd', '.kk.']
+        leg = {'k': 'ink', 'a': 'w1', 'b': 'w2', 'c': 'w3', 'd': 'w4'}
+        for j, r in enumerate(rows):
+            for i, ch in enumerate(r):
+                if ch != '.':
+                    px(im, x + i, y + j, leg[ch])
+    big_drop(30, 34); big_drop(32, 40); big_drop(27, 28 + 12)
+    # krukan (terrakotta)
+    pot_top, pot_bot = 45, 61
+    rim = [(x, y) for x in range(15, 47) for y in range(pot_top, pot_top + 5)]
+    body = set()
+    for y in range(pot_top + 5, pot_bot + 1):
+        inset = int((y - pot_top - 5) * 0.42)
+        for x in range(17 + inset, 45 - inset):
+            body.add((x, y))
+    allp = set(rim) | body
+    for (x, y) in allp:
+        px(im, x, y, 't3')
+    for (x, y) in body:
+        rx = x - (17 + int((y - pot_top - 5) * 0.42))
+        if rx <= 2:
+            px(im, x, y, 't2')
+        if (x + 1, y) not in body or (x + 2, y) not in body or (x + 3, y) not in body:
+            px(im, x, y, 't4')
+        if (x + 1, y) not in body:
+            px(im, x, y, 't5')
+    for (x, y) in rim:
+        if y == pot_top:
+            px(im, x, y, 't1')
+        elif y == pot_top + 4:
+            px(im, x, y, 't4')
+        elif x >= 43:
+            px(im, x, y, 't4')
+        elif x <= 17:
+            px(im, x, y, 't2')
+    for x in range(18, 44):
+        px(im, x, pot_top + 5, 't5')       # skugga under kanten
+    # konturen runt krukan
+    for (x, y) in allp:
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            if (x + dx, y + dy) not in allp and 0 <= x + dx < N and 0 <= y + dy < N:
+                px(im, x + dx, y + dy, 'inkwarm')
+    # jord syns i krukans öppning (bakom kanten): mörk rand
+    for x in range(16, 46):
+        px(im, x, pot_top - 1, 'd3')
+    for x in (15, 46):
+        px(im, x, pot_top - 1, 'inkwarm')
+    # ett litet ansikte på krukan (glatt)
+    for (x, y) in ((25, 52), (26, 52), (35, 52), (36, 52)):
+        px(im, x, y, 'inkwarm')
+    for (x, y) in ((27, 55), (28, 56), (29, 56), (30, 56), (31, 56), (32, 56), (33, 55)):
+        px(im, x, y, 'inkwarm')
+    px(im, 23, 54, 't1'); px(im, 38, 54, 't2')
+    # rosen: stjälk, blad och en stor blomma
+    for y in range(31, pot_top - 1):
+        px(im, 38, y, 'g5'); px(im, 39, y, 'g4')
+    lf = ['....GGG.',
+          '..GjjJG.',
+          '.GjJJlG.',
+          'GJJllGG.',
+          'GllGG...',
+          'GG......']
+    lf2 = [r[::-1] for r in lf]
+    legl = {'G': 'inkgreen', 'j': 'g2', 'J': 'g3', 'l': 'g4'}
+    for j, r in enumerate(lf):
+        for i, ch in enumerate(r):
+            if ch != '.':
+                px(im, 31 + i, 36 + j, legl[ch])
+    for j, r in enumerate(lf2):
+        for i, ch in enumerate(r):
+            if ch != '.':
+                px(im, 40 + i, 38 + j, legl[ch])
+    rose_rows = ['......kkkkk......',
+                 '....kkMMMMMkk....',
+                 '...kMMmMMMnnNk...',
+                 '..kMmMMNNNNMnNk..',
+                 '.kMmMNNnnnnNMnNk.',
+                 '.kMMNnnMMMnnNnNk.',
+                 'kMmNnMMNNNMnNnnNk',
+                 'kMMNnMNnmnNMNnnNk',
+                 'kMMNnMNnMnNnNnNNk',
+                 'kMnNnnMNNNnNnnNvk',
+                 '.kMnNnnnnnnnNnNvk',
+                 '.kMnnNNnnnNNnNvk.',
+                 '..kNnnnNNNNnNvvk.',
+                 '...kvNNnnnNNvvk..',
+                 '....kkvvvvvvkk...',
+                 '......kkkkkk.....']
+    legr = {'k': 'ink', 'm': 'p1', 'M': 'p2', 'n': 'p3', 'N': 'p4', 'v': 'p5'}
+    for j, r in enumerate(rose_rows):
+        for i, ch in enumerate(r):
+            if ch != '.':
+                px(im, 31 + i, 17 + j, legr[ch])
+    # ett par gröna foderblad under blomman
+    for (x, y) in ((35, 32), (36, 33), (42, 32), (41, 33), (37, 33), (40, 33)):
+        px(im, x, y, 'g4')
+    # små stänk i krukan
+    px(im, 29, 44, 'w1'); px(im, 33, 43, 'w2'); px(im, 27, 43, 'w2')
     return im.convert('RGB')
 
 
 def build():
-    out = []; man = {}
-    lg = logo()
+    lg = make_logo()
     save(lg, 'logo/logo.png')
-    man['logo'] = {'file': 'logo/logo.png', 'w': lg.width, 'h': lg.height}
     ic = app_icon()
-    os.makedirs(os.path.join(ASSETS, 'logo'), exist_ok=True)
     big = ic.resize((1024, 1024), Image.NEAREST)
-    big.save(os.path.join(ASSETS, 'logo', 'icon_1024.png'))
+    p = os.path.join(ASSETS, 'logo', 'icon_1024.png'); os.makedirs(os.path.dirname(p), exist_ok=True)
+    big.save(p)
     big.resize((180, 180), Image.LANCZOS).save(os.path.join(ASSETS, 'logo', 'icon_180.png'))
+    ic.save(os.path.join(PREV, 'c_icon_64.png'))
+    man = {'logo': {'file': 'logo/logo.png', 'w': lg.width, 'h': lg.height}}
     return lg, ic, man
 
 
 def previews(lg, ic):
-    os.makedirs(PREV, exist_ok=True)
-    sky = new(190, 100, col('b2'))
-    for y in range(100):
-        rect(sky, 0, y, 190, 1, 'b3' if y < 40 else 'b2')
-    sky.alpha_composite(lg, (10, 8))
-    sky.resize((190 * 5, 100 * 5), Image.NEAREST).convert('RGB').save(os.path.join(PREV, 'c_logo.png'))
-    big = ic.resize((1024, 1024), Image.NEAREST)
-    sh = Image.new('RGB', (1024 + 40 + 180 + 20 + 60 + 20, 1024), (40, 40, 40))
-    sh.paste(big, (0, 0))
-    sh.paste(big.resize((180, 180), Image.LANCZOS), (1064, 0))
-    sh.paste(big.resize((60, 60), Image.LANCZOS), (1264, 0))
-    sh.paste(big.resize((120, 120), Image.LANCZOS), (1064, 200))
-    sh.resize((sh.width * 3 // 4, sh.height * 3 // 4), Image.LANCZOS).save(os.path.join(PREV, 'c_appikon.png'))
-    big.resize((60, 60), Image.LANCZOS).resize((240, 240), Image.NEAREST).save(os.path.join(PREV, 'c_appikon_60.png'))
+    # logotypen mot mörkblå regnhimmel och mot ljus bakgrund
+    W, H = lg.width + 16, lg.height * 2 + 24
+    bg = new(W, H)
+    for y in range(H // 2):
+        c = 'n7' if y < H // 4 else 'n6'
+        for x in range(W):
+            px(bg, x, y, c if (x + y) % 7 else 'n5')
+    rect(bg, 0, H // 2, W, H // 2, 'n2')
+    bg.alpha_composite(lg, (8, 6))
+    bg.alpha_composite(lg, (8, H // 2 + 6))
+    bg.resize((W * 4, H * 4), Image.NEAREST).convert('RGB').save(os.path.join(PREV, 'c_logo.png'))
+    # appikonen i flera storlekar (som på hemskärmen) + stor
+    big = Image.open(os.path.join(ASSETS, 'logo', 'icon_1024.png'))
+    sheet_ = Image.new('RGB', (1024 // 2 + 260, 1024 // 2 + 20), (30, 30, 34))
+    sheet_.paste(big.resize((512, 512), Image.NEAREST), (10, 10))
+    x = 532
+    y = 10
+    for s in (180, 120, 60, 40):
+        sm = big.resize((s, s), Image.LANCZOS)
+        # rundade hörn som iOS
+        mask = Image.new('L', (s, s), 0)
+        from PIL import ImageDraw
+        ImageDraw.Draw(mask).rounded_rectangle((0, 0, s - 1, s - 1), radius=int(s * 0.22), fill=255)
+        sheet_.paste(sm, (x, y), mask)
+        y += s + 10
+    sheet_.save(os.path.join(PREV, 'c_appicon.png'))
 
 
 if __name__ == '__main__':
     lg, ic, m = build()
     previews(lg, ic)
-    print(m)
+    print('logo', lg.size)

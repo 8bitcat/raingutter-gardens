@@ -2,22 +2,33 @@
 """C1: bygger de tre typsnitten + provbilder. Kör: python tools/pix/c/fonts.py"""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from fontlib import *
+from fontlib import *  # noqa: F401,F403
+from fontlib import parse, pen, compose, finish, Font, CHARSET
+from cutil import new, col, save, PREV, Image
 import font_small_data, font_med_data, font_big_data
 
 _cache = {}
+MODS = {'font_small': font_small_data, 'font_med': font_med_data, 'font_big': font_big_data}
+
+
+def glyphs_of(mod):
+    g = parse(mod.DATA)
+    if mod is font_big_data:
+        g = {ch: (dy, pen(rows)) for ch, (dy, rows) in g.items()}
+        for ch, v in parse(mod.FINAL).items():
+            if ch in g:
+                raise ValueError('dubbelt tecken ' + ch)
+            g[ch] = v
+    mod.accents(g, compose)
+    finish(g)
+    return g
 
 
 def load(name):
-    if name in _cache:
-        return _cache[name]
-    mod = {'font_small': font_small_data, 'font_med': font_med_data, 'font_big': font_big_data}[name]
-    g = parse(mod.DATA)
-    mod.accents(g, compose)
-    finish(g)
-    f = Font(name, g, mod.CAP, mod.BASE, mod.H, mod.LH, mod.SPACE)
-    _cache[name] = f
-    return f
+    if name not in _cache:
+        mod = MODS[name]
+        _cache[name] = Font(name, glyphs_of(mod), mod.CAP, mod.BASE, mod.H, mod.LH, mod.SPACE)
+    return _cache[name]
 
 
 def all_fonts():
@@ -33,13 +44,13 @@ def build():
 
 
 SAMPLES = [
-    'Fru Fernsby har sått något nytt i dagens rabatt!',
-    'The quick brown fox jumps over the lazy dog.',
-    'Växjö, Åre & Örebro – ÅÄÖ åäö Éé Üü «citat»',
+    'Wren vrider rännan så att regnet når rosorna!',
+    'Wren tips the gutter so the rain finds the roses.',
+    'Växthuset på taket – Åsa, Örjan & Ärla får frön.',
+    'The quick brown fox jumps over the lazy dog?',
     '0O 1lI 5S 8B 2Z 6G rn m cl d – 0123456789',
-    'Solrosen vill ha sol; ingen solros bredvid!',
-    'Nivå 12 • 3/5 ★ ×2 +10% (tips: 4) [OK] 07:45',
-    'Jag gillar yxor, päron & quizkvällar…',
+    'Bana 12 • 3/5 ★ ×2 +10% (tips: 4) [OK] 07:45',
+    'Café «Drizzlewick» – Über-skur… 18°C ♥ ✓',
 ]
 CHARLINES = [
     ' !"#%&\'()*+,-./0123456789:;<=>?@',
@@ -50,28 +61,46 @@ CHARLINES = [
 
 
 def sheet(f, lines, fg, bg, w):
-    im = new(w, len(lines) * (f.lh + 1) + 6, col(bg))
-    y = 3
+    im = new(w, len(lines) * f.lh + 8, col(bg))
+    y = 4
     for t in lines:
         f.draw(im, 3, y, t, fg)
-        y += f.lh + 1
+        y += f.lh
     return im
 
 
 def previews():
     os.makedirs(PREV, exist_ok=True)
     for f in all_fonts():
-        w = max(f.width(t) for t in SAMPLES + CHARLINES) + 6
-        a = sheet(f, SAMPLES + CHARLINES, 'ink', '#f4f1de', w)
-        b = sheet(f, SAMPLES + CHARLINES, '#f4f1de', '#1f3a2d', w)
+        lines = SAMPLES + CHARLINES
+        w = max(f.width(t) for t in lines) + 6
+        a = sheet(f, lines, 'ink', 'n1', w)
+        b = sheet(f, lines, 'n1', 'n7', w)
         im = new(w, a.height + b.height)
         im.alpha_composite(a, (0, 0)); im.alpha_composite(b, (0, a.height))
-        sc = 4 if w * 4 <= 1400 else 3
-        if w * sc > 1500:
-            sc = 2
+        sc = 4 if w * 4 <= 1500 else (3 if w * 3 <= 1500 else 2)
         im = im.resize((im.width * sc, im.height * sc), Image.NEAREST)
         im.convert('RGB').save(os.path.join(PREV, 'c_%s.png' % f.name))
-        print(f.name, 'bredd', w, 'skala', sc)
+    # remsorna själva (förstorade, med rutnät per tecken) för kontroll av glyph-tabellen
+    for f in all_fonts():
+        s = f.strip; sc = 3 if f.name != 'font_small' else 4
+        im = Image.new('RGBA', (s.width, s.height + 2), col('n7'))
+        for ch in CHARSET[1:]:
+            x, w = f.pos[ch]
+            for i in range(x, x + w):
+                im.putpixel((i, s.height + 1), col('y3') if CHARSET.index(ch) % 2 else col('r2'))
+        for i in range(s.width):
+            im.putpixel((i, f.base), col('n6'))
+        im.alpha_composite(s, (0, 0))
+        # dela upp i bitar om remsan är lång
+        parts = []; step = 420 if sc == 3 else 330
+        for x0 in range(0, im.width, step):
+            parts.append(im.crop((x0, 0, min(im.width, x0 + step), im.height)))
+        out = Image.new('RGBA', (step, len(parts) * (im.height + 3)), col('n8'))
+        for k, p in enumerate(parts):
+            out.alpha_composite(p, (0, k * (im.height + 3)))
+        out = out.resize((out.width * sc, out.height * sc), Image.NEAREST)
+        out.convert('RGB').save(os.path.join(PREV, 'c_%s_strip.png' % f.name))
 
 
 if __name__ == '__main__':

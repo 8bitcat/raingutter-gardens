@@ -1,321 +1,304 @@
-// Pusselscenen: rabatten, frölådan, tipsen och blomningen när rabatten är löst.
-import { ui, C, text, tw, nine, roundButton, wrap, lineH, fmtTime, icon } from './ui.js';
-import { draw, drawFoot, animFrame, animLen, spr } from './assets.js';
-import { play, music } from './sound.js';
+// Pusslet: ett tak i Drizzlewick. Spelaren trycker på rännor, blad, luckor och stuprör, släpper regnet och ser
+// vattnet rinna (js/sim.js). Alla krukor fulla = taket räddat (en stjärna), guldkannan halvfull = två, full = tre.
+// Bitarna går att trycka på även medan det regnar. Tipset ställer en bit som står fel rätt (och låser den).
+import { ui, C, text, tw, nine, button, roundButton, icon, para, paraH, stars as drawStars, fit } from './ui.js';
+import { assets, draw, drawFoot, spr, animFrame } from './assets.js';
+import { play, music, loop } from './sound.js';
 import { t } from './i18n.js';
-import { KIND_ID, violations, lineState, isSolved, hint as findHint, canStand } from './puzzle.js';
-import { save, persist, getLevel, getDaily, tickHints, recordWin, ROOMS } from './state.js';
-import { hasKey } from './kop.js';
-import { RULES, TUTORIAL } from './texts.js';
+import { parse, makeSim, strStates, CPT, CELL } from './sim.js';
+import { save, persist, KVARTER, getLevel, getDaily, recordWin, addTry, levelCount, dayNo } from './state.js';
 
-const T = 24;
-const hash = (x, y) => (((x * 73856093) ^ (y * 19349663)) >>> 0);
+const TS = 16;
+const PIECE_SOUND = { gutter: 'turn', leafL: 'leaf', leafR: 'leaf', hatch: 'hatch', spout: 'spin' };
+// Wrens tips första gången en ny sorts bit dyker upp (och genomgången på första taket)
+const FIRST = {
+  leafL: 'Stora blad fälls ut och ihop när du trycker. Utfällda leder de vattnet åt sidan, hopfällda släpper de igenom det.',
+  hatch: 'Luckor öppnas och stängs med ett tryck. En stängd lucka delar vattnet åt båda hållen, en öppen släpper rakt igenom.',
+  spout: 'Stuprören fångar vattnet i tratten och sprutar ut det åt sidan. Tryck för att vrida utloppet.',
+  can: 'Guldkannan ger stjärnor: halvfull ger två, full ger tre. Men först måste alla krukor bli fulla.',
+  storm: 'Stormkvarteret: allt på en gång och knappt en droppe över. Lycka till!',
+};
 
 export function makePlay(G, spec) {
   const daily = spec.daily !== undefined;
-  const P = daily ? getDaily(spec.daily) : getLevel(spec.room, spec.index);
-  const key = daily ? 'd' + spec.daily : spec.room + ':' + spec.index;
-  const n = P.w * P.h;
-  let cells = Array.from({ length: n }, (_, i) => P.given[i] || '.');
-  let hintsUsed = 0, secs = 0;
-  if (save.cur && save.cur.key === key && save.cur.cells?.length === n) { cells = [...save.cur.cells]; hintsUsed = save.cur.h | 0; secs = save.cur.t | 0; }
-  const born = new Float32Array(n).fill(-9);        // när växten planterades (för gro-animationen)
-  const glow = new Float32Array(n).fill(-9);        // tipsets glöd
-  const history = [];
-  let tool = P.kinds[0], time = 0, bad = new Map(), lines = lineState(P, cells), solvedAt = -1, winShown = false;
-  let lastChange = 0, nudged = false, toast = null, shake = { k: null, t: -9 };
-  const parts = [];
-  const tutKey = daily ? null : spec.room + ':' + spec.index;
-  let tut = TUTORIAL[tutKey] && !save.tut[tutKey] ? { steps: TUTORIAL[tutKey], i: 0 } : null;
-  let fern = { anim: 'idle', t0: 0 };
-  let drag = null;
-  const L = {};                                       // layouten (räknas om varje bildruta)
+  const L = daily ? getDaily(spec.daily) : getLevel(spec.room, spec.index);
+  const key = daily ? 'daily' : spec.room + ':' + spec.index;
+  const P = parse(L);
+  const sol = L.sol ? strStates(P, L.sol) : null;
+  let states = P.pieces.map((p) => p.s0);
+  const vis = P.pieces.map((p) => p.s0);          // utritat läge (tonas mot states)
+  const locked = new Set();
+  let sim = null, phase = 'setup', time = 0, acc = 0, phaseT = 0, hintsUsed = 0, secs = 0, result = null;
+  const fx = [], petals = [];
+  const fullT = [];
+  let lastSnd = {}, tapRing = null, hintRing = null;
+  const kv = daily ? null : KVARTER.find((k) => k.id === spec.room);
+  const seed = 777;   // samma frö som bangeneratorn bevisade lösningen med (tools/banor.mjs)
+  // Wrens pratbubbla
+  let tut = null;
+  const tutQ = [];
+  if (!daily && spec.room === 'k1' && spec.index === 0 && !save.tut.guide) {
+    tutQ.push({ s: 'Hej, jag är Wren! Regnet hamnar fel på det här taket. Tryck på kopparrännan så att den vrids mot krukan.', at: 'piece', until: 'toggle' });
+    tutQ.push({ s: 'Bra! Nu leder rännan vattnet rätt. Tryck på Släpp regnet.', at: 'rain', until: 'rain' });
+    tutQ.push({ s: 'Titta hur vattnet rinner! När krukan är full blommar taket.', at: 'pots', until: 'tap', small: true });
+  } else {
+    for (const ty of ['leafL', 'hatch', 'spout']) if (P.pieces.some((p) => p.t === ty || (ty === 'leafL' && p.t === 'leafR')) && !save.tut[ty]) { tutQ.push({ s: FIRST[ty], at: 'piece:' + ty, until: 'tap', flag: ty }); break; }
+    if (P.can && !save.tut.can) tutQ.push({ s: FIRST.can, at: 'can', until: 'tap', flag: 'can' });
+    if (!daily && spec.room === 'storm' && !save.tut.storm) tutQ.push({ s: FIRST.storm, at: null, until: 'tap', flag: 'storm' });
+  }
+  const nextTut = () => { tut = tutQ.shift() || null; if (tut) { tut.t0 = time; if (tut.flag) { save.tut[tut.flag] = 1; persist(); } } else if (key === 'k1:0' && !save.tut.guide) { save.tut.guide = 1; persist(); G.st8Once?.('intro_klar'); } };
+  nextTut();
+  const tutDone = (ev) => { if (tut && tut.until === ev) nextTut(); };
 
-  const placed = (k) => cells.reduce((a, c) => a + (c === k ? 1 : 0), 0);
-  const left = (k) => P.count[k] - placed(k);
-  const isPlant = (c) => c !== '.' && c !== 'x';
-  const setFern = (a) => { fern = { anim: a, t0: time }; };
-  const say = (s, life = 2.6) => { toast = { s, life }; };
-  const remember = () => { save.cur = { key, cells: cells.join(''), h: hintsUsed, t: Math.round(secs) }; persist(); };
-
-  function refresh(sound = true, keep = true) {
-    const before = lines;
-    bad = violations(P, cells); lines = lineState(P, cells);
-    if (sound) {
-      let ok = false;
-      lines.r.forEach((v, i) => { if (v === 0 && before.r[i] !== 0 && P.rows[i] > 0) ok = true; });
-      lines.c.forEach((v, i) => { if (v === 0 && before.c[i] !== 0 && P.cols[i] > 0) ok = true; });
-      if (ok && !bad.size) play('rule', { delay: 0.08 });
-    }
-    lastChange = time;
-    if (solvedAt < 0 && isSolved(P, cells)) { solvedAt = time; drag = null; setFern('cheer'); G.st8Once?.('forsta_rabatt'); }
-    if (keep) remember();
-  }
-  // när en rad eller kolumn har fått alla sina växter: märk resten (går att stänga av i inställningarna)
-  function autoMark(rec) {
-    if (!save.autoX) return;
-    const ls = lineState(P, cells);
-    const mark = (i) => { if (cells[i] === '.' && P.plantable[i]) { rec.push([i, '.']); cells[i] = 'x'; } };
-    ls.r.forEach((v, y) => { if (v === 0) for (let x = 0; x < P.w; x++) mark(y * P.w + x); });
-    ls.c.forEach((v, x) => { if (v === 0) for (let y = 0; y < P.h; y++) mark(y * P.w + x); });
-  }
-  function setCell(i, v, rec) {
-    if (cells[i] === v) return false;
-    rec.push([i, cells[i]]); cells[i] = v;
-    if (isPlant(v)) { born[i] = time; puff(i); }
-    return true;
-  }
-  const cellXY = (i) => [L.bx + (i % P.w) * T, L.by + ((i / P.w) | 0) * T];
-  function puff(i) { const [x, y] = cellXY(i); parts.push({ s: 'dust', x: x + 8, y: y + 14, vx: 0, vy: -4, life: 0.45, fps: 9 }); }
-  function petals(i, many = 5) {
-    const [x, y] = cellXY(i);
-    for (let k = 0; k < many; k++) parts.push({ s: 'petal_' + 'abcd'[(Math.random() * 4) | 0], x: x + 6 + Math.random() * 12, y: y + 2 + Math.random() * 8, vx: (Math.random() - 0.5) * 30, vy: -20 - Math.random() * 25, g: 60, life: 0.9 + Math.random() * 0.6, fps: 8 });
-  }
-
-  function apply(i, first) {
-    if (solvedAt >= 0 || tut) return;
-    if (!P.plantable[i] || P.given[i]) { if (first) play('fel'); return; }
-    const rec = [], cur = cells[i];
-    if (tool === 'x' || tool === 'e') {
-      if (first) drag.mode = tool === 'e' ? 'erase' : cur === 'x' ? 'unmark' : 'mark';
-      if (drag.mode === 'erase' && cur !== '.') { setCell(i, '.', rec); play(isPlant(cur) ? 'dig' : 'mark'); }
-      else if (drag.mode === 'mark' && cur === '.') { setCell(i, 'x', rec); play('mark'); }
-      else if (drag.mode === 'unmark' && cur === 'x') { setCell(i, '.', rec); play('mark'); }
-    } else if (first) {
-      if (cur === tool) { setCell(i, '.', rec); play('dig'); }
-      else if (!canStand(P, i, tool)) { play('fel'); say(t(RULES[tool].where)); shake = { k: 'cell', i, t: time }; return; }
-      else if (left(tool) <= 0) { play('fel'); say(t('Fröna är slut för den här växten.')); shake = { k: tool, t: time }; return; }
-      else { setCell(i, tool, rec); play('plant'); autoMark(rec); }
-    }
-    if (rec.length) { history.push(rec); if (history.length > 200) history.shift(); refresh(); }
-  }
-  function undo() {
-    if (solvedAt >= 0 || !history.length) { play('fel'); return; }
-    const rec = history.pop();
-    for (let k = rec.length - 1; k >= 0; k--) cells[rec[k][0]] = rec[k][1];
-    play('dig'); refresh(false);
-  }
-  function useHint() {
-    if (solvedAt >= 0 || tut) return;
-    tickHints();
-    if (!hasKey() && save.hints <= 0) { play('fel'); G.menus.show('nohints'); return; }
-    const h = findHint(P, cells);
-    if (!h) return;
-    const rec = [];
-    setCell(h.i, h.v === '.' ? 'x' : h.v, rec);
-    if (isPlant(cells[h.i])) autoMark(rec);
-    history.push(rec);
-    glow[h.i] = time; hintsUsed++;
-    if (!hasKey()) { save.hints--; if (!save.hintT && save.hints < 3) save.hintT = Date.now(); }
-    play('hint'); setFern('water');
-    const [x, y] = cellXY(h.i);
-    for (let k = 0; k < 4; k++) parts.push({ s: 'fx_drop', x: x + 4 + k * 4, y: y - 14 - k * 3, vx: 0, vy: 50, life: 0.35, fps: 8 });
-    say(h.wrong ? t('Den där stod fel. Så här ska det vara.') : h.v === '.' ? t('Här kan ingenting stå.') : t('Här trivs den!'));
-    G.st8Once?.('forsta_tips');
-    refresh(false);
-  }
-  function restart() { history.length = 0; cells = Array.from({ length: n }, (_, i) => P.given[i] || '.'); born.fill(-9); refresh(false); }
+  music('tak');
+  if (!daily) save.cur = { key }; persist();
+  G.st8Once?.('forsta_tak_startat');
 
   // ---------- layout ----------
-  function layout() {
-    const W = ui.W, H = ui.H;
-    L.top = ui.safeT + 3;
-    L.trayY = H - ui.safeB - 46;
-    L.ruleY = L.trayY - 19;
-    const bw = P.w * T, bh = P.h * T;
-    L.bx = Math.round((W - bw) / 2 + 8);
-    const areaTop = L.top + 30, areaBot = L.ruleY - 6;
-    const free = areaBot - areaTop - (bh + 22);
-    L.by = Math.round(areaTop + 18 + Math.max(0, free) * 0.5);
-    L.floorY = L.by - 24;
-    L.bw = bw; L.bh = bh;
+  const lay = () => {
+    const W = ui.W, H = ui.H, BW = P.w * TS, BH = P.h * TS;
+    const top = ui.safeT + 30, bottom = H - ui.safeB - 52;
+    const free = bottom - top - BH - TS;
+    const bx = Math.round((W - BW) / 2), by = top + Math.max(4, Math.floor(free / 2));
+    return { W, H, BW, BH, bx, by, roofY: by + BH, barY: Math.max(by + BH + TS + 2, bottom) };
+  };
+
+  const tilesSeed = (x, y) => ((x * 73856093) ^ (y * 19349663)) >>> 0;
+  function toggle(i, silent) {
+    if (locked.has(i)) { play('fel'); G.flash = { s: t('Den här står redan rätt.'), life: 1.5 }; return; }
+    states[i] = states[i] ? 0 : 1;
+    if (sim) sim.toggle(i);
+    if (!silent) { play(PIECE_SOUND[P.pieces[i].t] || 'turn'); const p = P.pieces[i]; tapRing = { x: p.x, y: p.y, t0: time }; }
+    tutDone('toggle');
   }
-  const cellAt = (x, y) => { const cx = Math.floor((x - L.bx) / T), cy = Math.floor((y - L.by) / T); return cx < 0 || cy < 0 || cx >= P.w || cy >= P.h ? -1 : cy * P.w + cx; };
+  function release() {
+    if (phase !== 'setup') return;
+    sim = makeSim(P, { states, seed });
+    phase = 'rain'; phaseT = time;
+    play('rain'); loop('flow', 1);
+    G.st8Once?.('forsta_skuren');
+    tutDone('rain');
+  }
+  function restart(keep = true) {
+    sim = null; phase = 'setup'; result = null; fx.length = 0; petals.length = 0; fullT.length = 0;
+    if (!keep) { states = P.pieces.map((p, i) => (locked.has(i) ? states[i] : p.s0)); }
+    loop('flow', 0);
+    G.menus.hide();
+  }
+  function hint() {
+    if (!sol) return;
+    if (save.hints <= 0) { G.menus.show('nohints'); return; }
+    if (phase !== 'setup') restart(true);
+    const wrong = P.pieces.map((p, i) => i).filter((i) => states[i] !== sol[i] && !locked.has(i));
+    if (!wrong.length) { G.flash = { s: t('Allt står rätt. Släpp regnet!'), life: 2 }; play('hint'); return; }
+    const i = wrong[0];
+    states[i] = sol[i]; locked.add(i); vis[i] = states[i] ? 0 : 1;
+    save.hints--; hintsUsed++; persist();
+    play('hint'); hintRing = { i, t0: time };
+    G.st8Once?.('forsta_tips');
+  }
+
+  function finish() {
+    const r = sim.result();
+    loop('flow', 0);
+    if (r.win) {
+      phase = 'bloom'; phaseT = time;
+      play('solved');
+      const rec = recordWin(daily ? 'daily' : spec.room, daily ? spec.daily : spec.index, r.stars, secs);
+      result = { ...r, ...rec, spec, daily, secs, hints: hintsUsed, key, L };
+      for (let k = 0; k < 40; k++) petals.push({ x: Math.random() * ui.W, y: -10 - Math.random() * 120, vx: (Math.random() - 0.5) * 20, vy: 20 + Math.random() * 30, s: Math.random() < 0.5 ? 'petal_p' : 'petal_y', ph: Math.random() * 6 });
+    } else {
+      phase = 'fail'; phaseT = time;
+      const tries = addTry(key);
+      play('fel');
+      result = { ...r, tries, key, spec, daily };
+    }
+  }
 
   // ---------- rita ----------
-  function background(c) {
-    const W = ui.W, fy = L.floorY;
-    c.fillStyle = '#bfe3ec'; c.fillRect(0, 0, W, fy);
+  function drawBg(c, Lo) {
+    const W = Lo.W, H = Lo.H;
     const sky = spr('sky');
-    if (sky) for (let x = 0; x < W; x += sky.w) c.drawImage(sky.img, x, fy - sky.h);
-    const clouds = ['cloud_a', 'cloud_b', 'cloud_c'];
-    clouds.forEach((nm, k) => { const s = spr(nm); if (!s) return; const span = W + 80; const x = ((time * (3 + k * 1.5) + k * 97) % span) - 60; draw(c, nm, x, fy - 118 + k * 22); });
-    const hills = spr('hills');
-    if (hills) for (let x = 0; x < W; x += hills.w) draw(c, 'hills', x, fy - 16 - hills.h);
-    const wall = spr('glass_wall');
-    if (wall) { const x0 = Math.round(W / 2 - wall.w / 2) % wall.w - wall.w; for (let x = x0; x < W; x += wall.w) draw(c, 'glass_wall', x, fy - wall.h); }
-    else { c.fillStyle = C.green3; c.fillRect(0, fy - 16, W, 16); }
-    // golvet
-    c.fillStyle = '#b7b0a2'; c.fillRect(0, fy, W, ui.H - fy);
-    if (spr('floor_a')) for (let y = fy, r = 0; y < ui.H; y += T, r++) for (let x = Math.round(W / 2) % T - T, q = 0; x < W; x += T, q++) { const hsh = hash(q, r) % 9; draw(c, hsh < 5 ? 'floor_a' : hsh < 8 ? 'floor_b' : 'floor_c', x, y); }
-    c.fillStyle = 'rgba(31,58,45,0.18)'; c.fillRect(0, fy, W, 3);
-    if (fy - L.top > 70) {
-      const wb = spr('workbench'); if (wb) draw(c, 'workbench', Math.round(W / 2 - wb.w / 2 + 28), fy - wb.h + 8);
-      draw(c, 'hang_basket', W - 34, L.top + 24, animFrame('hang_basket', null, time));
-    }
-    draw(c, 'vine_l', 0, 0); const vr = spr('vine_r'); if (vr) draw(c, 'vine_r', W - vr.w, 0);
-    // fru Fernsby vid bänken
-    if (fy - L.top > 56 && spr('fernsby')) {
-      const once = fern.anim !== 'idle' && fern.anim !== 'talk';
-      if (once && time - fern.t0 > animLen('fernsby', fern.anim) * (fern.anim === 'cheer' ? 3 : 1)) setFern('idle');
-      drawFoot(c, 'fernsby', Math.round(W / 2 - Math.min(70, W / 2 - 22)), fy + 9, animFrame('fernsby', tut ? 'talk' : fern.anim, time - fern.t0));
-    }
-  }
-  function board(c) {
-    const { bx, by, bw, bh } = L, tf = Math.floor(time * 3);
-    // skugga och ram
-    c.fillStyle = 'rgba(31,58,45,0.25)'; c.fillRect(bx - 6, by + bh + 4, bw + 14, 5);
-    for (let i = 0; i < n; i++) {
-      const x = bx + (i % P.w) * T, y = by + ((i / P.w) | 0) * T, tr = P.t[i], hs = hash(i % P.w, (i / P.w) | 0) % 10;
-      const v = hs < 5 ? 'a' : hs < 8 ? 'b' : 'c';
-      if (tr === 'p') { draw(c, 'soil_shade_a', x, y); draw(c, 'pond', x, y, tf + i) || (c.fillStyle = C.blue, c.fillRect(x + 2, y + 2, 20, 20)); continue; }
-      const shade = tr === 'h' || ((tr === 'l' || tr === 'x') && shadeAround(i));
-      draw(c, (shade ? 'soil_shade_' : 'soil_sun_') + v, x, y) || (c.fillStyle = shade ? '#5d7f96' : '#d9b48a', c.fillRect(x, y, T - 1, T - 1));
-      if (tr === 's') draw(c, 'sunray', x, y, Math.floor(time * 2.5 + (i % P.w) + ((i / P.w) | 0)));
-      else if (tr === 'h') draw(c, 'shade_fx', x, y, Math.floor(time * 2 + i));
-    }
-    nine(c, 'bed', bx - 7, by - 7, bw + 14, bh + 14, (cc, X, Y, W2, H2) => { cc.strokeStyle = C.warm; cc.lineWidth = 3; cc.strokeRect(X + 1.5, Y + 1.5, W2 - 3, H2 - 3); });
-    // ledtrådarna
-    for (let x = 0; x < P.w; x++) {
-      const st = lines.c[x], nm = 'clue_top' + (st === 0 ? '_ok' : st > 0 ? '_bad' : '');
-      draw(c, nm, bx + x * T, by - 23) || (c.fillStyle = C.cream, c.fillRect(bx + x * T + 4, by - 20, 16, 12));
-      text(c, P.cols[x], bx + x * T + 12, by - 20, { align: 'center', color: st > 0 ? '#6d2c22' : st === 0 ? '#2d5a3d' : C.warm });
-    }
-    for (let y = 0; y < P.h; y++) {
-      const st = lines.r[y], nm = 'clue_left' + (st === 0 ? '_ok' : st > 0 ? '_bad' : '');
-      draw(c, nm, bx - 23, by + y * T) || (c.fillStyle = C.cream, c.fillRect(bx - 20, by + y * T + 5, 12, 14));
-      text(c, P.rows[y], bx - 17, by + y * T + 8, { align: 'center', color: st > 0 ? '#6d2c22' : st === 0 ? '#2d5a3d' : C.warm });
-    }
-    // möjliga rutor för den valda växten (svag markering när man håller fingret på frölådan? nej: alltid diskret)
-    // föremål och växter, rad för rad (de sticker upp över rutan ovanför)
-    for (let i = 0; i < n; i++) {
-      const [x, y] = cellXY(i), tr = P.t[i], cv = cells[i];
-      const sh = shake.k === 'cell' && shake.i === i && time - shake.t < 0.3 ? Math.round(Math.sin((time - shake.t) * 60) * 2) : 0;
-      if (time - glow[i] < 3 && solvedAt < 0) draw(c, 'hint_glow', x - 2, y - 2, Math.floor(time * 6));
-      if (tr === 'l') drawFoot(c, hash(i, 7) % 2 ? 'log_a' : 'log_b', x + 12, y + T) || (c.fillStyle = C.warm, c.fillRect(x + 3, y + 8, 18, 12));
-      else if (tr === 'x') drawFoot(c, 'stone', x + 12, y + T) || (c.fillStyle = '#8d877b', c.fillRect(x + 3, y + 6, 18, 14));
-      else if (cv === 'x') draw(c, 'mark_x', x, y) || text(c, '×', x + 12, y + 8, { align: 'center', color: C.warm });
-      else if (isPlant(cv)) {
-        const nm = 'plant_' + KIND_ID[cv], age = time - born[i];
-        let fr;
-        if (solvedAt >= 0) { const d = bloomDelay(i); fr = time - solvedAt > d ? animFrame(nm, 'happy', time - solvedAt - d) : animFrame(nm, 'idle', time + i * 0.37); if (time - solvedAt > d && time - solvedAt - d < 0.6) draw(c, 'bloom_ring', x - 4, y - 8, Math.floor((time - solvedAt - d) * 10)); }
-        else if (age < animLen(nm, 'grow')) fr = animFrame(nm, 'grow', age, true);
-        else if (bad.has(i)) fr = animFrame(nm, 'sad', time + i * 0.2);
-        else fr = animFrame(nm, 'idle', time + i * 0.37);
-        if (!draw(c, nm, x + sh, y - 8, fr)) { c.fillStyle = { S: C.sun, F: C.green, M: C.red, L: '#f2a0c0', O: '#9a7fd6', C: C.green3, T: C.terra }[cv]; c.fillRect(x + 5, y + 3, 14, 16); text(c, cv, x + 12, y + 7, { align: 'center', color: C.paper }); }
-        if (P.given[i]) draw(c, 's_lock', x + 14, y + 14);
-        if (bad.has(i) && solvedAt < 0 && age > 0.5) draw(c, 'err', x, y, Math.floor(time * 3));
-      }
-      if (sh && !isPlant(cv)) draw(c, 'err', x, y, 0);
-    }
-  }
-  const shadeAround = (i) => { let s = 0, k = 0; for (const d of [-1, 1, -P.w, P.w]) { const j = i + d; if (j < 0 || j >= n) continue; if ((d === -1 || d === 1) && ((j / P.w) | 0) !== ((i / P.w) | 0)) continue; k++; if (P.t[j] === 'h' || P.t[j] === 'p') s++; } return s * 2 > k; };
-  const bloomDelay = (i) => 0.25 + ((i % P.w) + ((i / P.w) | 0)) * 0.09;
-  let bloomed = 0;
-
-  function tray(c) {
-    const tools = [...P.kinds, 'x', 'e'], sw = 30, gap = tools.length > 5 ? 0 : 2, total = tools.length * sw + (tools.length - 1) * gap;
-    let x = Math.round((ui.W - total) / 2);
-    const y = L.trayY;
-    for (const k of tools) {
-      const sel = tool === k, plant = k.length === 1 && k !== 'x' && k !== 'e', rest = plant ? left(k) : 1;
-      const sx = x + (shake.k === k && time - shake.t < 0.3 ? Math.round(Math.sin((time - shake.t) * 60) * 2) : 0), sy = y - (sel ? 3 : 0);
-      draw(c, sel ? 'slot_sel' : plant && rest <= 0 ? 'slot_empty' : 'slot', sx, sy) || (c.fillStyle = sel ? C.sun : C.cream2, c.fillRect(sx, sy, sw, 40), c.fillStyle = C.cream, c.fillRect(sx + 2, sy + 2, sw - 4, 36));
-      if (plant) {
-        const nm = 'plant_' + KIND_ID[k];
-        if (!draw(c, nm, sx + 3, sy + 1, sel ? animFrame(nm, 'idle', time) : 5)) text(c, k, sx + 15, sy + 12, { align: 'center', font: 'big' });
-        const s = String(Math.max(0, rest));
-        draw(c, 'badge', sx + 18, sy + 27) || (c.fillStyle = C.ink, c.fillRect(sx + 18, sy + 28, 11, 10));
-        text(c, s, sx + 24, sy + 31, { align: 'center', font: 'small', color: rest > 0 ? C.ink : C.red });
-      } else icon(c, k === 'x' ? 'marker' : 'trowel', sx + 7, sy + 10);
-      const kk = k;
-      ui.hit(x, y - 4, sw, 46, () => { if (tool === kk && plant) G.menus.show('rules', kk); tool = kk; }, { sound: 'click' });
-      x += sw + gap;
-    }
-    // regeln för det valda verktyget
-    const r = tool === 'x' ? { short: 'Märkpinne: här står inget', icons: [] } : tool === 'e' ? { short: 'Spade: ta bort', icons: [] } : RULES[tool];
-    const label = t(r.short), iw = r.icons.reduce((a, nm) => a + (spr(nm)?.w || 10) + 2, 0), w = iw + tw(label, 'small') + 12;
-    const rx = Math.round((ui.W - w) / 2);
-    nine(c, 'panel_dark', rx, L.ruleY, w, 15, (cc, X, Y, W2, H2) => { cc.fillStyle = C.ink; cc.fillRect(X, Y, W2, H2); });
-    let ix = rx + 6;
-    for (const nm of r.icons) { const s = spr(nm); draw(c, nm, ix, L.ruleY + 7 - ((s?.h || 10) >> 1)); ix += (s?.w || 10) + 2; }
-    text(c, label, ix, L.ruleY + 5, { font: 'small', color: C.cream });
-    if (tool.length === 1 && tool !== 'x' && tool !== 'e') ui.hit(rx, L.ruleY - 2, w, 19, () => G.menus.show('rules', tool), { sound: 'page' });
-  }
-  function hud(c) {
-    const y = L.top, W = ui.W;
-    roundButton(c, 4, y, 'pause', () => G.menus.show('pause'), { sound: 'open' });
-    const title = daily ? t('Dagens rabatt') : t(ROOMS.find((r) => r.id === spec.room).name) + ' ' + (spec.index + 1);
-    const wT = Math.max(tw(title), 40) + 16, tx = Math.round(Math.min(W - 82 - wT, Math.max(30, W / 2 - wT / 2 - 14)));
-    nine(c, 'panel_glass', tx, y + 1, wT, 22, (cc, X, Y, W2, H2) => { cc.fillStyle = 'rgba(244,241,222,0.8)'; cc.fillRect(X, Y, W2, H2); });
-    text(c, title, tx + wT / 2, y + (daily ? 5 : 9), { align: 'center', color: C.ink });
-    if (daily) text(c, fmtTime(secs), tx + wT / 2, y + 15, { align: 'center', font: 'small', color: C.green3 });
-    roundButton(c, W - 80, y, 'book', () => G.menus.show('rules', tool.length === 1 && tool !== 'x' && tool !== 'e' ? tool : P.kinds[0]), { sound: 'page' });
-    roundButton(c, W - 54, y, 'undo', undo, { sound: false });
-    tickHints();
-    const pulse = nudged && Math.floor(time * 2) % 2 === 0;
-    roundButton(c, W - 28, y - (pulse ? 1 : 0), 'drop', useHint, { sound: false, badge: hasKey() ? '★' : save.hints, badgeColor: save.hints > 0 || hasKey() ? C.blue2 : C.red });
-  }
-  function tutorial(c) {
-    if (!tut) return;
-    const s = tut.steps[tut.i], W = ui.W, bw = Math.min(W - 12, 210), x = Math.round((W - bw) / 2);
-    const lines = wrap(t(s.s), bw - 62), h = Math.max(48, lines.length * lineH() + 22);
-    // bubblan ligger ovanför fröbrickan; täcker den då rabatten läggs den högst upp i stället
-    let y = L.ruleY - 4 - h;
-    if (y < L.by + L.bh + 6 && L.by - 34 - (L.top + 28) >= h) y = L.top + 28;
-    c.fillStyle = 'rgba(22,40,31,0.25)'; c.fillRect(0, 0, W, ui.H);
-    nine(c, 'bubble', x, y, bw, h);
-    draw(c, 'fernsby_face_' + (s.face || 'neutral'), x + 5, y + ((h - 40) >> 1)) || (c.fillStyle = C.green, c.fillRect(x + 6, y + 6, 36, 36));
-    lines.forEach((l, i) => text(c, l, x + 50, y + 9 + i * lineH(), { color: C.ink }));
-    if (Math.floor(time * 2) % 2) text(c, '→', x + bw - 14, y + h - 13, { color: C.terra2 });
-    ui.block(0, 0, W, ui.H, () => { play('page'); tut.i++; if (tut.i >= tut.steps.length) { save.tut[tutKey] = 1; persist(); tut = null; setFern('idle'); if (tutKey === 'orangery:0') G.st8Once?.('intro_klar'); } });
+    if (sky) { for (let x = 0; x < W; x += sky.w) c.drawImage(sky.img, 0, 0, sky.w, sky.h, x, 0, sky.w, Math.max(H, sky.h)); }
+    else { const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#2b4257'); g.addColorStop(1, '#8aa9bd'); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+    const far = spr('city_far'), near = spr('city_near');
+    if (far) for (let x = -((time * 2) % far.w); x < W; x += far.w) draw(c, 'city_far', x, Lo.roofY - far.h - 40);
+    if (near) for (let x = -((time * 4) % near.w) - 30; x < W; x += near.w) draw(c, 'city_near', x, Lo.roofY - near.h + 10);
+    // taket under krukorna
+    const ry = Lo.roofY;
+    c.fillStyle = '#682d27'; c.fillRect(0, ry, W, H - ry);
+    for (let x = Lo.bx - TS * 3; x < W + TS; x += TS) { const tx = Math.floor((x - Lo.bx) / TS); draw(c, (tx & 3) === 1 ? 'roof_b' : 'roof_a', x, ry) || (c.fillStyle = (tx & 1) ? '#c0614a' : '#934335', c.fillRect(x, ry, TS, TS)); }
+    for (let y = ry + TS; y < H; y += TS) for (let x = Lo.bx - TS * 3; x < W + TS; x += TS) draw(c, 'roof_a', x, y);
+    c.fillStyle = 'rgba(22,31,42,0.35)'; c.fillRect(0, ry + TS, W, H - ry - TS);
   }
 
-  const scene = {
-    name: 'play', P, spec,
+  function drawPiece(c, p, i, x, y) {
+    const v = vis[i];
+    let ok = false;
+    if (p.t === 'gutter') ok = draw(c, 'gutter', x, y, Math.round(v * 4));
+    else if (p.t === 'leafL') ok = draw(c, 'leaf_r', x, y, Math.round(v * 3));
+    else if (p.t === 'leafR') ok = draw(c, 'leaf_l', x, y, Math.round(v * 3));
+    else if (p.t === 'hatch') ok = draw(c, 'hatch', x, y, Math.round((1 - v) * 3));
+    else if (p.t === 'spout') ok = draw(c, 'spout', x, y, Math.round(v * 3));
+    return ok;
+  }
+
+  return {
+    name: 'play', spec, P,
+    restart: () => restart(true),
+    get phase() { return phase; },
     draw(c, dt) {
-      time += dt; ui.t = time;
-      if (solvedAt < 0 && !tut && !G.menus.open) secs += dt;
-      layout();
-      background(c);
-      board(c);
-      // partiklar
-      for (let k = parts.length - 1; k >= 0; k--) {
-        const p = parts[k]; p.life -= dt; if (p.life <= 0) { parts.splice(k, 1); continue; }
-        p.age = (p.age || 0) + dt; p.vy += (p.g || 0) * dt; p.x += p.vx * dt; p.y += p.vy * dt;
-        draw(c, p.s, p.x, p.y, Math.floor(p.age * (p.fps || 8))) || (c.fillStyle = C.sun, c.fillRect(p.x, p.y, 2, 2));
+      time += dt;
+      const Lo = lay(), { W, H, bx, by } = Lo;
+      drawBg(c, Lo);
+      // simuleringen: 60 steg i sekunden
+      if (phase === 'rain' && sim) {
+        secs += dt; acc += dt;
+        let n = 0; while (acc >= 1 / 60 && n < 4) { sim.step(); acc -= 1 / 60; n++; }
+        if (n === 4) acc = 0;
+        for (const e of sim.events) {
+          const ex = bx + e.x * CELL, ey = by + e.y * CELL;
+          if (e.e === 'catch') { if (time - (lastSnd[e.can ? 'c' : 'k'] || 0) > 0.09) { play(e.can ? 'cancatch' : 'catch'); lastSnd[e.can ? 'c' : 'k'] = time; } fx.push({ s: 'ripple', x: ex - 6, y: ey - 2, t0: time, life: 0.4 }); }
+          else if (e.e === 'full') { fullT[e.k] = time; play(e.can ? 'star' : 'bloom'); const tg = sim.targets[e.k]; fx.push({ s: 'bloom_ring', x: bx + tg.x * TS - 8, y: by + tg.y * TS - 16, t0: time, life: 0.6 }); }
+          else if (e.e === 'lost') { if (time - (lastSnd.l || 0) > 0.12) { play('splash'); lastSnd.l = time; } if (e.roof) fx.push({ s: 'splash', x: ex - 5, y: ey - 4, t0: time, life: 0.35 }); }
+          else if (e.e === 'land' && time - (lastSnd.d || 0) > 0.25) { play('drop'); lastSnd.d = time; }
+        }
+        sim.events.length = 0;
+        if (sim.done) finish();
       }
-      // blomningen: en växt i taget slår ut, sedan vinstrutan
-      if (solvedAt >= 0 && !winShown) {
-        const el = time - solvedAt; let all = 0, maxD = 0;
-        for (let i = 0; i < n; i++) { if (!isPlant(cells[i])) continue; const d = bloomDelay(i); maxD = Math.max(maxD, d); if (el > d) all++; }
-        while (bloomed < all) { bloomed++; play('bloom'); }
-        for (let i = 0; i < n; i++) if (isPlant(cells[i]) && Math.abs(el - bloomDelay(i)) < dt) petals(i, 6);
-        if (el > maxD + 1.1) {
-          winShown = true; play('solved');
-          const res = recordWin(daily ? 'daily' : spec.room, daily ? spec.daily : spec.index, hintsUsed, secs, hasKey());
-          save.cur = null; persist();
-          G.onWin({ ...res, hints: hintsUsed, secs, daily, spec, P });
+      // bitarnas utritade läge tonas mot det riktiga
+      for (let i = 0; i < vis.length; i++) { const tgt = states[i]; vis[i] += Math.sign(tgt - vis[i]) * Math.min(Math.abs(tgt - vis[i]), dt * 9); }
+      // fasta saker
+      for (const f of P.fixed) {
+        const x = bx + f.x * TS, y = by + f.y * TS, h = tilesSeed(f.x, f.y) % 3;
+        const nm = f.t === '#' ? ['brick_a', 'brick_b', 'brick_c'][h] : f.t === '^' ? 'brick_cap' : f.t === '=' ? 'ledge' : f.t === '\\' ? 'slope_r' : f.t === '/' ? 'slope_l' : null;
+        if (nm ? !draw(c, nm, x, y) : f.t === 'G' || f.t === 'g' ? !draw(c, 'gutter_fixed', x, y, f.t === 'g' ? 1 : 0) : true) fallbackTile(c, f.t, 0, x, y);
+      }
+      // bitarna
+      P.pieces.forEach((p, i) => {
+        const x = bx + p.x * TS, y = by + p.y * TS;
+        if (!drawPiece(c, p, i, x, y)) fallbackTile(c, p.t, states[i], x, y);
+        if (locked.has(i)) { c.fillStyle = C.sun; c.fillRect(x + 7, y + 7, 2, 2); }
+        else if (phase === 'setup' && Math.floor(time * 1.5 + i * 0.7) % 3 === 0) draw(c, 'tap_mark', x + 10, y, Math.floor(time * 4));
+      });
+      // krukorna och kannan
+      const tg = sim ? sim.targets : [...P.pots.map((p) => ({ ...p, n: 0 })), ...(P.can ? [{ ...P.can, n: 0, can: true }] : [])];
+      tg.forEach((g, k) => {
+        const x = bx + g.x * TS, y = by + g.y * TS, f = g.n / g.need, full = g.n >= g.need;
+        if (g.can) {
+          if (!draw(c, 'gcan', x, y, full ? 4 : Math.min(3, Math.floor(f * 4)))) { c.fillStyle = C.gold; c.fillRect(x + 2, y + 6, 12, 10); }
+          if (full) draw(c, 'can_shine', x, y, Math.floor(time * 8));
+        } else {
+          const nm = 'plant_' + g.kind;
+          let fr = 0;
+          if (full) { const el = time - (fullT[k] ?? -9); fr = el < 0.3 ? 4 + Math.min(2, Math.floor(el * 10)) : 7 + Math.floor(time * 5 + k) % 4; }
+          else if (g.n > 0) fr = 1 + Math.min(2, Math.floor(f * 3));
+          if (!draw(c, nm, x, y - TS, fr)) { c.fillStyle = '#c0614a'; c.fillRect(x + 1, y + 4, 14, 12); c.fillStyle = full ? C.sun : g.n ? C.green : '#94683f'; c.fillRect(x + 5, y - 8, 6, 12); }
+        }
+        // vatten kvar att ge
+        const s = full ? '✓' : `${g.n}/${g.need}`;
+        text(c, s, x + 8, Lo.roofY + 5, { font: 'small', align: 'center', color: full ? C.leaf : C.paper, outline: C.ink });
+      });
+      // molnet
+      if (P.cloud) {
+        const x0 = bx + P.cloud.x0 * TS - 8, x1 = bx + P.cloud.x1 * TS + 8, cy = by - 6 + Math.round(Math.sin(time * 1.5) * 1), fr = Math.floor(time * 2) % 2;
+        if (spr('cloud_m')) { draw(c, 'cloud_l', x0, cy, fr); for (let x = x0 + 16; x < x1; x += 16) draw(c, 'cloud_m', x, cy, fr); draw(c, 'cloud_r', x1, cy, fr); }
+        else { c.fillStyle = '#b4cad6'; c.fillRect(x0, cy + 4, x1 - x0 + 16, 12); }
+        const face = phase === 'setup' ? 0 : phase === 'rain' ? 1 : phase === 'bloom' ? 2 : 3;
+        draw(c, 'cloud_face', Math.round((x0 + x1 + 16) / 2) - 8, cy + 5, face);
+      }
+      // dropparna
+      if (sim) {
+        for (const d of sim.drops) {
+          const x = bx + d.x * CELL, y = by + d.y * CELL;
+          if (d.vy > 1) { c.fillStyle = '#62b4e6'; c.fillRect(x, y - 1, 2, 3); c.fillStyle = '#e8f8ff'; c.fillRect(x, y - 1, 1, 1); }
+          else { c.fillStyle = '#3a86c8'; c.fillRect(x, y, 2, 2); c.fillStyle = '#a8dcf5'; c.fillRect(x, y, 1, 1); }
         }
       }
-      hud(c); tray(c);
-      // fastnat länge och tipsen är slut: påminn om tipsknappen en gång (aldrig under de första banorna)
-      if (!nudged && solvedAt < 0 && time - lastChange > 180 && save.wins >= 15) { nudged = true; say(t('Kört fast? Fru Fernsby har ett tips.'), 4); }
-      if (toast) {
-        toast.life -= dt;
-        if (toast.life <= 0) toast = null;
-        else { const w0 = Math.min(ui.W - 8, tw(toast.s) + 16), ty = L.by - 44 < L.top + 30 ? L.top + 28 : L.by - 46; nine(c, 'panel_dark', (ui.W - w0) >> 1, ty, w0, 17, (cc, X, Y, W2, H2) => { cc.fillStyle = C.ink; cc.fillRect(X, Y, W2, H2); }); text(c, toast.s, ui.W >> 1, ty + 5, { align: 'center', color: C.cream }); }
+      // småeffekter
+      for (const f of fx) { const el = time - f.t0; if (el < f.life) { const s = spr(f.s); draw(c, f.s, f.x, f.y, Math.floor((el / f.life) * (s?.frames || 4))); } }
+      for (let i = fx.length - 1; i >= 0; i--) if (time - fx[i].t0 > fx[i].life) fx.splice(i, 1);
+      if (tapRing) { const el = time - tapRing.t0; if (el > 0.3) tapRing = null; else draw(c, 'tap_ring', bx + tapRing.x * TS - 2, by + tapRing.y * TS - 2, Math.floor(el / 0.3 * 4)); }
+      if (hintRing) { const el = time - hintRing.t0, p = P.pieces[hintRing.i]; if (el > 2.4) hintRing = null; else draw(c, 'hint_ring', bx + p.x * TS - 2, by + p.y * TS - 2, Math.floor(time * 6)) || (c.strokeStyle = C.sun, c.strokeRect(bx + p.x * TS - 1.5, by + p.y * TS - 1.5, 19, 19)); }
+      // Wren på taket
+      const wx = Math.max(10, bx - 12), wy = Lo.roofY + 3;
+      const wm = phase === 'bloom' ? 'cheer' : phase === 'rain' ? 'umbrella' : 'idle';
+      drawFoot(c, 'wren', wx, wy, animFrame('wren', wm, time));
+      // regnet över allt
+      const rn = spr('rain_fx');
+      if (rn && phase !== 'bloom') { const o = Math.floor(time * 4) % 4; for (let y = -64 + Math.floor((time * 90) % 64); y < H; y += 64) for (let x = 0; x < W; x += 64) draw(c, 'rain_fx', x, y, o); }
+      // kronblad och regnbåge när taket är räddat
+      if (phase === 'bloom') {
+        const el = time - phaseT;
+        const rb = spr('rainbow'); if (rb) { c.globalAlpha = Math.min(1, el * 2); draw(c, 'rainbow', W / 2 - rb.w / 2, by + 10); c.globalAlpha = 1; }
+        for (const p of petals) { p.y += p.vy * dt; p.x += (p.vx + Math.sin(time * 2 + p.ph) * 12) * dt; draw(c, p.s, p.x, p.y, Math.floor(time * 6 + p.ph)) || (c.fillStyle = p.s === 'petal_p' ? '#f9b3c8' : C.sun, c.fillRect(p.x, p.y, 2, 2)); }
+        if (el > 1.8 && result) { phase = 'won'; G.onWin(result); }
       }
-      tutorial(c);
+      if (phase === 'fail' && time - phaseT > 0.9 && !G.menus.open) { phase = 'failed'; G.menus.show('lose', result); }
+
+      // ---------- överst: tillbaka, rubrik, stjärnor, tips ----------
+      const y0 = ui.safeT + 3;
+      roundButton(c, 4, y0, 'pause', () => G.menus.show('pause'), { sound: 'open' });
+      const title = daily ? t('Dagens skur') : t(kv.name), sub = daily ? `#${spec.daily + 1}` : t('Tak {0}', spec.index + 1);
+      const wT = Math.max(tw(title, 'med'), tw(sub, 'small')) + 18;
+      nine(c, 'panel_wood', (W - wT) >> 1, y0, wT, 24, (cc, X, Y, W2, H2) => { cc.fillStyle = '#d07a45'; cc.fillRect(X, Y, W2, H2); });
+      text(c, title, W / 2, y0 + 4, { align: 'center', color: C.paper, shadow: C.warm });
+      text(c, sub, W / 2, y0 + 15, { font: 'small', align: 'center', color: C.cream2 });
+      roundButton(c, W - 28, y0, 'hint', () => hint(), { badge: save.hints, sound: false });
+      // ---------- nedtill: droppar, krukor, knappar ----------
+      const yb = Lo.barY;
+      const potsFull = tg.filter((g) => !g.can && g.n >= g.need).length, pots = tg.filter((g) => !g.can).length;
+      const left = sim ? P.n - sim.emitted : P.n;
+      icon(c, 's_drop', 8, yb + 1); text(c, t('Droppar {0}', left), 21, yb + 3, { font: 'small', color: C.paper, outline: C.ink });
+      text(c, t('Vattnat {0}/{1}', potsFull, pots), W - 8, yb + 3, { font: 'small', align: 'right', color: C.paper, outline: C.ink });
+      const st = sim ? sim.result().stars : 0;
+      for (let k = 0; k < 3; k++) { c.globalAlpha = k < st ? 1 : 0.35; draw(c, 's_star', W / 2 - 16 + k * 11, yb) || (c.fillStyle = C.sun, c.fillRect(W / 2 - 14 + k * 11, yb + 2, 6, 6)); } c.globalAlpha = 1;
+      const by2 = yb + 14;
+      button(c, 8, by2, 44, 28, '', () => { play('click'); restart(phase === 'setup' ? false : true); }, { color: 'cream', icon: 'retry' });
+      if (phase === 'setup') {
+        const pulse = !tut && Math.floor(time * 2) % 4 === 0;
+        button(c, 56, by2, W - 64, 28, t('Släpp regnet'), release, { color: 'yellow', icon: 'rain', dot: pulse && false });
+      } else button(c, 56, by2, W - 64, 28, phase === 'rain' ? t('Det regnar …') : t('Försök igen'), () => { if (phase !== 'rain') restart(true); }, { color: phase === 'rain' ? 'blue' : 'cream', icon: phase === 'rain' ? 'umbrella' : 'retry', disabled: false, sound: phase === 'rain' ? false : 'click' });
+
+      // ---------- Wrens pratbubbla ----------
+      if (tut && !G.menus.open) {
+        const bw = W - 16, th = paraH(t(tut.s), bw - 56) + 22, bxx = 8, byy = Math.max(ui.safeT + 30, by - 4 - (tut.at === 'rain' || tut.at === 'pots' ? 0 : 0));
+        let yy = tut.at === 'rain' || tut.at === 'pots' || tut.at === 'can' ? by + 30 : yb - th - 6;
+        yy = Math.max(ui.safeT + 30, Math.min(yy, yb - th - 4));
+        nine(c, 'bubble', bxx, yy, bw, th, (cc, X, Y, W2, H2) => { cc.fillStyle = C.cream; cc.fillRect(X, Y, W2, H2); });
+        draw(c, 'wren_face_happy', bxx + 5, yy + 5) || (c.fillStyle = C.sun, c.fillRect(bxx + 6, yy + 6, 36, 36));
+        para(c, t(tut.s), bxx + 48, yy + 6, bw - 56, { color: C.ink });
+        if (tut.until === 'tap') { text(c, t('Tryck för att fortsätta'), bxx + bw - 6, yy + th - 9, { font: 'small', align: 'right', color: C.grey }); ui.hit(0, 0, W, H, () => nextTut(), { sound: 'click' }); }
+        else { text(c, t('Hoppa över'), bxx + bw - 6, yy + th - 9, { font: 'small', align: 'right', color: C.grey }); ui.hit(bxx + bw - 60, yy + th - 12, 60, 12, () => { tutQ.length = 0; nextTut(); }, { sound: 'click' }); }
+        // pekaren: en blinkande ring där det händer
+        let px = null, py = null;
+        if (tut.at === 'piece' || (tut.at || '').startsWith('piece:')) { const ty = (tut.at || '').split(':')[1]; const p = P.pieces.find((q) => !ty || q.t === ty || (ty === 'leafL' && q.t === 'leafR')); if (p) { px = bx + p.x * TS - 2; py = by + p.y * TS - 2; } }
+        else if (tut.at === 'rain') { px = W / 2 - 10; py = by2 + 4; }
+        else if (tut.at === 'can' && P.can) { px = bx + P.can.x * TS - 2; py = by + P.can.y * TS - 2; }
+        else if (tut.at === 'pots' && P.pots[0]) { px = bx + P.pots[0].x * TS - 2; py = by + P.pots[0].y * TS - 2; }
+        if (px !== null && Math.floor(time * 3) % 2) draw(c, 'hint_ring', px, py, Math.floor(time * 6)) || (c.strokeStyle = C.sun, c.lineWidth = 1, c.strokeRect(px + 0.5, py + 0.5, 19, 19));
+      }
     },
-    pointerDown(x, y) { const i = cellAt(x, y); if (i < 0) return; drag = { last: i, mode: null }; apply(i, true); },
-    pointerMove(x, y) { if (!drag || !drag.mode) return; const i = cellAt(x, y); if (i < 0 || i === drag.last) return; drag.last = i; apply(i, false); },
-    pointerUp() { drag = null; },
-    restart, undo, useHint,
-    // för proven
-    _t: { get cells() { return cells; }, get tool() { return tool; }, set tool(v) { tool = v; }, get L() { return L; }, get bad() { return bad; }, get hintsUsed() { return hintsUsed; }, tap(i) { drag = { last: i, mode: null }; apply(i, true); drag = null; }, get solved() { return solvedAt >= 0; }, skipTut() { if (tut) { save.tut[tutKey] = 1; tut = null; } }, cellXY, get tut() { return tut; } },
+    pointerDown(x, y) {
+      if (phase === 'bloom' || phase === 'won') return;
+      const Lo = lay();
+      // närmaste bit inom en dryg ruta (bitarna är små på telefonen)
+      let best = -1, bd = 1e9;
+      P.pieces.forEach((p, i) => { const cx = Lo.bx + p.x * TS + 8, cy = Lo.by + p.y * TS + 8, d = Math.max(Math.abs(x - cx), Math.abs(y - cy)); if (d < 13 && d < bd) { bd = d; best = i; } });
+      if (best >= 0) { if (phase === 'fail' || phase === 'failed') restart(true); toggle(best); }
+    },
+    hint, release,
   };
-  refresh(false, false);   // att bara öppna en bana sparar inget: en annan påbörjad bana (save.cur) ligger kvar tills man rör den här
-  music(daily || (spec.index % 2) ? 'pussel2' : 'pussel');
-  return scene;
+}
+
+const FB = new Map();
+// reserv när grafiken inte finns (prov utan bilder): rutans celler i enkla färger
+function fallbackTile(c, t, s, x, y) {
+  const col = { '#': '#934335', '^': '#c0614a', '=': '#938f87', '\\': '#c0614a', '/': '#c0614a', G: '#a3542f', g: '#a3542f', gutter: '#d07a45', leafL: '#5f9a56', leafR: '#5f9a56', hatch: '#9c7148', spout: '#4f9886' }[t] || '#888';
+  // samma geometri som simuleringen: rita fasta celler
+  const k = t + s;
+  let tmp = FB.get(k);
+  if (!tmp) { tmp = makeSim({ w: 1, h: 1, n: 0, fixed: [], pots: [], can: null, cloud: null, raw: {}, pieces: [{ t, x: 0, y: 0, s, s0: s }] }, { states: [s] }); FB.set(k, tmp); }
+  c.fillStyle = col;
+  for (let cy = 0; cy < CPT; cy++) for (let cx = 0; cx < CPT; cx++) if (tmp.solid[cy * CPT + cx]) c.fillRect(x + cx * CELL, y + cy * CELL, CELL, CELL);
 }

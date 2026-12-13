@@ -1,386 +1,345 @@
 # -*- coding: utf-8 -*-
-"""B3. Smådjur och partiklar (assets/fx/)."""
+"""B5: djur (duva, groda, snigel) och partiklar (kronblad, glitter, blomring, frö, stjärna, regnbåge, ringar)."""
+import math
 from lib import *
-from PIL import ImageDraw
 
 
-def G(w, hh, rows, leg, x=0, y=0, ink=None):
-    im = new(w, hh)
-    grid(im, x, y, rows, leg)
-    if ink:
-        outline(im, ink)
+# ------------------------------------------------------------------ duvan 16x16 x 6
+PIG_BODY = [
+    '...aaaabbb......',
+    'dcaaabbbbbbbb...',
+    '.dcdcdcbbbbbc...',
+    '...ccbbbbbbc....',
+    '.....cccccc.....',
+]
+PIG_FLUFF = [
+    '..a.a.a.b.......',
+    '.aaaaabbbb......',
+    'dcaaaabbbbbbbb..',
+    'ddcdcdcbbbbbbc..',
+    '..cccbbbbbbbc...',
+    '....cccccccc....',
+]
+PIG_HEAD = ['aab..', 'aEb..', 'bbbwn', '.bb..']
+PIG_HEAD_L = ['..baa', '..bEa', 'nwbbb', '..bb.']
+PIG_LEG = {'a': 's1', 'b': 's2', 'c': 's3', 'd': 's4', 'E': 'ink2', 'w': 's1', 'n': 'n6', 'v': 'v2', 'l': 'l2'}
+
+
+def pigeon(pose):
+    """pose: stand, stand2, peck1, peck2, shake1, shake2. Står på y 15, tittar åt höger."""
+    fill = new(16, 16)
+    puff = pose.startswith('shake')
+    if puff:
+        grid(fill, 0, 7, PIG_FLUFF, PIG_LEG)
+    else:
+        grid(fill, 0, 8, PIG_BODY, PIG_LEG)
+    hx, hy = {'stand': (10, 3), 'stand2': (11, 3), 'peck1': (11, 7), 'peck2': (12, 10),
+              'shake1': (10, 2), 'shake2': (9, 2)}[pose]
+    # halsen: skimrande grönlila
+    nx0, ny0 = 10, 9
+    for k in range(6):
+        t = k / 5
+        x = nx0 + (hx + 1 - nx0) * t; y = ny0 + (hy + 3 - ny0) * t
+        for dx in (-1, 0, 1):
+            px(fill, int(round(x + dx)), int(round(y)), ('v2', 'l2', 'v2')[dx + 1] if k % 2 else ('l2', 'v2', 'l2')[dx + 1])
+    head = PIG_HEAD_L if pose == 'shake2' else PIG_HEAD
+    g = [r for r in head]
+    if pose in ('stand2', 'shake1'):
+        g = [r.replace('E', 'c') for r in g]
+    grid(fill, hx - 1, hy, g, {**PIG_LEG, 'v': 'v2', 'l': 'l2'})
+    out = new(16, 16)
+    lay(out, fill, 'ink')
+    # benen
+    if pose.startswith('peck'):
+        pts(out, [(6, 14), (6, 15), (5, 15), (9, 14), (9, 15), (10, 15)], 'r3')
+    else:
+        pts(out, [(6, 14), (6, 15), (7, 15), (9, 14), (9, 15), (10, 15)], 'r3')
+    if puff:   # vattenstänk
+        spl = [(1, 3), (14, 1), (0, 6), (15, 6), (5, 2)] if pose == 'shake1' else [(2, 2), (14, 3), (0, 5), (15, 9), (12, 0)]
+        for (x, y) in spl:
+            if out.getpixel((x, y))[3] == 0:
+                px(out, x, y, 'w2')
+        for (x, y) in spl[:2]:
+            if y + 1 < 16 and out.getpixel((x, y + 1))[3] == 0:
+                px(out, x, y + 1, 'w3')
+    return out
+
+
+# ------------------------------------------------------------------ grodan 12x12 x 4
+def frog(pose):
+    im = new(12, 12)
+    b = new(12, 12)
+    if pose in ('sit', 'blink'):
+        dy, sq = 0, 0
+    elif pose == 'crouch':
+        dy, sq = 1, 1
+    else:
+        dy, sq = -3, -1
+    # kroppen
+    ball(b, 5.5, 8.0 + dy + sq * 0.5, 4.3, 2.8 - sq * 0.4, 'g2', 'g3', 'g5')
+    # ögonkulor
+    for ex in (3.0, 8.0):
+        ball(b, ex, 5.2 + dy + sq, 1.7, 1.6, 'g2', 'g3', 'g4')
+    # mage
+    for x in range(4, 8):
+        px(b, x, int(round(9.5 + dy + sq * 0.5)), 'g1')
+    # benen
+    if pose == 'jump':
+        pts(b, [(1, 10 + dy), (1, 11 + dy), (0, 12 + dy), (10, 10 + dy), (10, 11 + dy), (11, 12 + dy)], 'g4')
+        pts(b, [(2, 11), (9, 11)], 'g5')
+    else:
+        pts(b, [(1, 10 + dy), (0, 10 + dy), (10, 10 + dy), (11, 10 + dy), (2, 10 + dy), (9, 10 + dy)], 'g4')
+    out = new(12, 12)
+    lay(out, b, 'inkgreen')
+    for ex in (3, 8):
+        if pose == 'blink':
+            pts(out, [(ex - 1, 5 + dy + sq), (ex, 5 + dy + sq)], 'inkgreen')
+        else:
+            px(out, ex, 5 + dy + sq, 'ink2'); px(out, ex - 1, 4 + dy + sq, 'white')
+    # mun och kinder
+    pts(out, [(4, 7 + dy + sq), (5, 8 + dy + sq), (6, 8 + dy + sq), (7, 7 + dy + sq)], 'inkgreen')
+    pts(out, [(2, 7 + dy + sq), (9, 7 + dy + sq)], 'p2')
+    if pose == 'jump':
+        pts(out, [(5, 11), (6, 11)], 'w2')
+    return out
+
+
+# ------------------------------------------------------------------ snigeln 16x12 x 4
+def snail(k):
+    stretch = (0, 1, 2, 1)[k]
+    im = new(16, 12)
+    body = new(16, 12)
+    # foten: lång och låg
+    x0, x1 = 1, 12 + stretch
+    for x in range(x0, x1 + 1):
+        px(body, x, 10, 'dry1'); px(body, x, 9, 'k2' if x > 7 else 'dry1')
+    pts(body, [(x1, 8), (x1 - 1, 8), (x1, 7), (x1 + 1, 8), (x1 + 1, 9)], 'k2')
+    px(body, x1 + 1, 7, 'k1')
+    out = new(16, 12)
+    lay(out, body, 'inkwarm')
+    # ögonstjälkar
+    wob = (0, 1, 0, -1)[k]
+    st = new(16, 12)
+    for (bx, h_) in ((x1, 4), (x1 + 1, 4)):
+        tx = bx + 1 + (wob if bx == x1 + 1 else 0)
+        line(st, bx, 7, tx, 7 - h_ + 1, 'k3')
+        px(st, tx, 7 - h_, 'ink2')
+    out.alpha_composite(st)
+    # snäckan
+    sh = new(16, 12)
+    sx = 6 + (stretch // 2)
+    ball(sh, sx, 5.8, 4.2, 3.9, 'cu1', 'cu2', 'cu4')
+    for t in range(26):
+        a = t * 0.42
+        r = 3.4 - t * 0.12
+        if r < 0.4:
+            break
+        px(sh, int(round(sx + math.cos(a) * r)), int(round(5.8 + math.sin(a) * r * 0.95)), 'cu4' if t % 2 else 'e4')
+    px(sh, sx - 2, 3, 'cu1'); px(sh, sx - 1, 2, 'white')
+    lay(out, sh, 'cu6')
+    # slemspår som blänker
+    for x in range(0, x0 + 1):
+        px(out, x, 11, 'w2')
+    if k % 2 == 0:
+        px(out, 0, 11, 'w1')
+    return out
+
+
+# ------------------------------------------------------------------ kronblad 6x6 x 4
+def petal(k, pal):
+    a, b, c = pal
+    forms = [
+        ['..ab..', '.aabb.', '.abbc.', '..bc..', '...c..', '......'],
+        ['......', '.aab..', 'aabbc.', '.bbcc.', '...c..', '......'],
+        ['......', '......', 'aabbcc', '.abbc.', '......', '......'],
+        ['......', '..bba.', '.cbbaa', '.ccbb.', '..c...', '......'],
+    ]
+    return gridim(forms[k], {'a': a, 'b': b, 'c': c}, 6, 6)
+
+
+# ------------------------------------------------------------------ glitter 9x9 x 4
+def sparkle(k):
+    im = new(9, 9)
+    r = (1, 3, 4, 2)[k]
+    c = 4
+    for i in range(-r, r + 1):
+        cc = 'white' if abs(i) <= max(0, r - 3) or abs(i) == 0 else ('y1' if abs(i) < r else 'y2')
+        px(im, c + i, c, cc); px(im, c, c + i, cc)
+    if r >= 3:
+        for dx, dy in ((1, 1), (-1, 1), (1, -1), (-1, -1)):
+            px(im, c + dx, c + dy, 'y1')
+    if k == 2:
+        px(im, c, c, 'white')
     return im
 
 
-# ------------------------------------------------------------------ fjärilar
-WING = [".AA.",
-        "AAAa",
-        "AHAa",
-        "AAAa",
-        ".Aaa",
-        ".BBb",
-        "BBBb",
-        ".Bb."]
-
-
-def butterfly(pal):
-    out = []
-    for i, cols in enumerate(([0, 1, 2, 3], [0, 2, 3], [3], [0, 2, 3])):
-        im = new(12, 12)
-        w = len(cols)
-        dy = 0 if w > 1 else -1
-        for j, row in enumerate(WING):
-            for k, c in enumerate(cols):
-                ch = row[c]
-                if ch == '.':
+# ------------------------------------------------------------------ blomring 32x32 x 6
+def bloom_ring(k):
+    im = new(32, 32)
+    c = 15.5
+    R = (4.0, 7.0, 9.5, 11.5, 13.0, 14.0)[k]
+    thick = (2.2, 1.8, 1.5, 1.2, 0.9, 0.7)[k]
+    for y in range(32):
+        for x in range(32):
+            d = math.hypot(x + 0.5 - c - 0.5, y + 0.5 - c - 0.5)
+            if abs(d - R) <= thick / 2 + 0.25:
+                if k >= 4 and (x + y) % 2:
                     continue
-                px(im, 5 - w + k, 2 + j + dy, pal[ch])          # vänster vinge
-                px(im, 6 + w - k, 2 + j + dy, pal[ch])          # höger vinge (speglad)
-        outline(im, 'ink')
-        for y in range(3, 10):
-            px(im, 5, y, 'inkwarm'); px(im, 6, y, 'inkwarm')
-        pts(im, [(5, 4), (6, 4)], 'e3')
-        pts(im, [(4, 1), (7, 1), (5, 2), (6, 2)], 'inkwarm')
-        out.append(im)
+                px(im, x, y, 'y1' if k < 2 else ('white' if (x * 3 + y) % 4 else 'y2'))
+    # blad och kronblad som flyger utåt längs ringen
+    n = 8
+    for i in range(n):
+        a = i * 2 * math.pi / n + k * 0.12
+        rr = R + 1.5
+        x, y = c + 0.5 + math.cos(a) * rr, c + 0.5 + math.sin(a) * rr
+        kind = i % 3
+        col_ = (('g2', 'g4'), ('p2', 'p3'), ('y2', 'y3'))[kind]
+        if k >= 5 and i % 2:
+            continue
+        if k < 1:
+            continue
+        sz = 1 if k in (1, 5) else 2
+        px(im, int(x), int(y), col_[0])
+        if sz > 1:
+            px(im, int(x) + 1, int(y), col_[1]); px(im, int(x), int(y) + 1, col_[1])
+    # glimt i mitten i början
+    if k <= 1:
+        for i in range(-2 + k, 3 - k):
+            px(im, 16 + i, 16, 'white'); px(im, 16, 16 + i, 'white')
+    return im
+
+
+# ------------------------------------------------------------------ frö 8x8 x 4
+SEEDS = [
+    ['........', '....d...', '...dsd..', '..hdsd..', '..hdsdd.', '..hdsdd.', '...dsd..', '........'],
+    ['........', '.....dd.', '....dsd.', '...dsdd.', '..hsdd..', '..hdd...', '........', '........'],
+    ['........', '........', '..hhdd..', '.hssssd.', '..dddd..', '........', '........', '........'],
+    ['........', '..hd....', '..hsd...', '...dsd..', '....dsd.', '.....dd.', '........', '........'],
+]
+
+
+def seed(k):
+    """Solrosfrö (randigt) som snurrar ett kvarts varv per ruta."""
+    s = gridim(SEEDS[k], {'d': 'e5', 's': 'e2', 'h': 'e4'}, 8, 8)
+    out = new(8, 8)
+    lay(out, s, 'inkwarm')
     return out
 
 
-# ------------------------------------------------------------------ bi
-BEE = [["..........",
-        "...ww.ww..",
-        "...www.w..",
-        "....ww....",
-        ".kyykyy...",
-        "kkyykyye..",
-        ".kyykyy...",
-        ".........."],
-       ["..........",
-        "..........",
-        ".www......",
-        "..wwwwww..",
-        ".kyykyy...",
-        "kkyykyye..",
-        ".kyykyy...",
-        ".........."]]
+# ------------------------------------------------------------------ stjärna 14x14 x 4
+def star(k):
+    im = new(14, 14)
+    cx, cy = 6.5, 6.8
+    rot = -math.pi / 2 + k * (2 * math.pi / 5) / 4
+    Ro, Ri = 6.2, 2.7
+    poly = []
+    for i in range(10):
+        r = Ro if i % 2 == 0 else Ri
+        a = rot + i * math.pi / 5
+        poly.append((cx + math.cos(a) * r, cy + math.sin(a) * r))
+
+    def inside(x, y):
+        n = len(poly); ins = False
+        for i in range(n):
+            x1, y1 = poly[i]; x2, y2 = poly[(i + 1) % n]
+            if (y1 > y) != (y2 > y):
+                xi = x1 + (y - y1) * (x2 - x1) / (y2 - y1)
+                if x < xi:
+                    ins = not ins
+        return ins
+    s = new(14, 14)
+    for y in range(14):
+        for x in range(14):
+            if inside(x + 0.5, y + 0.5):
+                dx, dy = x + 0.5 - cx, y + 0.5 - cy
+                c = 'y2' if dx + dy < -1.2 else 'y3' if dx + dy < 2.2 else 'y4'
+                if abs(dx) < 1 and abs(dy) < 1:
+                    c = 'y1'
+                px(s, x, y, c)
+    lay(im, s, 'y6')
+    px(im, int(cx) - 1, int(cy) - 2, 'white')
+    return im
 
 
-def bee():
-    leg = {'w': 'b1', 'k': 'inkwarm', 'y': 'y3', 'e': 'y3'}
-    out = []
-    for rows in BEE:
-        im = G(10, 10, rows, leg, 1, 1, 'inkwarm')
-        px(im, 8, 6, 'ink2'); px(im, 7, 5, 'y2'); px(im, 3, 5, 'y2')
-        out.append(im)
-    return out
+# ------------------------------------------------------------------ regnbåge 96x40 (halvgenomskinlig)
+def rainbow():
+    im = new(96, 40)
+    cx, cy = 47.5, 40.0
+    bands = ['r2', 'o3', 'y2', 'g3', 'w3', 'l3']
+    for y in range(40):
+        for x in range(96):
+            dx, dy = (x + 0.5 - cx), (y + 0.5 - cy)
+            d = math.hypot(dx / 1.18, dy)
+            i = int((39.0 - d) // 2)
+            if 0 <= i < len(bands):
+                r, g, b, _ = col(bands[i])
+                a = 165
+                # tonar ut mot fötterna
+                if y > 30:
+                    a = int(165 * max(0.25, (40 - y) / 10))
+                im.putpixel((x, y), (r, g, b, a))
+    # små moln vid fötterna (täckande)
+    for fx_ in (11, 84):
+        cl = new(96, 40)
+        for (ox, oy, rx, ry) in ((-4, 36, 4, 3), (1, 34, 4.5, 4), (5, 36.5, 4, 3)):
+            ball(cl, fx_ + ox, oy, rx, ry, 'n1', 'n2', 'n3')
+        for x in range(96):
+            for y in range(38, 40):
+                if cl.getpixel((x, y))[3]:
+                    px(cl, x, y, 'n3')
+        outline(cl, 'n5')
+        im.alpha_composite(cl)
+    return im
 
 
-# ------------------------------------------------------------------ rödhake
-BIRD_STAND = ["........hhh...",
-              ".......hhhhh..",
-              "......hhOEOhkk",
-              "......hOOOOOk.",
-              ".t...hhOOOOO..",
-              ".tt.hhhhOOOO..",
-              "..thhwwhhOOc..",
-              "..hhhwwwhccc..",
-              "...hhhwwhccc..",
-              "....hhhhccc..."]
-BIRD_PECK = ["..............",
-             ".tt...........",
-             "..tthhhh......",
-             "...hhhhhhhh...",
-             "...hhwwwhhhhh.",
-             "...hhhwwhOOEh.",
-             "....hhhhcOOOOk",
-             ".....hccccOOkk",
-             "......cccc....",
-             ".............."]
-BL = {'h': 'e3', 'w': 'e4', 't': 'e4', 'O': 't3', 'c': 'c2', 'E': 'ink2', 'k': 'y4'}
+# ------------------------------------------------------------------ ringar på vattnet 12x4 x 4
+def ripple(k):
+    im = new(12, 4)
+    rx = (1.6, 3.0, 4.4, 5.6)[k]
+    ry = (0.6, 1.0, 1.4, 1.7)[k]
+    cx, cy = 6.0, 2.0
+    for y in range(4):
+        for x in range(12):
+            d = ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2
+            if 0.45 <= d <= 1.25:
+                if k == 3 and (x + y) % 2:
+                    continue
+                px(im, x, y, 'w1' if y < cy else 'w2')
+    if k == 0:
+        pts(im, [(5, 2), (6, 2)], 'w1')
+    return im
 
 
-def bird():
-    def mk(rows, dy, legs, dx=0, wing=False):
-        im = new(16, 16)
-        grid(im, 1 + dx, 3 + dy, rows, BL)
-        # ljusare rygg och bröst
-        for (x, y) in [(9, 3), (8, 4), (10, 3)] if rows is BIRD_STAND else [(5, 5), (6, 5)]:
-            if im.getpixel((x + dx, y + dy))[3]:
-                px(im, x + dx, y + dy, 'e2')
-        if wing:
-            pts(im, [(4 + dx, 7 + dy), (3 + dx, 6 + dy), (5 + dx, 7 + dy)], 'e4')
-        outline(im, 'inkwarm')
-        for (x, y) in legs:
-            px(im, x, y, 'e5')
-        return im
-    gy = 14
-    stand_legs = [(7, 13), (7, 14), (8, 14), (10, 13), (10, 14), (11, 14)]
-    f = [mk(BIRD_STAND, 0, stand_legs),
-         mk(BIRD_STAND, 1, [(7, 14), (8, 14), (10, 14), (11, 14)]),
-         mk(BIRD_STAND, -2, [(7, 11), (7, 12), (10, 11), (10, 12)], wing=True),
-         mk(BIRD_STAND, -4, [(7, 9), (6, 10), (10, 9), (9, 10)], wing=True),
-         mk(BIRD_PECK, 1, stand_legs),
-         mk(BIRD_PECK, 2, [(7, 14), (8, 14), (10, 14), (11, 14)], dx=1)]
-    return f
-
-
-# ------------------------------------------------------------------ snigel
-def snail():
-    out = []
-    for ext in (0, 1, 2, 1):
-        im = new(16, 12)
-        b = new(16, 12)
-        hx = 11 + ext
-        tail = 2 if ext < 2 else 3
-        for x in range(tail, hx + 2):
-            px(b, x, 9, 'e1'); px(b, x, 10, 'e2')
-        px(b, tail - 1, 10, 'e2')
-        for y in range(5, 9):
-            px(b, hx, y, 'e1'); px(b, hx + 1, y, 'e1' if y > 5 else 'c2')
-        px(b, hx, 5, 'c2')
-        wig = 1 if ext == 1 else 0
-        pts(b, [(hx + 1, 4), (hx + 1, 3), (hx - 1, 4 + wig), (hx - 1, 3 + wig)], 'e1')
-        outline(b, 'inkwarm')
-        pts(b, [(hx + 1, 2), (hx - 1, 2 + wig)], 'ink2')
-        px(b, hx + 1, 7, 'inkwarm')
-        im.alpha_composite(b)
-        s = new(16, 12)
-        ball(s, 6.5, 5.5, 3.7, 3.7, 't1', 't3', 't4')
-        pts(s, [(5, 6), (5, 5), (5, 4), (6, 3), (7, 3), (8, 4), (8, 5), (8, 6), (7, 7)], 't5')
-        pts(s, [(6, 5), (7, 5)], 't5')
-        outline(s, 'inkwarm')
-        im.alpha_composite(s)
-        out.append(im)
-    return out
-
-
-# ------------------------------------------------------------------ nyckelpiga
-LADY = [[".k....k.",
-         "..KKKK..",
-         ".HRKKRr.",
-         "RHkRRkRr",
-         "RRRKKRRr",
-         "RkRKKRkr",
-         ".RRKKRr.",
-         "..rrrr.."],
-        ["..k..k..",
-         "..KKKK..",
-         ".HRKKRr.",
-         "RHkRRkRr",
-         "RRRKKRRr",
-         "RkRKKRkr",
-         ".RRKKRr.",
-         "..rrrr.."]]
-
-
-def ladybug():
-    leg = {'K': 'ink2', 'R': 'r1', 'k': 'ink2', 'r': 'r3', 'H': 't1'}
-    return [G(8, 8, rows, leg) for rows in LADY]
-
-
-# ------------------------------------------------------------------ kronblad och löv
-PETAL = [["......", "..HM..", ".HMMS.", ".MMSS.", "..SS..", "......"],
-         ["......", "....M.", "..HMS.", ".HMS..", ".MS...", "......"],
-         ["......", "......", ".HMMS.", "..SS..", "......", "......"],
-         ["......", ".M....", ".SMH..", "..SMH.", "...SM.", "......"]]
-LEAF = [["........", "...HM...", "..HMMM..", ".HMvMMS.", ".MMvMSS.", "..MvSS..", "...s....", "........"],
-        ["........", ".....MM.", "...HMMS.", "..HMvS..", ".HMvSS..", ".MSS....", "s.......", "........"],
-        ["........", "........", "........", "sHMMMMS.", "..SSSS..", "........", "........", "........"],
-        ["........", ".MM.....", ".SMMH...", "..SvMH..", "..SSvMH.", "....SSM.", ".......s", "........"]]
-
-
-def petals(m, s, hi):
-    return [G(6, 6, r, {'M': m, 'S': s, 'H': hi}) for r in PETAL]
-
-
-def leaf_fx():
-    return [G(8, 8, r, {'M': 'g3', 'S': 'g5', 'H': 'g2', 'v': 'g5', 's': 'e4'}) for r in LEAF]
-
-
-# ------------------------------------------------------------------ glitter, droppe, plask
-def sparkle():
-    out = []
-    for i in range(4):
-        im = new(9, 9)
-        c = 4
-        if i == 0:
-            pts(im, [(c, c)], 'white'); pts(im, [(c - 1, c), (c + 1, c), (c, c - 1), (c, c + 1)], 'y1')
-        elif i == 1:
-            pts(im, [(c, c), (c - 1, c), (c + 1, c), (c, c - 1), (c, c + 1)], 'white')
-            pts(im, [(c - 2, c), (c + 2, c), (c, c - 2), (c, c + 2)], 'y1')
-        elif i == 2:
-            for k in range(1, 5):
-                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                    px(im, c + dx * k, c + dy * k, 'white' if k < 3 else ('y1' if k == 3 else 'y2'))
-            pts(im, [(c, c)], 'white')
-            pts(im, [(c - 1, c - 1), (c + 1, c - 1), (c - 1, c + 1), (c + 1, c + 1)], 'y1')
-        else:
-            pts(im, [(c, c)], 'y1')
-            pts(im, [(c - 3, c), (c + 3, c), (c, c - 3), (c, c + 3)], 'y2')
-            pts(im, [(c - 2, c - 2), (c + 2, c + 2), (c + 2, c - 2), (c - 2, c + 2)], 'y1')
-        out.append(im)
-    return out
-
-
-DROP = [["........", "...D....", "...D....", "..DMD...", "..DMD...", ".DHMMD..", ".DHMMD..", ".DMMMD..", "..DDD...", "........"],
-        ["...D....", "...D....", "..DMD...", "..DMD...", "..DMD...", ".DHMMD..", ".DHMMD..", ".DMMMD..", "..DDD...", "........"],
-        ["........", "........", "...D....", "..DMD...", ".DHMMD..", ".DHMMD..", "DHMMMMD.", ".DMMMD..", "..DDD...", "........"]]
-SPLASH = [["................", "................", "................", "................",
-           ".......LL.......", "......LWWL......", ".....MLLLLM.....", "....MMMMMMMM...."],
-          ["................", "................", "....L......L....", ".....L.LL.L.....",
-           ".....LLWWLL.....", "....M.LWWL.M....", "...MM.MLLM.MM...", "..MMMMMMMMMMMM.."],
-          ["..L..........L..", "................", "...L...LL...L...", "....L......L....",
-           "..L..L....L..L..", "................", "..MM..MMMM..MM..", ".MMMMMMMMMMMMMM."],
-          [".L............L.", "................", "................", "..L..........L..",
-           "................", "....L......L....", "................", "MMM.MMMMMMMM.MMM"]]
-WL = {'D': 'b5', 'M': 'b3', 'H': 'b1', 'L': 'b2', 'W': 'b1'}
-
-
-# ------------------------------------------------------------------ blomring
-def bloom_ring():
-    out = []
-    rs = [3.5, 6.5, 9.5, 12.0, 13.8, 14.8]
-    al = [255, 245, 220, 180, 125, 70]
-    for i, r in enumerate(rs):
-        im = new(32, 32)
-        c = 15.5
-        for y in range(32):
-            for x in range(32):
-                d = math.hypot(x - c, y - c)
-                if abs(d - r) <= 0.75:
-                    im.putpixel((x, y), h(P['c1'], al[i]))
-                elif abs(d - (r + 1.3)) <= 0.6 or (abs(d - (r - 1.4)) <= 0.6 and r > 5):
-                    im.putpixel((x, y), h(P['y1'], al[i] // 2))
-        n = 8
-        for k in range(n):
-            a = k * 2 * math.pi / n + i * 0.16
-            x, y = c + math.cos(a) * r, c + math.sin(a) * r
-            xi, yi = int(round(x)), int(round(y))
-            if k % 2 == 0:      # kronblad
-                cc = ('y2', 'y3') if k % 4 == 0 else ('p1', 'p2')
-                if i < 4:
-                    pts(im, [(xi, yi), (xi + 1, yi), (xi, yi + 1)], cc[0]); px(im, xi + 1, yi + 1, cc[1])
-                elif i == 4:
-                    pts(im, [(xi, yi), (xi + 1, yi)], cc[0])
-                else:
-                    px(im, xi, yi, cc[0])
-            else:               # små blad
-                if i < 4:
-                    pts(im, [(xi, yi), (xi + 1, yi + 1)], 'g2'); px(im, xi + 1, yi, 'g3')
-                elif i == 4:
-                    px(im, xi, yi, 'g2')
-        if i in (1, 2, 3):      # glitter innanför ringen
-            for k in range(4):
-                a = k * math.pi / 2 + 0.6 + i
-                px(im, int(round(c + math.cos(a) * (r - 3.5))), int(round(c + math.sin(a) * (r - 3.5))), 'white')
-        out.append(im)
-    return out
-
-
-HEART = [".KK.KK..", "KHRKRRK.", "KRRRRRK.", "KRRRRRK.", ".KRRRK..", "..KRK...", "...K....", "........"]
-NOTE = ["..KKKKK.", "..KLLLK.", "..K...K.", "..K...K.", ".KK..KK.", "KLK.KLK.", "KK..KK..", "........"]
-
-
-def zzz():
-    Z4 = ["ZZZZ", "..Z.", ".Z..", "ZZZZ"]
-    Z5 = ["ZZZZZ", "...Z.", "..Z..", ".Z...", "ZZZZZ"]
-    Z6 = ["ZZZZZZ", "....Z.", "...Z..", "..Z...", ".Z....", "ZZZZZZ"]
-    out = []
-    for n, (rows, x, y) in enumerate(((Z4, 1, 7), (Z5, 3, 3), (Z6, 5, 0))):
-        im = new(12, 12)
-        if n:       # den förra z:an bleknar bort
-            pr, px_, py_ = ((Z4, 1, 7), (Z5, 3, 3))[n - 1]
-            if n == 1:
-                grid(im, px_, py_, pr, {'Z': 'b4'})
-        sh = new(12, 12); grid(sh, x + 1, y + 1, rows, {'Z': 'inkblue'}); im.alpha_composite(sh)
-        grid(im, x, y, rows, {'Z': 'white'})
-        out.append(im)
-    return out
-
-
-def star_fly():
-    out = []
-    for i in range(4):
-        rot = math.radians(-90 + i * 18)
-        big = Image.new('L', (14, 14), 0)
-        d = ImageDraw.Draw(big)
-        P_ = []
-        for k in range(10):
-            a = rot + k * math.pi / 5
-            r = 5.6 if k % 2 == 0 else 2.6
-            P_.append((6.5 + math.cos(a) * r, 6.5 + math.sin(a) * r))
-        d.polygon(P_, fill=255)
-        im = new(14, 14)
-        m = big.load()
-        for y in range(14):
-            for x in range(14):
-                if m[x, y]:
-                    dd = (x - 6.5) + (y - 6.5)
-                    px(im, x, y, 'y1' if dd < -3 else ('y4' if dd > 3.5 else 'y3'))
-        px(im, 5, 5, 'white'); px(im, 6, 5, 'y1'); px(im, 5, 6, 'y1')
-        outline(im, 'y5')
-        out.append(im)
-    return out
-
-
-DUST = [["........", "........", "........", "........", "........", "...LL...", "..LMML..", "..MMMM.."],
-        ["........", "........", "........", ".LL..LL.", "LMML.MML", ".MM..MM.", "...MM...", "........"],
-        ["........", ".L....L.", "LML..LML", ".M....M.", "........", "...L....", "..MM....", "........"],
-        ["L......L", "........", ".M....M.", "........", "........", "...L....", "........", "........"]]
-
-
-def build(add):
-    S = []
-    def put(name, frames, fps=None, check=True):
-        w, hh = frames[0].size
-        im = strip(frames) if len(frames) > 1 else frames[0]
-        if check:
-            check_alpha(im, name)
-        kw = {}
-        if len(frames) > 1:
-            kw = {'frames': len(frames), 'fps': fps or 6}
-        if name == 'bird':
-            kw['anims'] = {'stand': [0, 2, 2], 'hop': [2, 2, 6], 'peck': [4, 2, 4]}
-        add(name, save(im, 'fx/%s.png' % name), w, hh, **kw)
-        S.append((name, frames))
-    put('butterfly_a', butterfly({'A': 'y2', 'a': 'y3', 'B': 'y3', 'b': 'y4', 'H': 'c1'}), 10)
-    put('butterfly_b', butterfly({'A': 'b3', 'a': 'b4', 'B': 'b4', 'b': 'b5', 'H': 'b1'}), 10)
-    put('bee', bee(), 12)
-    put('bird', bird(), 6)
-    put('snail', snail(), 3)
-    put('ladybug', ladybug(), 6)
-    put('petal_a', petals('y2', 'y4', 'y1'), 6)
-    put('petal_b', petals('p2', 'p3', 'p1'), 6)
-    put('petal_c', petals('r1', 'r3', 't2'), 6)
-    put('petal_d', petals('c1', 'c4', 'white'), 6)
-    put('leaf', leaf_fx(), 6)
-    put('sparkle', sparkle(), 8)
-    put('drop', [G(8, 10, r, WL) for r in DROP], 8)
-    put('splash', [G(16, 8, r, WL) for r in SPLASH], 10)
-    put('bloom_ring', bloom_ring(), 12, check=False)
-    put('heart', [G(8, 8, HEART, {'K': 'r3', 'R': 'r1', 'H': 'p1'})])
-    put('note', [G(8, 8, NOTE, {'K': 'inkblue', 'L': 'b4'})])
-    put('zzz', zzz(), 2)
-    put('star_fly', star_fly(), 10)
-    put('dust', [G(8, 8, r, {'L': 'e1', 'M': 'e2'}) for r in DUST], 10)
-    # översikt: varje rad en bild med sina rutor
-    mw = max(f[0].width * len(f) for _, f in S)
-    rows = []
-    for name, fr in S:
-        rows.append(strip(fr))
-    sheet = Image.new('RGBA', (140, sum(r.height + 2 for r in rows[:10]) + 2), h('#6a9a5b'))
-    y = 2
-    sheet2 = Image.new('RGBA', (200, sum(r.height + 2 for r in rows[10:]) + 2), h('#5d7f96'))
-    for r in rows[:10]:
-        sheet.alpha_composite(r, (2, y)); y += r.height + 2
-    y = 2
-    for r in rows[10:]:
-        sheet2.alpha_composite(r, (2, y)); y += r.height + 2
-    sheet.resize((sheet.width * 6, sheet.height * 6), Image.NEAREST).convert('RGB').save(os.path.join(PREV, 'b_fx_1.png'))
-    sheet2.resize((sheet2.width * 5, sheet2.height * 5), Image.NEAREST).convert('RGB').save(os.path.join(PREV, 'b_fx_2.png'))
-    for name in ('butterfly_a', 'bird', 'snail', 'bloom_ring', 'star_fly', 'splash'):
-        fr = dict(S)[name]
-        gif('b_fx_' + name, fr, scale=8, fps=8, bg='#6a9a5b')
-
-
-if __name__ == '__main__':
-    build(lambda *a, **k: None)
+def build(put):
+    P_ = ['stand', 'stand2', 'peck1', 'peck2', 'shake1', 'shake2']
+    pf = [pigeon(p) for p in P_]
+    put('pigeon', 'fx/pigeon.png', pf, fps=4, anims={'stand': [0, 2, 2], 'peck': [2, 2, 6], 'shake': [4, 2, 8]})
+    ff = [frog(p) for p in ('sit', 'blink', 'crouch', 'jump')]
+    put('frog', 'fx/frog.png', ff, fps=6, anims={'sit': [0, 1, 1], 'blink': [1, 1, 1], 'jump': [2, 2, 8]})
+    sf = [snail(k) for k in range(4)]
+    put('snail', 'fx/snail.png', sf, fps=3)
+    pp = [petal(k, ('p1', 'p2', 'p4')) for k in range(4)]
+    py = [petal(k, ('y1', 'y2', 'y4')) for k in range(4)]
+    put('petal_p', 'fx/petal_p.png', pp, fps=8)
+    put('petal_y', 'fx/petal_y.png', py, fps=8)
+    sp = [sparkle(k) for k in range(4)]
+    put('sparkle', 'fx/sparkle.png', sp, fps=10)
+    br = [bloom_ring(k) for k in range(6)]
+    put('bloom_ring', 'fx/bloom_ring.png', br, fps=12)
+    sd = [seed(k) for k in range(4)]
+    put('seed', 'fx/seed.png', sd, fps=12)
+    st = [star(k) for k in range(4)]
+    put('star_fly', 'fx/star_fly.png', st, fps=12)
+    put('rainbow', 'fx/rainbow.png', rainbow(), alpha_ok=True)
+    rp = [ripple(k) for k in range(4)]
+    put('ripple', 'fx/ripple.png', rp, fps=8)
+    # granskning
+    strip_preview('b_fx_animals', pf + ff + sf, scale=6, perrow=6)
+    preview('b_fx_particles', pp + py + sp + sd + st, scale=8, cols=8)
+    strip_preview('b_fx_ring', br + rp, scale=4, perrow=6)
+    preview('b_fx_rainbow', [rainbow()], scale=4, cols=1, bg='#3f5d78')
+    gif('b_fx_pigeon', pf[0:2] * 2 + pf[2:4] * 2 + pf[4:6] * 3, scale=8, fps=4)
+    gif('b_fx_frog', ff[0:1] * 4 + ff[1:2] + ff[0:1] * 2 + ff[2:4] + ff[0:1], scale=8, fps=6)
+    gif('b_fx_snail', sf, scale=8, fps=3)
+    gif('b_fx_star', st, scale=8, fps=12)
+    gif('b_fx_bloom_ring', br, scale=6, fps=12)

@@ -1,27 +1,30 @@
 // Köpen i appen: vilka produkter som finns och vad som är köpt.
 // Det köpta sparas för sig (raingutter.kop), inte i sparfilen, så att «Börja om» aldrig tar bort ett köp.
-// Inget köp låser progressionen i de fria rummen: allt där går att klara utan att betala, och tips kommer gratis
-// med tiden. Köpen ger fler banor (Kaktushörnan), tips utan väntan och snabbare tillväxt i växthuset.
+// Inget köp låser grundspelet: alla tak i de fyra kvarteren går att klara utan att betala, och tips kan också
+// skördas i växthuset (regnliljan). Köpen ger tips och frön (Regnrock), en våning till i växthuset med dubbel
+// växttakt, och 30 extra svåra tak i Stormkvarteret. Betalplanen står i KONCEPT.md.
 import { save, persist } from './state.js';
 export const KOP_KEY = 'raingutter.kop';
 
 // usd = reservpriset som visas tills StoreKit har svarat (StoreKit visar spelarens egen valuta)
 export const PRODUCTS = {
-  key: { once: true, usd: '$7.99', gives: ['cactus'], name: 'Trädgårdsmästarens nyckel', desc: 'Alla rum, nu och framöver. Tips utan väntan och dubbel tillväxt i växthuset', icon: 'key' },
-  cactus: { once: true, usd: '$2.99', name: 'Kaktushörnan', desc: '60 nya banor med kaktusen, som vill stå ifred i solen', icon: 'pot' },
-  can: { usd: '$1.99', hints: 15, name: 'Vattenkanna', desc: '15 tips som visar en säker ruta', icon: 'can' },
+  storm: { once: true, usd: '$7.99', name: 'Stormkvarteret', desc: '30 extra svåra tak i ett åskväderskvarter, med eget tema', icon: 'storm' },
+  floor: { once: true, usd: '$4.99', name: 'Växthusvåning', desc: 'En våning till i växthuset med sex nya lådor, och allt växer dubbelt så fort', icon: 'floor' },
+  raincoat: { usd: '$2.99', hints: 10, seeds: 300, name: 'Regnrock', desc: '10 tips som visar en bit som står fel, och 300 frön', icon: 'raincoat' },
 };
-export const ORDER = ['key', 'cactus', 'can'];
+export const ORDER = ['storm', 'floor', 'raincoat'];
 
 function read() { try { const k = JSON.parse(localStorage.getItem(KOP_KEY) || '{}'); return { own: k.own || {}, tx: k.tx || [] }; } catch { return { own: {}, tx: [] }; } }
 export const kop = read();
 export function persistKop() { try { localStorage.setItem(KOP_KEY, JSON.stringify(kop)); } catch { /* ingen lagring */ } }
 // nyckeln ger alla rum
-export const owns = (k) => !!kop.own[k] || (k !== 'key' && !!kop.own.key && PRODUCTS.key.gives.includes(k));
-export const hasKey = () => !!kop.own.key;
+export const owns = (k) => !!kop.own[k];
+export const hasKey = () => false;
+export const hasFloor = () => owns('floor') || webOpen();
 // webben har inga köp: där är allt öppet (window.__test.las = true slår på låset för prov och skärmbilder)
 const web = () => { try { return !window.Capacitor?.isNativePlatform?.() && !window.__test?.las && !new URLSearchParams(location.search).has('las'); } catch { return false; } };
 export const roomOwned = (k) => owns(k) || web();
+function webOpen() { return web(); }
 
 // ger köpet; → true om något nytt gavs
 export function grantProduct(k) {
@@ -29,7 +32,7 @@ export function grantProduct(k) {
   if (!p) return false;
   if (p.once && kop.own[k]) return false;
   if (p.once) kop.own[k] = true;
-  if (p.hints) { save.hints += p.hints; persist(); }
+  if (p.hints || p.seeds) { save.hints += p.hints || 0; save.seeds += p.seeds || 0; persist(); }
   persistKop();
   return true;
 }
