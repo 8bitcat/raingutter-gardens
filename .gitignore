@@ -6,3 +6,11 @@ build/
 *.ipa
 .DS_Store
 .secrets/
+shots/
+test-results/
+app/www/
+app/out/
+app/ios/App/build/
+*.log
+__pycache__/
+app/store/*.mp4
