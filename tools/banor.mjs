@@ -15,14 +15,17 @@ const { parse, runSim, rng, stateStr } = await import(SIM);
 
 const W = 11, H = 13;
 // kvarteren: bitarna som finns, hur många tak, och svårighetskurvan (bitar, krukor, extra droppar)
+// Carl 14 dec (TestFlight): «mycket svårare snabbare, fler bitar, vattnet ska landa hos fler blommor tidigare».
+// Tak 1 är guidens tak (en ränna, en kruka); redan tak 2 har två krukor och sedan stiger det snabbt.
 export const KV = {
-  k1: { n: 15, set: ['R'], must: 'R', k: [1, 4], pots: [1, 2], slack: [1.6, 1.3], cloud: [1, 2] },
-  k2: { n: 15, set: ['R', 'B'], must: 'B', k: [2, 5], pots: [1, 3], slack: [1.5, 1.25], cloud: [1, 2] },
-  k3: { n: 15, set: ['R', 'B', 'H'], must: 'H', k: [2, 6], pots: [2, 3], slack: [1.45, 1.2], cloud: [1, 3] },
-  k4: { n: 15, set: ['R', 'B', 'H', 'S'], must: 'S', k: [3, 6], pots: [2, 3], slack: [1.4, 1.2], cloud: [1, 3] },
-  storm: { n: 30, set: ['R', 'B', 'H', 'S'], must: null, k: [4, 8], pots: [2, 4], slack: [1.3, 1.12], cloud: [2, 3] },
-  daily: { n: 120, set: ['R', 'B', 'H', 'S'], must: null, k: [3, 6], pots: [2, 3], slack: [1.4, 1.2], cloud: [1, 3] },
+  k1: { n: 15, set: ['R'], must: 'R', k: [2, 5], pots: [2, 3], slack: [1.35, 1.2], cloud: [2, 3] },
+  k2: { n: 15, set: ['R', 'B'], must: 'B', k: [3, 6], pots: [2, 3], slack: [1.3, 1.18], cloud: [2, 3] },
+  k3: { n: 15, set: ['R', 'B', 'H'], must: 'H', k: [4, 7], pots: [2, 4], slack: [1.28, 1.15], cloud: [2, 3] },
+  k4: { n: 15, set: ['R', 'B', 'H', 'S'], must: 'S', k: [5, 8], pots: [3, 4], slack: [1.25, 1.12], cloud: [2, 3] },
+  storm: { n: 30, set: ['R', 'B', 'H', 'S'], must: null, k: [6, 9], pots: [3, 4], slack: [1.2, 1.08], cloud: [3, 3] },
+  daily: { n: 120, set: ['R', 'B', 'H', 'S'], must: null, k: [4, 7], pots: [2, 3], slack: [1.3, 1.15], cloud: [2, 3] },
 };
+const GUIDE = { n: 1, set: ['R'], must: 'R', k: [1, 1], pots: [1, 1], slack: [1.6, 1.6], cloud: [1, 1] };
 
 // ---------- ett tak ----------
 function generate(kv, t, R) {
@@ -30,7 +33,7 @@ function generate(kv, t, R) {
   const lerp = (a, b) => a + (b - a) * t, ri = (a, b) => a + Math.floor(R() * (b - a + 1));
   const g = Array.from({ length: H }, () => Array(W).fill('.'));
   const kTarget = Math.max(kv.k[0], Math.min(kv.k[1], Math.round(lerp(kv.k[0], kv.k[1]) + (R() < 0.3 ? 1 : 0) - (R() < 0.2 ? 1 : 0))));
-  const span = Math.max(1, Math.min(3, Math.round(lerp(kv.cloud[0], kv.cloud[1]) - (R() < 0.4 ? 1 : 0))));
+  const span = Math.max(kv.cloud[0], Math.min(kv.cloud[1], Math.round(lerp(kv.cloud[0], kv.cloud[1]) + (R() < 0.3 ? 1 : 0))));
   const cx0 = ri(1, W - 1 - span);
   for (let x = cx0; x < cx0 + span; x++) g[0][x] = 'c';
   const empty = (x, y) => x >= 0 && x < W && y >= 1 && y < H - 1 && g[y][x] === '.';
@@ -77,11 +80,14 @@ function generate(kv, t, R) {
   // krukor och kannan där vattnet kan landa (olika kolumner), resten blir tak
   const cols = [...new Set(terminals.map((f) => f.x).filter((x) => x >= 0 && x < W))];
   // ett smalt moln (en kolumn) kan bara vattna en sak: en kruka och ingen kanna
-  const useCan = span > 1;
   const nPots = span === 1 ? 1 : Math.max(1, Math.min(kv.pots[1], Math.round(lerp(kv.pots[0], kv.pots[1]) + (R() < 0.25 ? 1 : 0))));
   // fler mål än vattenstrålar går bara om en lucka delar strålen
+  // (bara en grov gräns: simuleringen avgör sedan om alla krukor går att fylla samtidigt)
   const splits = g.flat().filter((ch) => ch === 'H' || ch === 'h').length;
-  const nPotsOk = Math.min(nPots, Math.max(1, span - 1 + splits));
+  const streams = span + splits;
+  // krukorna går före guldkannan: kannan kommer bara med när det finns en stråle över
+  const nPotsOk = Math.min(nPots, Math.max(1, streams));
+  const useCan = span > 1 && streams > nPotsOk;
   if (cols.length < nPotsOk + (useCan ? 1 : 0)) return null;
   for (let i = cols.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [cols[i], cols[j]] = [cols[j], cols[i]]; }
   const potCols = cols.slice(0, nPotsOk), canCol = cols[nPotsOk];
@@ -97,7 +103,7 @@ function generate(kv, t, R) {
   if (freeCols.length && R() < 0.7) { const x = freeCols[Math.floor(R() * freeCols.length)], top = ri(6, 10); if (colClear(x, top, H - 1)) { g[top][x] = '^'; for (let y = top + 1; y < H - 1; y++) g[y][x] = '#'; } }
   const sum = need.reduce((a, b) => a + b, 0) + cap;
   const n = Math.round(sum * lerp(kv.slack[0], kv.slack[1]) * (span > 1 ? 1 + 0.25 * (span - 1) : 1));
-  return { m: g.map((r) => r.join('')), n, need, cap, rate: 4 };
+  return { m: g.map((r) => r.join('')), n, need, cap, rate: 3 };
 }
 
 // alla lägen: hitta lösningen och ett bra startläge
@@ -114,14 +120,14 @@ function evaluate(L, t) {
     if (r.stars === 3) three.push(m);
   }
   if (!three.length) return null;
-  if (k >= 3 && any / N > 0.34) return null;       // för många lägen fungerar: inget pussel
+  if (k >= 3 && any / N > (k >= 5 ? 0.2 : 0.3)) return null;       // för många lägen fungerar: inget pussel
   // lösningen ska hålla även med ett annat frö (spelet släpper dropparna lite olika när man vrider under skuren)
   three = three.filter((m) => runSim(P, P.pieces.map((_, i) => (m >> i) & 1), 4242).stars === 3);
   if (!three.length) return null;
   const pop = (x) => { let c = 0; while (x) { c += x & 1; x >>= 1; } return c; };
   // startläget: ett läge utan stjärnor, så långt från närmaste trestjärnorslösning som möjligt (men inte orimligt)
   let best = -1, bestD = -1;
-  const want = Math.min(k, Math.max(1, Math.round(1 + t * 3)));
+  const want = Math.min(k, Math.max(1, Math.round(2 + t * 3)));
   for (let m = 0; m < N; m++) {
     if (res[m] > 0) continue;
     const d = Math.min(...three.map((s) => pop(m ^ s)));
@@ -141,7 +147,8 @@ function evaluate(L, t) {
 }
 
 function makeOne(kvName, idx, seed) {
-  const kv = KV[kvName], t = kv.n > 1 ? idx / (kv.n - 1) : 0.5;
+  const guide = kvName === 'k1' && idx === 0;
+  const kv = guide ? GUIDE : KV[kvName], t = guide ? 0 : KV[kvName].n > 1 ? idx / (KV[kvName].n - 1) : 0.5;
   const tt = kvName === 'daily' ? (idx % 7) / 6 : t;
   const R = rng(seed);
   for (let a = 0; a < 4000; a++) {

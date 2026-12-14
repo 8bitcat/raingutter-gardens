@@ -195,12 +195,17 @@ export function makeSim(P, opts = {}) {
       }
       if (gone) continue;
       if (d.x !== ox || d.y !== oy) { d.still = 0; moving++; } else d.still++;
+      // droppar som bara vandrar i sidled (på en full kruka, en hylla) kommer aldrig någonstans: räkna tiden sedan
+      // droppen senast kom längre ner
+      if (d.y !== oy) d.flat = 0; else d.flat = (d.flat || 0) + 1;
       occ[d.y * W + d.x] = 1;
     }
     if (sim.drops.some((d) => d.dead)) sim.drops = sim.drops.filter((d) => !d.dead);
-    // klart när molnet är tomt, rören tomma och inget vatten rör sig längre
+    // klart när allt är fullt (mer vatten ändrar inget), eller när molnet är tomt, rören tomma och inget vatten
+    // har kommit längre ner på 1,5 sekunder
+    if (targets.every((t) => t.n >= t.need)) sim.done = true;
     const pipe = [...spoutQ.values()].some((q) => q.length);
-    if (sim.emitted >= P.n && !pipe && (sim.drops.length === 0 || sim.drops.every((d) => d.still > 75))) sim.done = true;
+    if (sim.emitted >= P.n && !pipe && (sim.drops.length === 0 || sim.drops.every((d) => d.still > 75 || (d.flat || 0) > 90))) sim.done = true;
     if (sim.frame > 6000) sim.done = true;
   };
 
