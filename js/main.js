@@ -134,7 +134,7 @@ let last = performance.now(), ambT = 8;
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.fillStyle = '#16281f'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#161f2a'; ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.setTransform(S, 0, 0, S, OX, 0);
   ctx.imageSmoothingEnabled = false;
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, ui.W, ui.H); ctx.clip();

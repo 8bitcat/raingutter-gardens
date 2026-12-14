@@ -5,9 +5,9 @@ import { assets, spr, draw } from './assets.js';
 import { play } from './sound.js';
 
 export const C = {
-  ink: '#1f3a2d', ink2: '#16281f', warm: '#4a2b23', cream: '#f4f1de', cream2: '#e3dcc0', paper: '#fffdf2', sand: '#c9bf9d',
+  ink: '#22303f', ink2: '#161f2a', warm: '#4a2b23', cream: '#f4f1de', cream2: '#e3dcc0', paper: '#fffdf2', sand: '#c9bf9d',
   green: '#6a9a5b', green2: '#8cbf5f', green3: '#467a4b', leaf: '#b5d97a', sun: '#f2c14e', sun2: '#f9d976', gold: '#d99a2b',
-  terra: '#e07a5f', terra2: '#c45a44', red: '#d1443f', blue: '#5d9fc4', blue2: '#3f74a3', sky: '#bfe3ec', white: '#ffffff', grey: '#a39a7c', dark: '#16281f',
+  terra: '#e07a5f', terra2: '#c45a44', red: '#d1443f', blue: '#5d9fc4', blue2: '#3f74a3', sky: '#bfe3ec', white: '#ffffff', grey: '#8a94a0', dark: '#161f2a',
 };
 
 // ---------- text ----------

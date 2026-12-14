@@ -1,59 +1,62 @@
-# Greenhouse Grid Logic – App Store texts (en-US, primary language)
+# Raingutter Gardens – App Store texts (en-US, primary language)
 
 Read by `node app/tools/asc-app.mjs info|version|granskning` (the code blocks under the bold headings).
 
 **Name**
 ```
-Greenhouse Grid Logic
+Raingutter Gardens
 ```
 
 **Subtitle**
 ```
-Cozy pixel garden puzzles
+Guide the rain to the roofs
 ```
 
 **Promotional Text**
 ```
-Plant sunflowers in the sun, ferns in the shade and toadstools by the log. Every bed has exactly one solution – find it and see Mrs Fernsby's greenhouse bloom again.
+Turn copper gutters, fold out big leaves and open hatches so every raindrop finds the thirsty plants on the rooftops of Drizzlewick. Then grow your own greenhouse with the seeds.
 ```
 
 **Description**
 ```
-Greenhouse Grid Logic is a calm logic puzzle in pixel art. Every puzzle is a flower bed, and every plant has its own wish. The signs around the bed tell you how many plants each row and column holds. No guessing – every bed has exactly one solution.
+Raingutter Gardens is a calm water puzzle in pixel art. In the rainy city of Drizzlewick the neighbours grow little gardens on every roof, but the rain always runs the wrong way. You are Wren, the rooftop plumber in a yellow raincoat. Tap to turn gutters, fold leaves and open hatches, then let the rain fall and watch every drop roll along the path you built.
 
-EVERY PLANT HAS A WISH
-The sunflower wants sun and no other sunflower around it. The fern wants shade and company. The toadstool grows next to a log. The water lily floats in the pond, the orchid wants its whole row to itself, and the cactus wants to be left alone in the sun.
+SET THE PATH, THEN LET IT RAIN
+Each roof is a small puzzle. Read where the pots stand, turn the pieces and press Let it rain. The water really flows: drops roll down the gutters, splash off the leaves and fill the pots one by one. When every pot is full, the roof bursts into bloom.
 
-240 HAND-CHECKED BEDS
-Four rooms with 60 puzzles each, from tiny 3×3 beds that teach the rules to wide 7×8 beds that need real thought. Each one is checked by a solver, so pure logic always gets you there.
+FOUR DISTRICTS, FOUR NEW PIECES
+Copper Hill teaches the gutters. Leaf Lane brings big leaves that fold out and in, Hatch Houses has hatches that split the water both ways, and Downpipe Square has spinning downpipes that spray water sideways. 60 roofs in the base game, every one proven solvable.
 
-DAILY BED
-A new puzzle every day – the same one for everyone. Share your result without spoiling the solution and compare with friends through a simple friend code.
+THREE STARS IN THE GOLDEN CAN
+Fill every pot to save the roof. Catch the last drops in the golden can as well and you earn all three stars.
 
-BRING THE GREENHOUSE BACK TO LIFE
-Every solved bed makes Mrs Fernsby's greenhouse grow. Mended panes, lemon trees, lanterns, a sleeping cat … room by room the old glasshouse fills with life. Rare pots are waiting for those who come back several days in a row.
+YOUR OWN GREENHOUSE
+Every saved roof gives seeds. Plant sunflowers, tomatoes, roses, rain lilies and more in your greenhouse at the top of the city. They grow in real time while you are away, and you harvest them for more seeds.
+
+DAILY SHOWER
+A new roof every day, the same one for everyone. Share your result without spoiling the solution and compare with friends through a simple friend code.
 
 MADE FOR CALM PLAY
-Mark squares that must stay empty, undo as much as you like and tap the plant to read its rule again. Stuck? A drop of water shows one safe square. No countdowns, no lives, no ads.
+No timers, no lives and no ads. Restart a roof as often as you like. Stuck? A hint shows one piece that is set wrong.
 
-No account needed. Optional one-time purchases – the first three rooms and the Daily Bed are free. English and Swedish.
+No account needed. Optional purchases: every roof in the base game and the Daily Shower are free. English and Swedish.
 
 Made by 8bitcat.
 ```
 
 **Keywords**
 ```
-logic,puzzle,garden,nonogram,sudoku,grid,brain,plants,flowers,pixel,cozy,relax,daily,deduction
+water,rain,puzzle,physics,flow,pipe,gutter,garden,greenhouse,plants,pixel,cozy,relax,daily,brain
 ```
 
 **Support URL**
 ```
-https://8bitcat.github.io/greenhouse-grid-logic/privacy.html
+https://8bitcat.github.io/raingutter-gardens/privacy.html
 ```
 
 **Marketing URL**
 ```
-https://8bitcat.github.io/greenhouse-grid-logic/
+https://8bitcat.github.io/raingutter-gardens/
 ```
 
 **Copyright**
@@ -63,23 +66,27 @@ https://8bitcat.github.io/greenhouse-grid-logic/
 
 **Notes**
 ```
-1) No account or login. The very first start goes straight into the first puzzle (The Orangery 1), where the gardener Mrs Fernsby explains the game in a few speech bubbles – tap to continue. After that the app opens on the title screen: PLAY continues with the next puzzle, DAILY BED opens today's puzzle. Round buttons below: greenhouse, gift, shop (basket), friends, settings.
+1) No account or login. The very first start goes straight into the first roof (Copper Hill 1), where Wren explains the game in three speech bubbles: tap the copper gutter to turn it, then tap LET IT RAIN. After that the app opens on the title screen: PLAY continues with the next roof, DAILY SHOWER opens today's roof. Round buttons below: city map, greenhouse, gift, shop, friends, settings.
 
-2) How to play (portrait): the bed is a grid. The signs above and to the left show how many plants each column and row must hold, and the number on each seed card at the bottom shows how many of that plant are left. Tap a seed card, then tap a square to plant. Yellow soil is sun, blue soil is shade. Each plant has a rule (tap the book button for the full rule): sunflower = sun, no other sunflower in the eight squares around; fern = shade, at least one plant directly next to it; toadstool = next to a log. A plant that breaks its rule looks sad and gets a red mark. The marker card puts a stick in a square that must stay empty, the trowel removes. Top right: rule book, undo and the water drop (a hint: shows one safe square). When every rule and every number is right, the bed blooms and you get 1–3 stars (3 without hints).
+2) How to play (portrait): each roof is a small board. A cloud at the top drops rain. Tap a piece to change it: gutters turn left/right, big leaves fold out/in, hatches open/close, downpipes turn their outlet. Then tap LET IT RAIN (bottom right) and the water flows down a real particle simulation. When every pot is full the roof blooms and you get stars: 1 star for saving the roof, 2 if the golden can is half full, 3 if it is full. Bottom left restarts the roof, top right is the hint button (shows one piece that is set wrong), top left pauses. If the pots do not fill, the roof can simply be tried again.
 
-3) Purpose and audience: a casual logic puzzle for all ages (4+). No violence, chat, user content or gambling.
+3) Greenhouse: the house button on the title screen. Solved roofs give seeds; tap a box to plant, plants grow in real time and are harvested with a tap for more seeds. New kinds are unlocked with seeds.
 
-4) In-app purchases: Gardener's Key (non-consumable: all rooms including the Cactus Corner, no waiting time for hints, double growth for the greenhouse), Cactus Corner (non-consumable: the fourth room, 60 puzzles – it is the last room on the level map and shows a button to the shop) and Watering Can (consumable: 15 hints). Nothing is required to finish the 180 free puzzles or the Daily Bed. Restore purchases is in the shop.
+4) Purpose and audience: a casual puzzle for all ages (4+). No violence, chat, user content or gambling.
 
-5) Friends: optional and without accounts. Opening the friends list creates a random friend code and a made-up garden name from two fixed word lists (for example "Happy Sunflower 42"). Players cannot type names or messages, so there is no user generated content. Friends who have exchanged codes see each other's Daily Bed result (time, hints, stars) and streak. Stored on our own server greenhouse.8bitcat.io and deleted after eight weeks without use.
+5) In-app purchases: Storm District (non-consumable: a fifth district with 30 extra hard roofs and its own thunderstorm theme; it is the last page of the city map and shows a button to the shop), Greenhouse Floor (non-consumable: a second greenhouse floor with six more boxes, and everything grows twice as fast) and Raincoat (consumable: 10 hints and 300 seeds). Nothing is required to finish the 60 roofs of the base game or the Daily Shower. Restore purchases is in the shop and in the settings.
 
-6) Notifications: the game asks for permission only after the second solved puzzle, with its own explanation first. Local reminders (today's gift, the Daily Bed, a streak about to break) at most twice a day, never between 21:00 and 08:00. If allowed, the push token, language and time zone are sent to greenhouse.8bitcat.io, which sends one reminder after several days without play; the token is deleted after four weeks or when reminders are turned off in the settings.
+6) Friends: optional and without accounts. Opening the friends list creates a random friend code and a made-up name from two fixed word lists (for example "Happy Sunflower 42"). Players cannot type names or messages, so there is no user generated content. Friends who have exchanged codes see each other's Daily Shower result (time, hints, stars) and streak. Stored on our own server raingutter.8bitcat.io and deleted after eight weeks without use.
 
-7) Data: we do not track. No ATT, IDFA or ad/analytics SDK. Anonymous usage statistics (a random install id not linked to the user, app version and a few game events) go to our own server stats.8bitcat.io; declared in App Privacy as Product Interaction and Device ID (Analytics) plus Device ID and Gameplay Content (App Functionality: the push token and the Daily Bed result friends can see), not linked, not used for tracking. Game updates (HTML/JS content only) are checked at https://8bitcat.github.io/greenhouse-grid-logic/version.json. Apple's rating prompt (SKStoreReviewController) may appear after a good moment (a bed solved with three stars), never from a button; the "Rate the game" button in the settings opens the App Store review page. MORE GAMES in the settings only lists our own apps and opens the App Store.
+7) Notifications: the game asks for permission only after the second solved roof, with its own explanation first. Local reminders (today's gift, the Daily Shower, ripe plants in the greenhouse, a streak about to break) at most twice a day, never between 21:00 and 08:00. If allowed, the push token, language and time zone are sent to raingutter.8bitcat.io, which sends one reminder after several days without play; the token is deleted after four weeks or when reminders are turned off in the settings.
 
-8) Regional differences: none. English and Swedish, following the device language. Not offered in China mainland.
+8) Data: we do not track. No ATT, IDFA or ad/analytics SDK. Anonymous usage statistics (a random install id not linked to the user, app version and a few game events) go to our own server stats.8bitcat.io; declared in App Privacy as Product Interaction and Device ID (Analytics) plus Device ID and Gameplay Content (App Functionality: the push token and the Daily Shower result friends can see), not linked, not used for tracking. Game updates (HTML/JS content only) are checked at https://8bitcat.github.io/raingutter-gardens/version.json. Apple's rating prompt (SKStoreReviewController) may appear after a good moment (a roof saved with three stars), never from a button; the "Rate the game" button in the settings opens the App Store review page. MORE GAMES in the settings only lists our own apps and opens the App Store.
 
-9) Third-party content: none. All art, characters, names, puzzles and code are original (8bitcat).
+9) Regional differences: none. English and Swedish, following the device language. Not offered in China mainland.
 
-10) Video: the attached video is a screen capture of this same game (the HTML/JS that is in the app) running in our browser test harness in iPhone portrait format. No purchase is made in the video; in the app the shop buttons show the App Store price and use StoreKit.
+10) Third-party content: none. All art, characters, names, levels, music and code are original (8bitcat).
+
+11) Guide: the first roof is the guided tutorial. It can be shown again with "Show the guide again" in the settings (gear button).
+
+12) Video: the attached video is a screen capture of this same game (the HTML/JS that is in the app) running in our browser test harness in iPhone portrait format. No purchase is made in the video; in the app the shop buttons show the App Store price and use StoreKit.
 ```

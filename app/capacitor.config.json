@@ -2,13 +2,13 @@
   "appId": "io.eightbitcat.raingutter",
   "appName": "Raingutter Gardens",
   "webDir": "www",
-  "backgroundColor": "#1f3a2d",
+  "backgroundColor": "#22303f",
   "ios": {
     "contentInset": "never",
     "scrollEnabled": false,
     "allowsLinkPreview": false,
     "preferredContentMode": "mobile",
-    "backgroundColor": "#1f3a2d"
+    "backgroundColor": "#22303f"
   },
   "plugins": {
     "CapacitorUpdater": {

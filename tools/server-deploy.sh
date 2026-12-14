@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Driftsätter Greenhouse Grid Logics server (server/) på Cloudflare: Worker + Durable Object (Hub = spelare, vänner,
-# dagens resultat, pushkoder; timjobbet går på hubbens larm, ingen cron) + egen domän greenhouse.8bitcat.io. Kör i Git Bash.
+# Driftsätter Raingutter Gardens server (server/) på Cloudflare: Worker + Durable Object (Hub = spelare, vänner,
+# dagens resultat, pushkoder; timjobbet går på hubbens larm, ingen cron) + egen domän raingutter.8bitcat.io. Kör i Git Bash.
 #   bash tools/server-deploy.sh            # ny kod
 #   bash tools/server-deploy.sh --secrets  # första gången: APNS_KEY (Apples .p8) och TEST_NYCKEL (för server/test.mjs)
 # Nycklarna läses bara här och skrivs aldrig ut.
@@ -12,8 +12,8 @@ export CLOUDFLARE_ACCOUNT_ID="$(npx wrangler whoami 2>/dev/null | grep -oE '[0-9
 npx wrangler deploy 2>&1 | grep -vE "^\s*$" | tail -8
 if [ "${1:-}" = "--secrets" ]; then
   tr -d '\r' < /c/Users/palss/Downloads/AuthKey_LSUKCX663J.p8 | npx wrangler secret put APNS_KEY > /dev/null && echo "APNS_KEY satt"
-  TESTFIL=/c/Users/palss/.secrets/greenhouse-test.txt
+  TESTFIL=/c/Users/palss/.secrets/raingutter-test.txt
   [ -s "$TESTFIL" ] || node -e "process.stdout.write(require('crypto').randomBytes(24).toString('hex'))" > "$TESTFIL"
   tr -d '\r\n ' < "$TESTFIL" | npx wrangler secret put TEST_NYCKEL > /dev/null && echo "TEST_NYCKEL satt"
 fi
-echo "---"; curl -s https://greenhouse.8bitcat.io/ || true; echo
+echo "---"; curl -s https://raingutter.8bitcat.io/ || true; echo

@@ -29,11 +29,7 @@ export async function collectKeys() {
     const src = rd(f);
     for (const m of src.matchAll(/(?<![\w.$])t\(\s*(['"])((?:(?!\1)[^\\\n]|\\.)*)\1/g)) add(unq(m[2]), f + ':' + lineOf(src, m.index));
   }
-  // 2a. texts.js (inga beroenden, kan läsas in direkt)
-  const T = await import(pathToFileURL(path.join(ROOT, 'js/texts.js')).href);
-  for (const r of Object.values(T.RULES)) for (const s of [r.name, r.short, r.where, ...(r.rule || [])]) add(s, find('js/texts.js', s));
-  for (const steps of Object.values(T.TUTORIAL)) for (const st of steps) add(st.s, find('js/texts.js', st.s));
-  // 2b. tabeller i filer som behöver webbläsaren: läs strängarna ur källkoden
+  // 2. tabeller i filerna: läs strängarna ur källkoden
   const grab = (f, re, block = null) => {
     let src = rd(f), off = 0;
     if (block) { const m = block.exec(src); if (!m) throw new Error(`${f}: hittar inte ${block}`); off = m.index; src = m[0]; }
@@ -41,10 +37,13 @@ export async function collectKeys() {
     for (const m of src.matchAll(re)) { add(unq(m[2]), f + ':' + lineOf(rd(f), off + m.index)); n++; }
     if (!n) throw new Error(`${f}: inga strängar för ${re} – har tabellen bytt form?`);
   };
-  grab('js/kop.js', /\b(?:name|desc): (['"])((?:(?!\1)[^\\\n]|\\.)*)\1/g, /export const PRODUCTS = \{[\s\S]*?\n\};/);
-  grab('js/state.js', /\bname: (['"])((?:(?!\1)[^\\\n]|\\.)*)\1/g, /export const ROOMS = \[[\s\S]*?\n\];/);
-  grab('js/notify.js', /^\s*(['"])((?:(?!\1)[^\\\n]|\\.)*)\1,?\s*$/gm, /const DAILY_TEXTS = \[[\s\S]*?\n\];/);
-  grab('js/play.js', /\bshort: (['"])((?:(?!\1)[^\\\n]|\\.)*)\1/g);
+  const Q = "(['\"])((?:(?!\\1)[^\\\\\\n]|\\\\.)*)\\1";
+  grab('js/kop.js', new RegExp('\\b(?:name|desc): ' + Q, 'g'), /export const PRODUCTS = \{[\s\S]*?\n\};/);
+  grab('js/state.js', new RegExp('\\b(?:name|partName): ' + Q, 'g'), /export const KVARTER = \[[\s\S]*?\n\];/);
+  grab('js/house.js', new RegExp('\\b(?:name|plural): ' + Q, 'g'), /export const SPECIES = \[[\s\S]*?\n\];/);
+  grab('js/notify.js', new RegExp('^\\s*' + Q + ',?\\s*$', 'gm'), /const DAILY_TEXTS = \[[\s\S]*?\n\];/);
+  grab('js/play.js', new RegExp('\\b\\w+: ' + Q, 'g'), /const FIRST = \{[\s\S]*?\n\};/);
+  grab('js/play.js', new RegExp('tutQ\\.push\\(\\{ s: ' + Q, 'g'));
   // 2c. sakerna i rummen
   for (const l of ['a', 'b', 'c']) {
     const f = `assets/manifest-${l}.json`; if (!fs.existsSync(path.join(ROOT, f))) continue;

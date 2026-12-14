@@ -1,4 +1,4 @@
-// Vänner och dagens rabatt mot vår egen server (raingutter.8bitcat.io, se server/README.md). Inget konto och inga
+// Vänner och dagens skur mot vår egen server (raingutter.8bitcat.io, se server/README.md). Inget konto och inga
 // egna namn: telefonen har ett slumpat spelar-id (hemligt) och får en vänkod och ett namn som servern hittar på
 // («Glada Solrosen 42»). Allt fungerar utan nät – då visas bara det som finns sparat.
 import { SERVER } from './config.js';

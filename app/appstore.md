@@ -1,47 +1,60 @@
-# Greenhouse Grid Logic – App Store-texter (svenska)
+# Raingutter Gardens – App Store-texter (svenska)
 
 Läses av `node app/tools/asc-app.mjs info|version` (kodblocken under de feta rubrikerna).
 
 **Name**
 ```
-Greenhouse Grid Logic
+Raingutter Gardens
 ```
 
 **Subtitle**
 ```
-Lugna pusselrabatter i pixlar
+Led regnet till takträdgårdarna
 ```
 
 **Promotional Text**
 ```
-Sätt solrosor i solen, ormbunkar i skuggan och flugsvampar vid vedstocken. Varje rabatt har exakt en lösning – hitta den och se fru Fernsbys gamla växthus blomma igen.
+Vrid kopparrännor, fäll ut stora blad och öppna luckor så att varje regndroppe hittar fram till de törstiga plantorna på Drizzlewicks tak. Odla sedan ditt eget växthus med fröna.
 ```
 
 **Description**
 ```
-Greenhouse Grid Logic är ett lugnt logikpussel i pixelstil. Varje pussel är en rabatt, och varje växt har sin egen önskan. Skyltarna runt rabatten säger hur många växter varje rad och kolumn ska ha. Du behöver aldrig gissa – varje rabatt har exakt en lösning.
+Raingutter Gardens är ett lugnt vattenpussel i pixelstil. I den regniga staden Drizzlewick odlar grannarna små trädgårdar på varje tak, men regnet rinner alltid åt fel håll. Du är Wren, takrörmokaren i gul regnrock. Tryck för att vrida rännor, fälla blad och öppna luckor, släpp sedan regnet och se varje droppe rulla längs vägen du byggt.
 
-VARJE VÄXT HAR EN ÖNSKAN
-Solrosen vill ha sol och ingen annan solros runt sig. Ormbunken vill ha skugga och sällskap. Flugsvampen växer intill en vedstock. Näckrosen flyter i dammen, orkidén vill ha hela raden för sig själv och kaktusen vill stå ifred i solen.
+BYGG VÄGEN, SLÄPP SEDAN REGNET
+Varje tak är ett litet pussel. Se var krukorna står, vrid bitarna och tryck på Släpp regnet. Vattnet rinner på riktigt: dropparna rullar längs rännorna, studsar mot bladen och fyller krukorna en efter en. När alla krukor är fulla blommar taket.
 
-240 KONTROLLERADE RABATTER
-Fyra rum med 60 pussel i varje, från små rabatter på 3×3 rutor som lär ut reglerna till breda på 7×8 som kräver eftertanke. Alla är kontrollerade av en lösare, så ren logik räcker alltid.
+FYRA KVARTER, FYRA NYA BITAR
+Kopparbacken lär ut rännorna. Bladgränd har stora blad som fälls ut och ihop, Luckhusen har luckor som delar vattnet åt båda hållen och Stuprörstorget har snurrande stuprör som sprutar vattnet åt sidan. 60 tak i grundspelet, alla bevisat lösbara.
 
-DAGENS RABATT
-Ett nytt pussel varje dag – samma för alla. Dela ditt resultat utan att avslöja lösningen och jämför med vänner genom en enkel vänkod.
+TRE STJÄRNOR I GULDKANNAN
+Fyll alla krukor så räddar du taket. Fånga de sista dropparna i guldkannan också, så får du alla tre stjärnorna.
 
-VÄCK VÄXTHUSET TILL LIV
-Varje löst rabatt får fru Fernsbys växthus att växa. Lagade glasrutor, citronträd, lyktor, en sovande katt … rum för rum fylls det gamla växthuset med liv. Sällsynta krukor väntar på den som kommer tillbaka flera dagar i rad.
+DITT EGET VÄXTHUS
+Varje räddat tak ger frön. Plantera solrosor, tomater, rosor, regnliljor och mer i ditt växthus högst upp i staden. De växer i verklig tid medan du är borta, och du skördar dem för fler frön.
 
-GJORT FÖR LUGNA STUNDER
-Märk rutor som ska stå tomma, ångra så mycket du vill och tryck på växten för att läsa regeln igen. Kör du fast? En vattendroppe visar en säker ruta. Ingen nedräkning, inga liv, ingen reklam.
+DAGENS SKUR
+Ett nytt tak varje dag, samma för alla. Dela ditt resultat utan att avslöja lösningen och jämför med vänner med en enkel vänkod.
 
-Inget konto behövs. Frivilliga engångsköp – de tre första rummen och Dagens rabatt är gratis. Svenska och engelska.
+GJORT FÖR LUGNT SPELANDE
+Ingen klocka, inga liv och ingen reklam. Börja om ett tak så ofta du vill. Fastnat? Ett tips visar en bit som står fel.
+
+Inget konto behövs. Köpen är frivilliga: alla tak i grundspelet och Dagens skur är gratis. Svenska och engelska.
 
 Gjort av 8bitcat.
 ```
 
 **Keywords**
 ```
-logik,pussel,trädgård,nonogram,sudoku,rutnät,hjärngympa,växter,blommor,pixel,mysig,dagens,tankenöt
+vatten,regn,pussel,fysik,rör,ränna,trädgård,växthus,växter,pixel,mysigt,lugnt,dagens,hjärngympa
+```
+
+**Support URL**
+```
+https://8bitcat.github.io/raingutter-gardens/privacy.html
+```
+
+**Marketing URL**
+```
+https://8bitcat.github.io/raingutter-gardens/
 ```

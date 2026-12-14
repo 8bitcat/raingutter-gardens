@@ -1,12 +1,12 @@
 // Notiserna (grundreglerna: notiser som får folk att komma tillbaka + push från vår egen server).
-// - Lokala notiser schemaläggs när appen går i bakgrunden: «dagens rabatt väntar» nästa dag vid den tid spelaren
+// - Lokala notiser schemaläggs när appen går i bakgrunden: «dagens skur väntar» nästa dag vid den tid spelaren
 //   brukar spela, en räddningsnotis på kvällen om sviten håller på att gå ut, och en sista efter tre och sju dagar.
 //   Texterna roteras (12 varianter) så att samma inte kommer två gånger i rad.
-// - Pushkoden skickas till raingutter.8bitcat.io (server/), som skickar vänpush («X löste dagens rabatt på 1:42»)
+// - Pushkoden skickas till raingutter.8bitcat.io (server/), som skickar vänpush («X löste dagens skur på 1:42»)
 //   och en «växterna saknar dig»-push till den som inte öppnat spelet på 6 dagar.
 // Regler: högst 2 lokala per dag, inga 21–08, lov frågas efter första lösta banorna (inte vid start) med spelets egen
 // ruta före Apples, och efter 14 dagar utan appen kommer inget mer lokalt.
-// Läget sparas för sig (greenhouse.notis), så att «Börja om» inte frågar om lov igen.
+// Läget sparas för sig (raingutter.notis), så att «Börja om» inte frågar om lov igen.
 import { t } from './i18n.js';
 import { streakNow, giftReady } from './gavor.js';
 import { dailyDone } from './state.js';
@@ -119,7 +119,7 @@ export function setNotis(on) {
   hello();
 }
 
-// vid start: lyssna på tryck (djuplänk: notisen öppnar dagens rabatt eller gåvan), pushkoden till servern,
+// vid start: lyssna på tryck (djuplänk: notisen öppnar dagens skur eller gåvan), pushkoden till servern,
 // schemalägg när appen göms
 export function startNotify(G) {
   const h = new Date().getHours(); N.hours.push(h); if (N.hours.length > 14) N.hours.shift(); persistN();

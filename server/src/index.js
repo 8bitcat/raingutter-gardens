@@ -1,7 +1,7 @@
 // Raingutter Gardens – servern (Cloudflare Worker + en SQLite-Durable Object, gratisnivån).
 // Ingen cron: kontots fem gratis-cron är upptagna, så timjobbet (kom-tillbaka + städning) går på Durable Objectens
 // eget larm (alarm), som ställer om sig självt en timme fram.
-// Den gör tre saker: vänner (vänkod, ingen inloggning, inga egna namn), dagens rabatt (resultat + placering bland
+// Den gör tre saker: vänner (vänkod, ingen inloggning, inga egna namn), dagens skur (resultat + placering bland
 // vännerna + «din vän löste dagens»-push) och kom-tillbaka-push till den som inte öppnat spelet på 6 dagar.
 // Allt är POST med JSON och svarar {ok: true, …} eller {ok: false, fel}. id = telefonens slumpade spelar-id (32 hex).
 //
@@ -41,16 +41,16 @@ const MAX_VANNER = 50, INNE = 5 * 60e3, SPARA_DAGENS = 60, GLOM_SPELARE = 400 * 
 
 const TEXT = {
   tillbaka: {
-    sv: 'Dina växter saknar dig! Fru Fernsby har sått en ny rabatt. 🌻',
-    en: 'Your plants miss you! Mrs Fernsby has sown a new bed. 🌻',
+    sv: 'Det regnar i Drizzlewick! Wren har ett nytt tak åt dig. 🌧️',
+    en: 'It is raining in Drizzlewick! Wren has a new roof for you. 🌧️',
   },
   nyvan: {
-    sv: (namn) => `${namn} lade till dig som vän i växthuset. 🌱`,
-    en: (namn) => `${namn} added you as a friend in the greenhouse. 🌱`,
+    sv: (namn) => `${namn} lade till dig som vän i Raingutter Gardens. 🌱`,
+    en: (namn) => `${namn} added you as a friend in Raingutter Gardens. 🌱`,
   },
   dagens: {
-    sv: (namn, tid) => `${namn} löste dagens rabatt på ${tid}. Kan du slå det?`,
-    en: (namn, tid) => `${namn} solved today's bed in ${tid}. Can you beat that?`,
+    sv: (namn, tid) => `${namn} klarade dagens skur på ${tid}. Kan du slå det?`,
+    en: (namn, tid) => `${namn} solved today's shower in ${tid}. Can you beat that?`,
   },
 };
 const sprak = (l) => (l === 'sv' ? 'sv' : 'en');
@@ -344,7 +344,7 @@ export class Hub extends DurableObject {
     if (hen) this.sql.exec('DELETE FROM vanner WHERE (a = ? AND b = ?) OR (a = ? AND b = ?)', id, hen.id, hen.id, id);
   }
 
-  // ---------- dagens rabatt ----------
+  // ---------- dagens skur ----------
   losDagens(id, dag, t, h, s, nu) {
     const jag = this.finns(id, nu);
     let rad = this.en('SELECT t, h, s FROM dagens WHERE id = ? AND dag = ?', id, dag);

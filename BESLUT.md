@@ -13,3 +13,6 @@
 - 2026-12-13 **Erbjudandena:** Regnrocken i förlustrutan efter fyra misslyckade försök på samma tak (först efter 10 klarade tak, en gång per tak), Växthusvåningen när alla sex lådor är fulla, Stormkvarteret när Luckhusen är klart.
 - 2026-12-13 **Wren nynnar inte** (Orpheus) i 1.0: taket blommar med kort klockspelsfras från Stable Audio i stället. Röstrepliken kan läggas till senare.
 - 2026-12-13 **Krockande bildnamn** mellan manifesten (regnslöjan `rain`, kannan `can`, fröet `seed`) döps om när de laddas (js/assets.js) i stället för att grafikerna gör om.
+- 2026-12-14 01:00 · Ljudet (gpu:27) står som nr 15 i GPU-kön (~10 h). Rekommenderat val: 1.0 byggs och skickas in med spelets syntljud (SYNTH i js/sound.js), och AI-musiken och effekterna läggs in som OTA (version.json) när kön gått igenom. Samma väg som Greenhouse Grid Logic. Allt annat är klart och spelet blir inte sämre av att vänta på köp eller inskick.
+- 2026-12-14 01:00 · Fyra ljudfiler saknas tills OTA: spelet tystar inte, utan syntljuden tar över per effekt (sound.js faller tillbaka när filen inte finns).
+- 2026-12-14 01:10 · Provade större skala (spelbredd 184 px) för större bitar: växthusets sortrad, butiken och kartan får inte plats. Rekommenderat val: skalan som förut (bredd 200–264). Bitarna är ~27 pt och tryckytan ~43 pt, som Apples minsta knappstorlek.

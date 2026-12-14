@@ -359,6 +359,17 @@ def tower(im):
             oc='ink', hz=0.3, flat_rail=False, sparse=0.0)
 
 
+def mist(im, off, th, amt, c='n4'):
+    """Dimslöja som följer kullen (ger djup mellan husraderna)."""
+    for x in range(W):
+        yb = hill_y(x) + off + math.sin(x * 0.07 + off) * 3
+        for k in range(th):
+            y = int(yb - k)
+            f = (1 - k / float(th)) ** 1.5
+            if bay(x, y) < f * 0.9:
+                tint(im, x, y, c, amt * f)
+
+
 def build_title():
     im = new(W, H, col('n7'))
     sky(im)
@@ -374,8 +385,11 @@ def build_title():
     tower(im)
     gh = greenhouse(im, GX, GY + 1)
     glow(im, GX, GY - 8, 34, 'o2', 0.18, ymax=GY + 40)
+    mist(im, 30, 14, 0.30)
     infos += row(im, 36, 0.6, 0.36, 202, 0, 0.55, gard_p=0.8, bloom_p=0.55)
+    mist(im, 54, 12, 0.22)
     infos += row(im, 60, 0.72, 0.26, 303, 0, 0.5, gard_p=0.8, bloom_p=0.5)
+    mist(im, 80, 12, 0.16)
     infos += row(im, 86, 0.86, 0.16, 404, 1, 0.5, gard_p=0.8, bloom_p=0.45)
     infos += row(im, 114, 1.0, 0.07, 505, 1, 0.45, gard_p=0.85, bloom_p=0.5)
     infos += row(im, 146, 1.18, 0.0, 606, 2, 0.45, gard_p=0.85, bloom_p=0.5, wbase=(22, 30))
