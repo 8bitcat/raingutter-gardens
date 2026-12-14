@@ -31,7 +31,7 @@ export function makePlay(G, spec) {
   let sim = null, phase = 'setup', time = 0, acc = 0, phaseT = 0, hintsUsed = 0, secs = 0, result = null;
   const fx = [], petals = [];
   const fullT = [];
-  let lastSnd = {}, tapRing = null, hintRing = null;
+  let lastSnd = {}, tapRing = null, hintRing = null, lastAct = 0;
   const kv = daily ? null : KVARTER.find((k) => k.id === spec.room);
   const seed = 777;   // samma frö som bangeneratorn bevisade lösningen med (tools/banor.mjs)
   // Wrens pratbubbla
@@ -67,6 +67,7 @@ export function makePlay(G, spec) {
   function toggle(i, silent) {
     if (locked.has(i)) { play('fel'); G.flash = { s: t('Den här står redan rätt.'), life: 1.5 }; return; }
     states[i] = states[i] ? 0 : 1;
+    lastAct = time;
     if (sim) sim.toggle(i);
     if (!silent) { play(PIECE_SOUND[P.pieces[i].t] || 'turn'); const p = P.pieces[i]; tapRing = { x: p.x, y: p.y, t0: time }; }
     tutDone('toggle');
@@ -75,6 +76,7 @@ export function makePlay(G, spec) {
     if (phase !== 'setup') return;
     sim = makeSim(P, { states, seed });
     phase = 'rain'; phaseT = time;
+    if ((save.tut.regn || 0) < 8) { save.tut.regn = (save.tut.regn || 0) + 1; persist(); }
     play('rain'); loop('flow', 1);
     G.st8Once?.('forsta_skuren');
     tutDone('rain');
@@ -242,8 +244,9 @@ export function makePlay(G, spec) {
       const wm = phase === 'bloom' ? 'cheer' : phase === 'rain' ? 'umbrella' : 'idle';
       drawFoot(c, 'wren', wx, wy, animFrame('wren', wm, time));
       // regnet över allt
+      // (före skuren bara ett tunt duggregn, så att det syns att knappen släpper det riktiga regnet)
       const rn = spr('rain_fx');
-      if (rn && phase !== 'bloom') { const o = Math.floor(time * 4) % 4; for (let y = -64 + Math.floor((time * 90) % 64); y < H; y += 64) for (let x = 0; x < W; x += 64) draw(c, 'rain_fx', x, y, o); }
+      if (rn && phase !== 'bloom') { const o = Math.floor(time * 4) % 4; c.globalAlpha = phase === 'setup' ? 0.25 : 1; for (let y = -64 + Math.floor((time * 90) % 64); y < H; y += 64) for (let x = 0; x < W; x += 64) draw(c, 'rain_fx', x, y, o); c.globalAlpha = 1; }
       // kronblad och regnbåge när taket är räddat
       if (phase === 'bloom') {
         const el = time - phaseT;
@@ -273,8 +276,10 @@ export function makePlay(G, spec) {
       const by2 = yb + 14;
       button(c, 8, by2, 44, 28, '', () => { play('click'); restart(phase === 'setup' ? false : true); }, { color: 'cream', icon: 'retry' });
       if (phase === 'setup') {
-        const pulse = !tut && Math.floor(time * 2) % 4 === 0;
-        button(c, 56, by2, W - 64, 28, t('Släpp regnet'), release, { color: 'yellow', icon: 'rain', dot: pulse && false });
+        button(c, 56, by2, W - 64, 28, t('Släpp regnet'), release, { color: 'yellow', icon: 'rain' });
+        // Carl 14 dec: «det regnar redan, så det är inte självklart att man ska slå på regnet» → en studsande pil
+        // mot knappen. De första taken alltid, sedan när spelaren inte har tryckt på något på en stund.
+        if (!tut && !G.menus.open && time > 0.8 && ((save.tut.regn || 0) < 8 || time - lastAct > 5)) drawArrow(c, 56 + ((W - 64) >> 1), yb - 3 - Math.round(Math.abs(Math.sin(time * 5)) * 4));
       } else button(c, 56, by2, W - 64, 28, phase === 'rain' ? t('Det regnar …') : t('Försök igen'), () => { if (phase !== 'rain') restart(true); }, { color: phase === 'rain' ? 'blue' : 'cream', icon: phase === 'rain' ? 'umbrella' : 'retry', disabled: false, sound: phase === 'rain' ? false : 'click' });
 
       // ---------- Wrens pratbubbla ----------
@@ -307,7 +312,16 @@ export function makePlay(G, spec) {
     hint, release,
     // testkrok (skärmbilder, granskningsfilm): ställ bitarna som lösningen utan tips
     solve() { if (sol) sol.forEach((v, i) => { if (states[i] !== v && !locked.has(i)) toggle(i, true); }); },
+    // testkrok: var bitarna står (mitten i spelpixlar) och vilka som står fel
+    _test() { const Lo = lay(); return { phase, tut: !!tut, tutAt: tut?.at || null, wrong: sol ? sol.map((v, i) => (states[i] !== v ? i : -1)).filter((i) => i >= 0) : [], xy: P.pieces.map((p) => [Lo.bx + p.x * TS + 8, Lo.by + p.y * TS + 8]) }; },
   };
+}
+
+// pilen mot Släpp regnet: spetsen i (x, y), gul med mörk kant
+const ARROW = ['..#####..', '..#ooo#..', '..#ooo#..', '..#ooo#..', '###ooo###', '#ooooooo#', '.#ooooo#.', '..#ooo#..', '...#o#...', '....#....'];
+function drawArrow(c, x, y) {
+  const x0 = Math.round(x) - 9, y0 = Math.round(y) - ARROW.length * 2;   // varje punkt 2×2
+  ARROW.forEach((row, j) => { for (let i = 0; i < row.length; i++) { const ch = row[i]; if (ch === '.') continue; c.fillStyle = ch === '#' ? C.ink : j < 5 ? C.sun : '#f0b43c'; c.fillRect(x0 + i * 2, y0 + j * 2, 2, 2); } });
 }
 
 const FB = new Map();
