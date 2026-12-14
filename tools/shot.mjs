@@ -1,7 +1,7 @@
 // Skärmbilder av spelet (Playwright): node tools/shot.mjs [--only namn] [--en] [--size mini|iphone|ipad]
 //   node tools/shot.mjs --butik [--en]   App Store-bilderna ur riktigt spel (aldrig startskärmen, APPLE-FEL 2.3.3):
 //   app/store/skarmbilder/<en|sv>/iphone69-N.png (1320×2868), iphone65-N.png (1242×2688), ipad-N.png (2064×2752)
-//   → shots/<storlek>-<namn>.png. Scenerna ställs upp med spelets egna testkrokar (window.__gh).
+//   → shots/<storlek>-<namn>.png. Scenerna ställs upp med spelets egna testkrokar (window.__rg).
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -22,42 +22,48 @@ const SIZES = {
   iap: { viewport: { width: 414, height: 736 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true },   // 1242×2208, köpens granskningsbild
   iphone65: { viewport: { width: 414, height: 896 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true },
 };
-const BUTIK = process.argv.includes('--butik') ? ['pussel', 'damm', 'lost', 'vaxthus_damm', 'pussel_stor', 'karta'] : null;
+const BUTIK = process.argv.includes('--butik') ? ['regn', 'blad', 'vinst', 'vaxthus', 'stuprör', 'karta'] : null;
 const sizes = arg('size') ? [arg('size')] : BUTIK ? ['iphone69', 'iphone65', 'ipad'] : ['iphone'];
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// spara-läge: stjärnor i de första n banorna i ett rum
+// spara-läge: stjärnor i tak, frön och växthus
 const seed = (page, js) => page.evaluate(async (src) => { const m = await import('/js/state.js'); new Function('save', 'm', src)(m.save, m); m.persist(); }, js);
-const PROGRESS = `save.stars.orangery = Array.from({length: 22}, (_, i) => (i % 4 === 2 ? 2 : 3)); save.wins = 22; save.growth = 63; save.tut = {'orangery:0':1,'orangery:1':1,'orangery:5':1,'orangery:13':1,'pond:0':1}; save.days = ['a','b','c','d']; save.placed = null; save.opened = {orangery:1,pond:1,orchid:1,cactus:1};`;
-const FAR = `save.stars.orangery = Array.from({length: 60}, () => 3); save.stars.pond = Array.from({length: 40}, () => 3); save.stars.orchid = Array.from({length: 12}, () => 3); save.wins = 112; save.growth = 336; save.tut = {'orangery:0':1,'orangery:1':1,'orangery:5':1,'orangery:13':1,'pond:0':1,'orchid:0':1}; save.rare=[1,4]; save.opened = {orangery:1,pond:1,orchid:1,cactus:1};`;
-async function solveSome(page, frac) {
-  await page.evaluate((f) => {
-    const sc = window.__gh.G.scene, P = sc.P, T = sc._t; T.skipTut();
-    const idx = [...P.sol].map((c, i) => [c, i]).filter(([c, i]) => c !== '.' && !P.given[i]);
-    const n = Math.floor(idx.length * f);
-    idx.slice(0, n).forEach(([c, i]) => { T.tool = c; if (T.cells[i] !== c) T.tap(i); });
-  }, frac);
+const TUT = `save.tut = { guide: 1, leafL: 1, hatch: 1, spout: 1, can: 1, storm: 1 };`;
+const PROGRESS = TUT + `save.stars.k1 = Array.from({length: 15}, (_, i) => (i % 5 === 3 ? 2 : 3)); save.stars.k2 = Array.from({length: 9}, () => 3); save.wins = 24; save.seeds = 420; save.days = ['a','b','c','d']; save.unlocked = ['sunflower','tomato','rose']; save.opened = {k1:1,k2:1,k3:1,k4:1};`;
+const FAR = TUT + `save.stars.k1 = Array.from({length: 15}, () => 3); save.stars.k2 = Array.from({length: 15}, () => 3); save.stars.k3 = Array.from({length: 15}, () => 3); save.stars.k4 = Array.from({length: 8}, () => 3); save.wins = 53; save.seeds = 640; save.unlocked = ['sunflower','tomato','rose','rainlily','lavender']; save.opened = {k1:1,k2:1,k3:1,k4:1};`;
+// ett tak: ställ bitarna som lösningen (eller låt ett par stå fel), släpp regnet och vänta tills vattnet rinner
+async function rain(page, room, index, ms, wrong = 0) {
+  await page.evaluate(([room, index]) => { const G = window.__rg.G; for (let i = 0; i < 6; i++) G.menus.hide?.(); G.goto('play', { room, index }); }, [room, index]);
+  await wait(300);
+  await page.evaluate(() => window.__rg.G.scene.solve());
+  await page.evaluate(() => window.__rg.G.scene.release());
+  await wait(ms);
 }
 const SCENES = {
   async forsta(page) { await wait(600); },
-  async forsta2(page) { await page.mouse.click(100, 400); await page.mouse.click(100, 400); await wait(400); },
-  async start(page) { await seed(page, PROGRESS); await page.reload(); await page.waitForFunction(() => window.__gh?.ready); await wait(700); },
-  async pussel(page) { await seed(page, PROGRESS); await page.evaluate(() => window.__gh.G.goto('play', { room: 'orangery', index: 22 })); await wait(300); await solveSome(page, 0.6); await wait(1500); },
-  async pussel_fel(page) { await seed(page, PROGRESS); await page.evaluate(() => { const G = window.__gh.G; G.goto('play', { room: 'orangery', index: 18 }); const sc = G.scene, P = sc.P, T = sc._t; let a = -1; for (let i = 0; i < P.t.length; i++) { if (P.t[i] === 's' && P.t[i + 1] === 's' && (i % P.w) < P.w - 1) { a = i; break; } } T.tool = 'S'; T.tap(a); T.tap(a + 1); }); await wait(1500); },
-  async pussel_stor(page) { await seed(page, FAR); await page.evaluate(() => window.__gh.G.goto('play', { room: 'orchid', index: 55 })); await wait(300); await solveSome(page, 0.5); await wait(1500); },
-  async damm(page) { await seed(page, FAR); await page.evaluate(() => window.__gh.G.goto('play', { room: 'pond', index: 40 })); await wait(300); await solveSome(page, 0.7); await wait(1500); },
-  async lost(page) { await seed(page, PROGRESS); await page.evaluate(() => window.__gh.G.goto('play', { room: 'orangery', index: 22 })); await wait(300); await solveSome(page, 1); await wait(1400); },
-  async lost2(page) { await wait(2600); },
-  async karta(page) { await seed(page, PROGRESS); await page.evaluate(() => window.__gh.G.goto('map')); await wait(400); },
-  async vaxthus(page) { await seed(page, PROGRESS); await page.evaluate(() => window.__gh.G.goto('house')); await wait(9000); },
-  async vaxthus_damm(page) { await seed(page, FAR + 'save.placed = Object.fromEntries(Array.from({length:60},(_, i)=>["x"+i,1]));'); await page.evaluate(async () => { const h = await import('/js/house.js'); const m = await import('/js/state.js'); m.save.placed = Object.fromEntries(h.allItems().map((it) => [it.key, 1])); window.__gh.G.goto('house', 'pond'); }); await wait(1200); },
-  async butik(page) { await seed(page, PROGRESS); await page.evaluate(() => { window.__gh.G.goto('start'); window.__gh.G.menus.show('shop'); }); await wait(500); },
-  async gava(page) { await seed(page, PROGRESS); await page.evaluate(() => { window.__gh.G.goto('start'); window.__gh.G.menus.show('gift'); }); await wait(500); },
-  async regler(page) { await seed(page, PROGRESS); await page.evaluate(() => { window.__gh.G.goto('play', { room: 'orangery', index: 22 }); window.__gh.G.scene._t.skipTut(); window.__gh.G.menus.show('rules', 'F'); }); await wait(500); },
-  async installningar(page) { await page.evaluate(() => { window.__gh.G.goto('start'); window.__gh.G.menus.show('settings'); }); await wait(500); },
-  async flerspel(page) { await page.evaluate(() => { window.__gh.G.goto('start'); window.__gh.G.menus.show('more'); }); await wait(700); },
-  async vanner(page) { await page.evaluate(() => { window.__gh.G.goto('start'); window.__gh.G.menus.show('friends'); }); await wait(1500); },
-  async paus(page) { await page.evaluate(() => { window.__gh.G.goto('play', { room: 'orangery', index: 3 }); window.__gh.G.menus.show('pause'); }); await wait(500); },
+  async start(page) { await seed(page, PROGRESS); await page.reload(); await page.waitForFunction(() => window.__rg?.ready); await wait(700); },
+  async regn(page) { await seed(page, PROGRESS); await rain(page, 'k2', 9, 1000); },
+  async blad(page) { await seed(page, PROGRESS); await rain(page, 'k2', 13, 800); },
+  async vinst(page) { await seed(page, PROGRESS); await rain(page, 'k1', 9, 0); await page.waitForFunction(() => window.__rg.G.menus.open === 'win', null, { timeout: 30000 }); await wait(1400); },
+  async stuprör(page) { await seed(page, FAR); await rain(page, 'k4', 8, 800); },
+  async storm(page) { await seed(page, FAR); await rain(page, 'storm', 4, 1500); },
+  async karta(page) { await seed(page, PROGRESS); await page.evaluate(() => { const G = window.__rg.G; for (let i = 0; i < 6; i++) G.menus.hide?.(); G.goto('map', 'k2'); }); await wait(500); },
+  async vaxthus(page) {
+    await seed(page, PROGRESS);
+    await page.evaluate(async () => {
+      const m = await import('/js/state.js'); const MIN = 60000, now = Date.now();
+      const sp = { sunflower: 20, tomato: 60, rose: 120 };
+      const set = [['sunflower', 1.2], ['tomato', 0.55], ['rose', 0.8], ['sunflower', 0.3], ['tomato', 1.1], ['rose', 0.15]];
+      m.save.plots = set.map(([s, g]) => ({ s, t0: now - Math.round(g * sp[s] * MIN), d: sp[s] * MIN }));
+      m.save.sel = 'rose'; m.persist();
+      const G = window.__rg.G; for (let i = 0; i < 6; i++) G.menus.hide?.(); G.goto('house');
+    });
+    await wait(2500);
+  },
+  async butik(page) { await seed(page, PROGRESS); await page.evaluate(() => { window.__rg.G.goto('start'); window.__rg.G.menus.show('shop'); }); await wait(500); },
+  async gava(page) { await seed(page, PROGRESS); await page.evaluate(() => { window.__rg.G.goto('start'); window.__rg.G.menus.show('gift'); }); await wait(500); },
+  async installningar(page) { await page.evaluate(() => { window.__rg.G.goto('start'); window.__rg.G.menus.show('settings'); }); await wait(500); },
+  async vanner(page) { await page.evaluate(() => { window.__rg.G.goto('start'); window.__rg.G.menus.show('friends'); }); await wait(1500); },
 };
 
 const srv = await startServer(PORT);
@@ -72,7 +78,7 @@ for (const sz of sizes) {
   await page.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
   await page.route('**/raingutter.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, kod: 'KLM4PQ', namn: { a: 0, v: 0, n: 42 }, vanner: [{ kod: 'ABC234', namn: { a: 2, v: 1, n: 17 }, inne: true, dagens: { t: 102, h: 0, s: 3 }, svit: 9 }, { kod: 'XYZ789', namn: { a: 5, v: 4, n: 63 }, inne: false, dagens: null, svit: 0 }] }) }));
   await page.goto(`http://127.0.0.1:${PORT}/index.html?lang=${lang}${sz === 'ipad' ? '' : '&safe=1'}`);
-  await page.waitForFunction(() => window.__gh?.ready);
+  await page.waitForFunction(() => window.__rg?.ready);
   if (BUTIK) {
     const dir = path.join(ROOT, 'app', 'store', 'skarmbilder', lang); fs.mkdirSync(dir, { recursive: true });
     let n = 0;
@@ -87,5 +93,6 @@ for (const sz of sizes) {
   }
   await ctx.close();
 }
-await browser.close(); srv.close();
+await browser.close(); try { srv.close?.(); } catch { /* ok */ }
 if (errors.length) { console.log('FEL I SIDAN:\n' + [...new Set(errors)].slice(0, 12).join('\n')); process.exit(1); }
+process.exit(0);

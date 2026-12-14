@@ -124,6 +124,9 @@ export function makePlay(G, spec) {
     const far = spr('city_far'), near = spr('city_near');
     if (far) for (let x = -((time * 2) % far.w); x < W; x += far.w) draw(c, 'city_far', x, Lo.roofY - far.h - 40);
     if (near) for (let x = -((time * 4) % near.w) - 30; x < W; x += near.w) draw(c, 'city_near', x, Lo.roofY - near.h + 10);
+    // staden tonas ner bakom spelplanen, så att bitarna och vattnet syns tydligt mot den
+    c.fillStyle = 'rgba(22,31,42,0.5)'; c.fillRect(0, Lo.roofY - 120, W, 120);
+    c.fillStyle = 'rgba(22,31,42,0.25)'; c.fillRect(0, Lo.by - 10, W, Lo.roofY - 120 - Lo.by + 10);
     // taket under krukorna
     const ry = Lo.roofY;
     c.fillStyle = '#682d27'; c.fillRect(0, ry, W, H - ry);
@@ -209,10 +212,24 @@ export function makePlay(G, spec) {
       }
       // dropparna
       if (sim) {
+        // varje droppe ritas som en klump på 4×4 med ett kort blekt spår, så att vattnet syns som en ström
+        // (simuleringen räknar i celler på 2×2; bara utseendet är större)
+        c.globalAlpha = 0.4; c.fillStyle = '#7cc4ee';
+        for (const d of sim.drops) for (const [hx, hy] of d._h || []) c.fillRect(hx, hy, 2, 2);
+        c.globalAlpha = 1;
         for (const d of sim.drops) {
           const x = bx + d.x * CELL, y = by + d.y * CELL;
-          if (d.vy > 1) { c.fillStyle = '#62b4e6'; c.fillRect(x, y - 1, 2, 3); c.fillStyle = '#e8f8ff'; c.fillRect(x, y - 1, 1, 1); }
-          else { c.fillStyle = '#3a86c8'; c.fillRect(x, y, 2, 2); c.fillStyle = '#a8dcf5'; c.fillRect(x, y, 1, 1); }
+          const h = d._h || (d._h = []);
+          if (!h.length || h[h.length - 1][0] !== x || h[h.length - 1][1] !== y) { h.push([x, y]); if (h.length > 4) h.shift(); }
+          if (d.vy > 1) {   // faller: avlång droppe
+            c.fillStyle = '#2f78b8'; c.fillRect(x, y - 3, 2, 6); c.fillRect(x - 1, y, 4, 2);
+            c.fillStyle = '#62b4e6'; c.fillRect(x, y - 2, 2, 3);
+            c.fillStyle = '#e8f8ff'; c.fillRect(x, y - 2, 1, 1);
+          } else {          // rinner: rund klump
+            c.fillStyle = '#2f78b8'; c.fillRect(x - 1, y - 1, 4, 3); c.fillRect(x, y - 2, 2, 5);
+            c.fillStyle = '#4fa6e3'; c.fillRect(x - 1, y - 1, 4, 2); c.fillRect(x, y - 2, 2, 3);
+            c.fillStyle = '#e8f8ff'; c.fillRect(x, y - 1, 1, 1);
+          }
         }
       }
       // småeffekter
@@ -288,6 +305,10 @@ export function makePlay(G, spec) {
       if (best >= 0) { if (phase === 'fail' || phase === 'failed') restart(true); toggle(best); }
     },
     hint, release,
+    // testkrok (skärmbilder, granskningsfilm): ställ bitarna som lösningen utan tips
+    solve() { if (sol) sol.forEach((v, i) => { if (states[i] !== v && !locked.has(i)) toggle(i, true); }); },
+    // testkrok: var bitarna står (mitten i spelpixlar) och vilka som står fel
+    _test() { const Lo = lay(); return { phase, tut: !!tut, tutAt: tut?.at || null, wrong: sol ? sol.map((v, i) => (states[i] !== v ? i : -1)).filter((i) => i >= 0) : [], xy: P.pieces.map((p) => [Lo.bx + p.x * TS + 8, Lo.by + p.y * TS + 8]) }; },
   };
 }
 

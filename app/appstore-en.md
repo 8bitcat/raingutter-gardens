@@ -14,7 +14,7 @@ Guide the rain to the roofs
 
 **Promotional Text**
 ```
-Turn copper gutters, fold out big leaves and open hatches so every raindrop finds the thirsty plants on the rooftops of Drizzlewick. Then grow your own greenhouse with the seeds.
+Turn copper gutters, fold out big leaves and open hatches so every raindrop finds the thirsty rooftop plants of Drizzlewick. Then grow your own greenhouse.
 ```
 
 **Description**
@@ -80,13 +80,13 @@ https://8bitcat.github.io/raingutter-gardens/
 
 7) Notifications: the game asks for permission only after the second solved roof, with its own explanation first. Local reminders (today's gift, the Daily Shower, ripe plants in the greenhouse, a streak about to break) at most twice a day, never between 21:00 and 08:00. If allowed, the push token, language and time zone are sent to raingutter.8bitcat.io, which sends one reminder after several days without play; the token is deleted after four weeks or when reminders are turned off in the settings.
 
-8) Data: we do not track. No ATT, IDFA or ad/analytics SDK. Anonymous usage statistics (a random install id not linked to the user, app version and a few game events) go to our own server stats.8bitcat.io; declared in App Privacy as Product Interaction and Device ID (Analytics) plus Device ID and Gameplay Content (App Functionality: the push token and the Daily Shower result friends can see), not linked, not used for tracking. Game updates (HTML/JS content only) are checked at https://8bitcat.github.io/raingutter-gardens/version.json. Apple's rating prompt (SKStoreReviewController) may appear after a good moment (a roof saved with three stars), never from a button; the "Rate the game" button in the settings opens the App Store review page. MORE GAMES in the settings only lists our own apps and opens the App Store.
+8) Data: we do not track. No ATT, IDFA or ad/analytics SDK. Anonymous usage statistics (a random install id not linked to the user, app version and a few game events) go to our own server stats.8bitcat.io; declared in App Privacy as Product Interaction and Device ID (Analytics) plus Device ID and Gameplay Content (App Functionality: the push token and the Daily Shower result friends can see), not linked, not used for tracking. Game updates (HTML/JS content only) are checked at https://8bitcat.github.io/raingutter-gardens/version.json. Apple's rating prompt may appear after a roof saved with three stars, never from a button; "Rate the game" in the settings opens the App Store page. MORE GAMES lists only our own apps.
 
 9) Regional differences: none. English and Swedish, following the device language. Not offered in China mainland.
 
 10) Third-party content: none. All art, characters, names, levels, music and code are original (8bitcat).
 
-11) Guide: the first roof is the guided tutorial. It can be shown again with "Show the guide again" in the settings (gear button).
+11) Guide: the first roof is the tutorial; "Show the guide again" in the settings repeats it.
 
-12) Video: the attached video is a screen capture of this same game (the HTML/JS that is in the app) running in our browser test harness in iPhone portrait format. No purchase is made in the video; in the app the shop buttons show the App Store price and use StoreKit.
+12) Video: a screen capture of this same game (the HTML/JS in the app) in our browser test harness, iPhone portrait. No purchase is made in it.
 ```

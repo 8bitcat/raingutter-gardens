@@ -9,12 +9,12 @@ Raingutter Gardens
 
 **Subtitle**
 ```
-Led regnet till takträdgårdarna
+Led regnet till takträdgården
 ```
 
 **Promotional Text**
 ```
-Vrid kopparrännor, fäll ut stora blad och öppna luckor så att varje regndroppe hittar fram till de törstiga plantorna på Drizzlewicks tak. Odla sedan ditt eget växthus med fröna.
+Vrid kopparrännor, fäll ut stora blad och öppna luckor så att varje regndroppe hittar fram till de törstiga plantorna på Drizzlewicks tak. Odla sedan ditt eget växthus.
 ```
 
 **Description**

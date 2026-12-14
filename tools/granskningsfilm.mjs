@@ -1,7 +1,7 @@
 // Granskningsfilmen till App Review (engelska, stående iPhone-format 720×1564), inspelad ur spelet med Playwright:
 //   node tools/granskningsfilm.mjs [ut.mp4]        → app/store/granskningsfilm.mp4
-// Visar: första starten (fru Fernsbys genomgång), bana 1–3 lösta med riktiga tryck, spelets egen fråga om notiser,
-// kartan, det låsta rummet och butiken, dagens gåva, vänner, inställningarna, växthuset och dagens rabatt.
+// Visar: första starten (Wrens genomgång på första taket), tak 1–3 lösta med riktiga tryck, spelets egen fråga om
+// notiser, växthuset, kartan med det låsta Stormkvarteret och butiken, dagens gåva, vänner, inställningarna och dagens skur.
 // Spelet körs i webbläsaren med samma kod som ligger i appen. Köp görs inte i filmen (i appen går de via StoreKit).
 // Servrarna (statistik, vänner) är låtsade som i tools/prov.mjs, så inget skickas någonstans.
 // Ladda upp: node app/tools/asc-app.mjs film app/store/granskningsfilm.mp4
@@ -16,7 +16,7 @@ import { startServer } from './serve.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const UT = path.resolve(process.argv[2] || path.join(ROOT, 'app', 'store', 'granskningsfilm.mp4'));
 const PORT = 8987, W = 720, H = 1564;
-const DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'ghfilm-'));
+const DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'rgfilm-'));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const log = (s) => console.log(s);
 
@@ -24,9 +24,9 @@ const log = (s) => console.log(s);
 const INIT = `(() => {
   window.open = () => null;
   try { Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); } catch {}
-  window.__dot = (x, y) => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;z-index:9;pointer-events:none;width:56px;height:56px;border-radius:50%;border:5px solid rgba(255,255,255,.95);background:rgba(242,193,78,.45);box-shadow:0 0 0 2px rgba(31,58,45,.6);left:' + (x - 33) + 'px;top:' + (y - 33) + 'px;transition:opacity .45s, transform .45s'; document.body.appendChild(d); setTimeout(() => { d.style.opacity = '0'; d.style.transform = 'scale(1.5)'; }, 180); setTimeout(() => d.remove(), 700); };
+  window.__dot = (x, y) => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;z-index:9;pointer-events:none;width:56px;height:56px;border-radius:50%;border:5px solid rgba(255,255,255,.95);background:rgba(242,193,78,.45);box-shadow:0 0 0 2px rgba(34,48,63,.6);left:' + (x - 33) + 'px;top:' + (y - 33) + 'px;transition:opacity .45s, transform .45s'; document.body.appendChild(d); setTimeout(() => { d.style.opacity = '0'; d.style.transform = 'scale(1.5)'; }, 180); setTimeout(() => d.remove(), 700); };
   window.__regs = () => {
-    const ui = window.__gh.ui, m = new Map();
+    const ui = window.__rg.ui, m = new Map();
     for (let y = 0; y < ui.H; y++) for (let x = 0; x < ui.W; x++) {
       const r = ui.find(x, y); if (!r || r.opt.block) continue;
       const k = [r.x, r.y, r.w, r.h].join(',');
@@ -53,17 +53,16 @@ await page.route('**/raingutter.8bitcat.io/**', (r) => {
   return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type' }, body: JSON.stringify(body) });
 });
 // testkop=1: butikens knappar står som i appen före StoreKits pris («Buy»); inget köp görs i filmen.
-// las=1: Kaktushörnan är låst som i appen. testnotis=1: spelets egen fråga om notiser visas (iOS-rutan finns bara i appen).
+// las=1: Stormkvarteret är låst som i appen. testnotis=1: spelets egen fråga om notiser visas (iOS-rutan finns bara i appen).
 await page.goto(`http://127.0.0.1:${PORT}/index.html?lang=en&las=1&testnotis=1&testkop=1`);
-await page.waitForFunction(() => window.__gh?.ready);
+await page.waitForFunction(() => window.__rg?.ready);
 
 const snap = () => page.evaluate(() => {
-  const g = window.__gh, G = g.G, sc = G.scene, T = sc?._t, ui = g.ui;
-  return { scene: G.sceneName, menu: G.menus.open, W: ui.W, wins: g.save.wins,
-    play: T ? { tool: T.tool, solved: T.solved, tut: !!T.tut, trayY: T.L.trayY, sol: sc.P.sol, kinds: sc.P.kinds, given: Object.keys(sc.P.given).map(Number), xy: [...sc.P.sol].map((_, i) => T.cellXY(i)) } : null };
+  const g = window.__rg, G = g.G, sc = G.scene, ui = g.ui;
+  return { scene: G.sceneName, menu: G.menus.open, W: ui.W, wins: g.save.wins, play: sc?._test ? sc._test() : null };
 });
 async function tapG(gx, gy, paus = 550) {
-  const [sx, sy] = await page.evaluate(([x, y]) => { const ui = window.__gh.ui, d = window.devicePixelRatio, cw = Math.round(window.innerWidth * d), OX = Math.floor((cw - ui.W * ui.S) / 2); const p = [((x + 0.5) * ui.S + OX) / d, ((y + 0.5) * ui.S) / d]; window.__dot(p[0], p[1]); return p; }, [gx, gy]);
+  const [sx, sy] = await page.evaluate(([x, y]) => { const ui = window.__rg.ui, d = window.devicePixelRatio, cw = Math.round(window.innerWidth * d), OX = Math.floor((cw - ui.W * ui.S) / 2); const p = [((x + 0.5) * ui.S + OX) / d, ((y + 0.5) * ui.S) / d]; window.__dot(p[0], p[1]); return p; }, [gx, gy]);
   await sleep(120);
   await page.mouse.click(sx, sy);
   await sleep(paus);
@@ -74,60 +73,55 @@ async function tapReg(i, what, paus = 900) {
   if (!b) throw new Error(`filmen: knappen «${what}» finns inte (${r.length} knappar)`);
   await tapG(b.px, b.py, paus);
 }
-const untilMenu = async (name, max = 12000) => { for (let t = 0; t < max; t += 150) { if ((await snap()).menu === name) return true; await sleep(150); } return false; };
-const closeAll = () => page.evaluate(() => { const G = window.__gh.G; for (let i = 0; i < 9 && G.menus.open; i++) G.menus.hide(); });
-async function tutorial() { for (let i = 0; i < 30; i++) { const s = await snap(); if (!s.play?.tut) return; await sleep(1700); await tapG(s.W >> 1, 200, 350); } }
-async function solve() {
-  await tutorial();
+const untilMenu = async (name, max = 15000) => { for (let t = 0; t < max; t += 150) { if ((await snap()).menu === name) return true; await sleep(150); } return false; };
+const closeAll = () => page.evaluate(() => { const G = window.__rg.G; for (let i = 0; i < 9 && G.menus.open; i++) G.menus.hide(); });
+// ett tak: tryck på bitarna som står fel (som en spelare), släpp regnet och vänta på vinstrutan
+async function roof() {
+  await sleep(1500);
   let s = await snap();
-  for (const k of s.play.kinds) {
-    const todo = [...s.play.sol].map((c, i) => [c, i]).filter(([c, i]) => c === k && !s.play.given.includes(i)).map(([, i]) => i);
-    if (!todo.length) continue;
-    const tools = [...s.play.kinds, 'x', 'e'], sw = 30, gap = tools.length > 5 ? 0 : 2, total = tools.length * sw + (tools.length - 1) * gap, x0 = Math.round((s.W - total) / 2);
-    if ((await snap()).play.tool !== k) await tapG(x0 + tools.indexOf(k) * (sw + gap) + 15, s.play.trayY + 20, 700);
-    for (const i of todo) { await tapG(s.play.xy[i][0] + 12, s.play.xy[i][1] + 12, 650); await tutorial(); }
-  }
+  for (const i of s.play.wrong) { const [x, y] = s.play.xy[i]; await tapG(x, y, 900); }
   s = await snap();
-  if (!s.play?.solved && s.menu !== 'win') throw new Error('filmen: banan blev inte löst');
-  if (!(await untilMenu('win'))) throw new Error('filmen: vinstpanelen kom inte');
-  await sleep(3200);
+  if (s.play.tut) { await sleep(1500); }
+  if (s.play.wrong.length) throw new Error('filmen: bitar står fortfarande fel');
+  await tapReg(-1, 'Let it rain', 600);   // sista knappen på taket = Släpp regnet
+  for (let i = 0; i < 6; i++) { s = await snap(); if (s.play?.tut && s.play.tutAt === 'pots') { await sleep(1800); await tapG(s.W >> 1, 300, 300); } else break; }
+  if (!(await untilMenu('win'))) throw new Error('filmen: vinstrutan kom inte');
+  await sleep(3500);
 }
-const START = { karta: 1, spela: 2, dagens: 3, hus: 4, gava: 5, butik: 6, vanner: 7, inst: 8 };
+// startskärmens knappar: 0–2 brickorna överst, 3 Spela, 4 Dagens skur, 5–10 kartan, växthuset, gåvan, butiken, vänner, inställningar
+const START = { spela: 3, dagens: 4, karta: 5, hus: 6, gava: 7, butik: 8, vanner: 9, inst: 10 };
 async function start(name, paus = 3000) {
   await closeAll();
-  if ((await snap()).scene !== 'start') { await page.evaluate(() => window.__gh.G.goto('start')); await closeAll(); await sleep(1200); }
+  if ((await snap()).scene !== 'start') { await page.evaluate(() => window.__rg.G.goto('start')); await closeAll(); await sleep(1200); }
   await tapReg(START[name], 'start/' + name, paus);
 }
 
 try {
-  log('1 första starten: bana 1 med genomgången');
-  await sleep(2500);
-  await solve();
-  await tapReg(-1, 'Nästa bana', 1500);
-  log('2 bana 2, sedan spelets egen fråga om notiser');
-  await solve();
-  await tapReg(-1, 'Nästa bana', 600);
-  if (await untilMenu('notis', 3000)) { await sleep(3500); await tapReg(-1, 'Ja tack', 1500); }
-  log('3 bana 3, regelboken, tillbaka till kartan');
-  await tutorial();
-  { const s = await snap(); await sleep(800); await tapG(s.W - 68, (await page.evaluate(() => window.__gh.G.scene._t.L.top)) + 12, 3500); await closeAll(); await sleep(600); }
-  await solve();
-  await tapReg(-2, 'Till kartan', 3500);
-  log('4 kartan: det låsta rummet och butiken');
-  await page.evaluate(() => window.__gh.G.goto('map', 'cactus'));
+  log('1 första starten: tak 1 med Wrens genomgång');
   await sleep(3000);
-  await tapReg(-1, 'Öppna i butiken', 4500);
+  await roof();
+  await tapReg(-1, 'Next roof', 1500);
+  log('2 tak 2, sedan spelets egen fråga om notiser');
+  await roof();
+  await tapReg(-1, 'Next roof', 600);
+  if (await untilMenu('notis', 3000)) { await sleep(3500); await tapReg(-1, 'Yes please', 1500); }
+  log('3 tak 3, sedan växthuset');
+  await roof();
+  await tapReg(-2, 'Greenhouse', 5000);
+  log('4 kartan: det låsta Stormkvarteret och butiken');
   await closeAll();
-  log('5 startskärmen: gåvan, vänner, inställningar, växthuset, dagens rabatt');
+  await page.evaluate(() => window.__rg.G.goto('map', 'storm'));
+  await sleep(3000);
+  await tapReg(-1, 'Open in the shop', 4500);
+  await closeAll();
+  log('5 startskärmen: gåvan, butiken, vänner, inställningar, dagens skur');
   await start('gava', 2500);
-  await tapReg(-1, 'Ta emot', 3500);
+  await tapReg(-1, 'Collect', 3500);
   await start('butik', 4000);
   await start('vanner', 4000);
   await start('inst', 4000);
-  await start('hus', 5000);
-  await start('dagens', 2000);
-  await tutorial();
-  await sleep(3500);
+  await start('dagens', 2500);
+  await sleep(3000);
   if (errors.length) throw new Error('filmen: fel i spelet: ' + errors.join(' | '));
 } finally {
   const video = page.video();
