@@ -70,7 +70,7 @@ export function makeHouse(G) {
     draw(c, dt) {
       time += dt;
       const now = Date.now(), W = ui.W, H = ui.H, two = plotCount() > 6;
-      c.fillStyle = C.ink; c.fillRect(0, 0, W, H);
+      c.fillStyle = '#7c4a2a'; c.fillRect(0, 0, W, H);
       // rubrikraden
       const y0 = ui.safeT + 3;
       // valraden: sorterna (låsta visar priset)
@@ -79,8 +79,8 @@ export function makeHouse(G) {
       const gh = assets.greenhouse || {}, r1 = spr('gh_room'), r2 = spr(two ? 'gh_floor2' : 'gh_floor2_locked');
       const rw = r1?.w || 264, ox = Math.round((W - rw) / 2);
       const top2 = rowY + 44, h2 = r2?.h || 130, top1 = top2 + h2, h1 = r1?.h || 210;
-      if (r2) draw(c, two ? 'gh_floor2' : 'gh_floor2_locked', ox, top2); else { c.fillStyle = '#2b4257'; c.fillRect(0, top2, W, h2); }
-      if (r1) draw(c, 'gh_room', ox, top1); else { c.fillStyle = '#3f5d78'; c.fillRect(0, top1, W, h1); }
+      if (r2) draw(c, two ? 'gh_floor2' : 'gh_floor2_locked', ox, top2); else { c.fillStyle = '#364e68'; c.fillRect(0, top2, W, h2); }
+      if (r1) draw(c, 'gh_room', ox, top1); else { c.fillStyle = '#4e6e86'; c.fillRect(0, top1, W, h1); }
       const spots = [...(gh.floor1 || [[60, 170], [132, 170], [204, 170], [60, 200], [132, 200], [204, 200]]).map(([x, y]) => [ox + x, top1 + y]),
         ...(gh.floor2 || [[40, 112], [76, 112], [112, 112], [152, 112], [188, 112], [224, 112]]).map(([x, y]) => [ox + x, top2 + y])];
       // lådorna
@@ -88,12 +88,12 @@ export function makeHouse(G) {
       spots.forEach(([fx0, fy], i) => {
         if (i >= n) return;
         const p = plots()[i], pw = 32, ph = 18, px = fx0 - (pw >> 1), py = fy - ph;
-        draw(c, 'plot', px, py) || (c.fillStyle = '#734f31', c.fillRect(px, py, pw, ph));
+        draw(c, 'plot', px, py) || (c.fillStyle = '#7c4a2a', c.fillRect(px, py, pw, ph));
         if (!p) { if (Math.floor(time * 2 + i) % 2) draw(c, 'plot_empty_fx', px, py, 0); }
         else {
           const g = growth(p, now), r = g >= 1, fr = r ? 3 + (Math.floor(time * 2 + i) % 2) : Math.min(2, Math.floor(g * 3));
           drawFoot(c, 'gplant_' + p.s, fx0, py + 6, fr) || (c.fillStyle = r ? C.sun : C.green, c.fillRect(fx0 - 4, py - 10 - g * 10, 8, 10 + g * 10));
-          if (!r) { const w0 = 26; c.fillStyle = 'rgba(22,31,42,0.7)'; c.fillRect(fx0 - 13, py + ph + 1, w0, 7); c.fillStyle = '#62b4e6'; c.fillRect(fx0 - 12, py + ph + 2, Math.round((w0 - 2) * g), 5); }
+          if (!r) { const w0 = 26; c.fillStyle = 'rgba(42,28,30,0.7)'; c.fillRect(fx0 - 13, py + ph + 1, w0, 7); c.fillStyle = '#6cc4e4'; c.fillRect(fx0 - 12, py + ph + 2, Math.round((w0 - 2) * g), 5); }
           else if (Math.floor(time * 3) % 2) draw(c, 'sparkle', fx0 + 6, py - 26, Math.floor(time * 6));
         }
         ui.hit(px - 2, py - 26, pw + 4, ph + 34, () => {
@@ -125,9 +125,9 @@ export function makeHouse(G) {
       for (const f of fx) { f.life -= dt; f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 160 * dt; if (f.life > 0) draw(c, 'seed_fx', f.x, f.y, Math.floor(time * 10)) || (c.fillStyle = C.sun, c.fillRect(f.x, f.y, 2, 2)); }
       for (let i = fx.length - 1; i >= 0; i--) if (fx[i].life <= 0) fx.splice(i, 1);
       // nedtill: utanför rummet
-      c.fillStyle = C.ink; c.fillRect(0, top1 + h1, W, H - top1 - h1);
+      c.fillStyle = '#7c4a2a'; c.fillRect(0, top1 + h1, W, H - top1 - h1);
       // valraden
-      c.fillStyle = C.ink; c.fillRect(0, 0, W, top2);
+      c.fillStyle = '#7c4a2a'; c.fillRect(0, 0, W, top2);
       const sw = 30, gap = Math.max(1, Math.floor((W - 8 - SPECIES.length * sw) / (SPECIES.length - 1))), tot = SPECIES.length * sw + (SPECIES.length - 1) * gap, sx = (W - tot) >> 1;
       SPECIES.forEach((s, i) => {
         const x = sx + i * (sw + gap), own = save.unlocked.includes(s.id), sel = save.sel === s.id;
@@ -142,11 +142,11 @@ export function makeHouse(G) {
       });
       roundButton(c, 4, y0, 'back', () => G.goto('start'), { sound: 'close' });
       const title = t('Växthuset'), wT = tw(title, 'big') + 20;
-      nine(c, 'panel_wood', (W - wT) >> 1, y0, wT, 24, (cc, X, Y, W2, H2) => { cc.fillStyle = '#d07a45'; cc.fillRect(X, Y, W2, H2); });
+      nine(c, 'panel_wood', (W - wT) >> 1, y0, wT, 24, (cc, X, Y, W2, H2) => { cc.fillStyle = '#d87a40'; cc.fillRect(X, Y, W2, H2); });
       text(c, title, W / 2, y0 + 6, { font: 'big', align: 'center', color: C.paper, shadow: C.warm });
       // fröräknaren
       const st = String(save.seeds), sw2 = tw(st) + 26;
-      nine(c, 'panel_glass', W - sw2 - 4, y0 + 2, sw2, 20, (cc, X, Y, W2, H2) => { cc.fillStyle = 'rgba(220,232,238,0.7)'; cc.fillRect(X, Y, W2, H2); });
+      nine(c, 'panel_glass', W - sw2 - 4, y0 + 2, sw2, 20, (cc, X, Y, W2, H2) => { cc.fillStyle = 'rgba(220,236,240,0.7)'; cc.fillRect(X, Y, W2, H2); });
       icon(c, 'seed', W - sw2 - 1, y0 + 4); text(c, st, W - 9, y0 + 9, { align: 'right', color: C.ink });
       // hjälptext under rummet
       const ty = top1 + h1 + 6;

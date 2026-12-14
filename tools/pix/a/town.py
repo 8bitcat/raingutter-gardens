@@ -1,37 +1,38 @@
 # -*- coding: utf-8 -*-
 """Byggsats för Drizzlewicks hus (används av startbilden, kartorna, bakgrunden och växthusets utsikt).
 
-Husen ritas sedda framifrån/från sidan med taket synligt, skymningsljus, varma fönster och kopparrännor.
+Husen ritas sedda framifrån/från sidan med taket synligt, i dagsljus (Drömgården-stilen): varma ramper, fönster med
+himmelsreflex och spröjs, kopparrännor.
 """
 from lib import *
 
-# väggfärger (ljus, mellan, mörk, skugga) – dämpade av skymningen
+# väggfärger (ljus, mellan, mörk, skugga) – Drömgården-stilen: dagsljus, varma ramper utan skymning
 WALLS = {
-    'brick': [mix('t3', 'n5', 0.25), mix('t4', 'n6', 0.2), mix('t5', 'n7', 0.15), mix('t5', 'n8', 0.45)],
-    'cream': [mix('e1', 'n4', 0.35), mix('e2', 'n5', 0.4), mix('e3', 'n6', 0.4), mix('e4', 'n7', 0.5)],
-    'blue': [col('n4'), col('n5'), col('n6'), col('n7')],
-    'green': [mix('v3', 'n5', 0.3), mix('v4', 'n6', 0.25), mix('v4', 'n7', 0.5), mix('g6', 'n8', 0.5)],
-    'ochre': [mix('y4', 'n5', 0.35), mix('y5', 'n6', 0.3), mix('y6', 'n7', 0.3), mix('y6', 'n8', 0.55)],
-    'rose': [mix('r2', 'n5', 0.45), mix('r3', 'n6', 0.45), mix('r4', 'n7', 0.4), mix('r5', 'n8', 0.5)],
-    'stone': [mix('s2', 'n4', 0.4), mix('s3', 'n5', 0.4), mix('s4', 'n6', 0.4), mix('s5', 'n8', 0.4)],
-    'wood': [mix('e2', 'n5', 0.35), mix('e3', 'n6', 0.35), mix('e4', 'n7', 0.35), mix('e5', 'n8', 0.4)],
+    'brick': ['t2', 't3', 't4', 't5'],
+    'cream': ['#fff4dc', '#f0e4cc', '#d8c8ac', '#b4a084'],
+    'blue': ['n3', 'n4', 'n5', 'n6'],
+    'green': ['v2', 'v3', 'v4', mix('v4', 'ink', 0.3)],
+    'ochre': ['y3', 'y4', 'y5', 'y6'],
+    'rose': ['r2', 'r3', 'r4', 'r5'],
+    'stone': ['s1', 's2', 's3', 's4'],
+    'wood': ['e2', 'e3', 'e4', 'e5'],
 }
 ROOFS = {
     'tile': ['t2', 't3', 't4', 't5', 't6'],
-    'slate': [mix('n4', 'n5', 0.3), 'n5', 'n6', 'n7', 'n8'],
-    'copper': ['v1', 'v2', 'v3', 'v4', mix('v4', 'n8', 0.5)],
+    'slate': ['n3', 'n4', 'n5', 'n6', 'n7'],
+    'copper': ['v1', 'v2', 'v3', 'v4', mix('v4', 'ink', 0.4)],
     'dark': ['t3', 't4', 't5', 't6', 'inkwarm'],
-    'moss': ['g3', 'g4', 'g5', 'g6', 'inkgreen'],
+    'moss': ['g2', 'g3', 'g4', 'g5', 'g6'],
 }
 WIN_LIT = ['o1', 'o2', 'o3', mix('o3', 'cu3', 0.4)]
 
 
-def window(im, x, y, w, hh, lit, detail=1, frame='ink', glow=None, sill=True):
+def window(im, x, y, w, hh, lit, detail=1, frame='e4', glow=None, sill=True):
     """Ett fönster: tänt (varmt) eller mörkt (speglar himlen)."""
     if detail == 0:
         for j in range(hh):
             for i in range(w):
-                px(im, x + i, y + j, ('o2' if j == 0 else 'o3') if lit else 'n7')
+                px(im, x + i, y + j, ('o2' if j == 0 else 'o3') if lit else ('w2' if (i + j) % 4 else 'w1'))
         return
     if lit:
         for j in range(hh):
@@ -42,10 +43,10 @@ def window(im, x, y, w, hh, lit, detail=1, frame='ink', glow=None, sill=True):
     else:
         for j in range(hh):
             for i in range(w):
-                px(im, x + i, y + j, 'n7' if (i + j) % 5 else 'n6')
-        px(im, x, y, 'n5')
+                px(im, x + i, y + j, 'w1' if (i + j) in (1, 2) else ('w3' if i + j >= w + hh - 3 else 'w2'))
+        px(im, x, y, 'n1')
     if detail >= 2 and w >= 4 and hh >= 4:
-        mc = mix('e5', 'n8', 0.3)
+        mc = 'n1'
         vl(im, x + w // 2, y, y + hh - 1, mc)
         hl(im, x, x + w - 1, y + hh // 2 - 1, mc)
     # karm runt och fönsterbräda
@@ -53,7 +54,7 @@ def window(im, x, y, w, hh, lit, detail=1, frame='ink', glow=None, sill=True):
         px(im, x + i, y - 1, frame)
     for j in range(hh):
         px(im, x - 1, y + j, frame); px(im, x + w, y + j, frame)
-    hl(im, x - 1, x + w, y + hh, (mix('s2', 'n5', 0.3) if detail else frame) if sill else frame)
+    hl(im, x - 1, x + w, y + hh, ('n1' if detail else frame) if sill else frame)
     if glow and lit:
         for i in range(-1, w + 1):
             tint(im, x + i, y + hh + 1, 'o3', 0.35)
@@ -147,7 +148,7 @@ def roof_gable(im, cx, yb, half, rh, pal, wallpal, tex, rnd, detail=1, attic=Tru
     if attic and rh >= 9:
         ay = top + rh // 2
         if detail >= 1:
-            ell(im, cx, ay, 1.6, 1.6, 'o2' if rnd.random() < 0.6 else 'n7')
+            ell(im, cx, ay, 1.6, 1.6, 'o2' if rnd.random() < 0.3 else 'w2')
             px(im, int(cx) - 1, ay - 1, 'o1')
 
 
@@ -159,9 +160,9 @@ def chimney(im, x, ytop, w, hh, smoke=0, rnd=None, pal='brick'):
             if j % 3 == 2 and i not in (0,):
                 c = W[2]
             px(im, x + i, ytop + j, c)
-    hl(im, x - 1, x + w, ytop, mix('s2', 'n4', 0.3))
-    hl(im, x - 1, x + w, ytop + 1, mix('s3', 'n5', 0.3))
-    px(im, x + w, ytop + 1, mix('s4', 'n7', 0.3))
+    hl(im, x - 1, x + w, ytop, 's1')
+    hl(im, x - 1, x + w, ytop + 1, 's3')
+    px(im, x + w, ytop + 1, 's4')
     if smoke:
         puff(im, x + w / 2.0, ytop - 2, smoke, rnd or random.Random(x))
 
@@ -177,7 +178,7 @@ def puff(im, x, y, n, rnd):
             for xx in range(int(cx - r) - 1, int(cx + r) + 2):
                 d = math.hypot(xx - cx, yy - cy) / r
                 if d < 1 and bay(xx, yy) < (1 - d * 0.7):
-                    tint(im, xx, yy, 'n3' if d < 0.6 else 'n4', a)
+                    tint(im, xx, yy, 'n1' if d < 0.6 else 'n2', a * 1.4)
 
 
 def gutter_line(im, x0, x1, y, rnd, glints=True, pipe_x=None, pipe_to=None, thick=2):
@@ -262,7 +263,7 @@ def garden2(im, x0, x1, y, bloom, rnd, sc=1.0, lights=False):
         for x in range(x0, x1 + 1):
             t = (x - x0) / float(x1 - x0)
             yy = int(y - 9 + 3 * math.sin(t * math.pi))
-            px(im, x, yy, mix('n8', 'e5', 0.4))
+            px(im, x, yy, 'e5')
             if (x - x0) % 3 == 1:
                 px(im, x, yy + 1, 'o1' if (x // 3) % 2 else 'y2')
     x = x0
@@ -347,10 +348,10 @@ def house(im, x, base, w, wh, roof='hip', rh=8, wallpal='brick', tex='brick', ro
                 continue
             if sparse and rnd.random() < sparse:
                 continue
-            window(lay, offx + c * gx, wy, ww, wwh, rnd.random() < lit, detail, frame=mix('n8', 'e6', 0.4), glow=glow, sill=sill)
+            window(lay, offx + c * gx, wy, ww, wwh, rnd.random() < lit, detail, frame='e4', glow=glow, sill=sill)
     if door:
         dx = offx + (ncol // 2) * gx
-        rect(lay, dx, base - wwh - 2, ww, wwh + 2, mix('e4', 'n7', 0.3))
+        rect(lay, dx, base - wwh - 2, ww, wwh + 2, 'e3')
         px(lay, dx + ww - 1, base - 3, 'y3')
     info = {'x': x, 'w': w, 'base': base, 'top': y0}
     # tak
@@ -366,7 +367,7 @@ def house(im, x, base, w, wh, roof='hip', rh=8, wallpal='brick', tex='brick', ro
             dyb = y0 - 2
             dh = min(rh - 2, 6)
             rect(lay, dxx, dyb - dh + 2, dw, dh - 1, WALLS[wallpal][1] if isinstance(wallpal, str) else wallpal[1])
-            window(lay, dxx + 1, dyb - dh + 3, dw - 2, dh - 3, rnd.random() < lit + 0.15, 1, frame=mix('n8', 'e6', 0.4))
+            window(lay, dxx + 1, dyb - dh + 3, dw - 2, dh - 3, rnd.random() < lit + 0.15, 1, frame='e4')
             R = ROOFS[roofpal] if isinstance(roofpal, str) else roofpal
             for i in range(-1, dw + 1):
                 px(lay, dxx + i, dyb - dh + 1, R[1] if i < dw // 2 else R[2])
@@ -378,14 +379,13 @@ def house(im, x, base, w, wh, roof='hip', rh=8, wallpal='brick', tex='brick', ro
             gutter_line(lay, x - 2, x + w + 1, y0, rnd, detail > 0, pipe_x=x + w - 2, pipe_to=base - 1, thick=2 if detail else 1)
     elif roof == 'flat':
         # platt tak med sten-/järnräcke och trädgård
-        st = mix('s2', 'n5', 0.3)
-        hl(lay, x - 1, x + w, y0 - 1, st)
-        hl(lay, x - 1, x + w, y0, mix('s4', 'n6', 0.3))
+        hl(lay, x - 1, x + w, y0 - 1, 's1')
+        hl(lay, x - 1, x + w, y0, 's3')
         info['ridge'] = (x, x + w - 1, y0 - 1)
         if flat_rail and detail:
             for xx in range(x - 1, x + w + 1, 3):
-                vl(lay, xx, y0 - 4, y0 - 2, mix('s4', 'n7', 0.3))
-            hl(lay, x - 1, x + w, y0 - 4, mix('s3', 'n6', 0.3))
+                vl(lay, xx, y0 - 4, y0 - 2, 's3')
+            hl(lay, x - 1, x + w, y0 - 4, 's2')
         if gut:
             gutter_line(lay, x - 1, x + w, y0 + 1, rnd, detail > 0, pipe_x=x + 1, pipe_to=base - 1, thick=1)
     elif roof == 'mansard':

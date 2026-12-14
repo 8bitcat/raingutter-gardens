@@ -46,22 +46,22 @@ def cloud_piece(piece, puff):
             ins = lambda dx, dy: inside(piece, x + dx, y + dy, puff)
             bot = not ins(0, 2)
             if not ins(-1, -1) or not ins(0, -1):
-                c = 'n1' if not ins(-1, -1) and not ins(0, -1) else 'n2'
+                c = '#fffaf0' if not ins(-1, -1) and not ins(0, -1) else '#fff8ec'
             elif not ins(-1, -2) or not ins(0, -2) or not ins(-2, -1):
-                c = 'n2'
+                c = '#fff8ec'
             else:
-                c = 'n3'
+                c = '#f0ece4'
             if not ins(0, 1):
-                c = 'n5'
+                c = '#8cb0c0'
             elif bot:
-                c = 'n4'
-            elif not ins(0, 3) and c == 'n3':
-                c = 'n4' if (x + y) % 2 == 0 else 'n3'
-            elif not ins(0, 4) and c == 'n3' and (x % 4 == 0 and y % 2 == 0):
-                c = 'n4'
+                c = '#c4d4dc'
+            elif not ins(0, 3) and c == '#f0ece4':
+                c = '#c4d4dc' if (x + y) % 2 == 0 else '#f0ece4'
+            elif not ins(0, 4) and c == '#f0ece4' and (x % 4 == 0 and y % 2 == 0):
+                c = '#c4d4dc'
             # högerkantens skugga
-            if c == 'n3' and (not ins(1, 0) or not ins(2, 0)) and piece == 'r':
-                c = 'n4'
+            if c == '#f0ece4' and (not ins(1, 0) or not ins(2, 0)) and piece == 'r':
+                c = '#c4d4dc'
             px(im, x, y, c)
     # kontur bara mot genomskinligt (inte mot grannstycket)
     src = im.copy(); a = src.load(); o = im.load()

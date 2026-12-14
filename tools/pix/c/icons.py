@@ -24,11 +24,11 @@ LEG = {
     '@': 'o1', '$': 'o2', '+': 'white',
 }
 RAMP = {
-    'navy': ('n4', 'n5', 'n6'), 'green': ('g2', 'g3', 'g4'), 'red': ('r2', 'r3', 'r4'),
+    'navy': ('e2', 'e3', 'e4'), 'green': ('g2', 'g3', 'g4'), 'red': ('r2', 'r3', 'r4'),
     'gold': ('y2', 'y3', 'y4'), 'copper': ('cu2', 'cu3', 'cu4'), 'water': ('w2', 'w3', 'w4'),
-    'steel': ('s1', 's2', 's3'), 'cream': ('n1', 'n2', 'n3'), 'pink': ('p2', 'p3', 'p4'),
+    'steel': ('s1', 's2', 's3'), 'cream': ('#fff4dc', '#f2e0b8', '#e0c890'), 'pink': ('p2', 'p3', 'p4'),
     'storm': ('n4', 'n5', 'n6'), 'cloud': ('n1', 'n2', 'n3'), 'wood': ('e1', 'e2', 'e3'),
-    'terra': ('t2', 't3', 't4'), 'ice': ('w1', 'w2', 'w3'), 'dark': ('n6', 'n7', 'n8'),
+    'terra': ('t2', 't3', 't4'), 'ice': ('w1', 'w2', 'w3'), 'dark': ('e4', 'e5', 'e6'),
 }
 
 
@@ -105,7 +105,7 @@ def star(size=16, empty=False):
     im = new(size, size)
     cx = n / 2
     if empty:
-        lo, mid, hi_, dk = 'n5', 'n4', 'n3', 'n6'
+        lo, mid, hi_, dk = 'e3', 'e2', 'e1', 'e4'
     else:
         lo, mid, hi_, dk = 'y4', 'y3', 'y2', 'y5'
     for (x, y) in m:
@@ -132,9 +132,9 @@ def star(size=16, empty=False):
         # tom: mörkt «hål» med ljus kant (stjärnan saknas)
         inner = erode(m, 1 if size < 24 else 2)
         for (x, y) in inner:
-            px(im, x + 1, y + 1, 'n6')
+            px(im, x + 1, y + 1, 'e4')
         for (x, y) in edge(inner, 't'):
-            px(im, x + 1, y + 1, 'n7')
+            px(im, x + 1, y + 1, 'e5')
     outline(im, 'ink')
     return im
 

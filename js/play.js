@@ -118,23 +118,29 @@ export function makePlay(G, spec) {
   }
 
   // ---------- rita ----------
+  // markskugga (Drömgården-stilen): platt pixelellips i varm skugga, ritas före det som står på marken
+  function skugga(c, cx, cy, rx, ry) {
+    c.fillStyle = 'rgba(30,26,20,0.26)';
+    for (let dy = -ry; dy <= ry; dy++) { const hw = Math.round(rx * Math.sqrt(Math.max(0, 1 - (dy * dy) / ((ry + 0.5) * (ry + 0.5))))); c.fillRect(Math.round(cx - hw), Math.round(cy + dy), hw * 2, 1); }
+  }
   function drawBg(c, Lo) {
     const W = Lo.W, H = Lo.H;
     const sky = spr('sky');
-    if (sky) { for (let x = 0; x < W; x += sky.w) c.drawImage(sky.img, 0, 0, sky.w, sky.h, x, 0, sky.w, Math.max(H, sky.h)); }
-    else { const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#2b4257'); g.addColorStop(1, '#8aa9bd'); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+    // himlen i naturlig storlek (aldrig sträckt), nederkanten mot taket; ovanför fylls med översta tonen
+    if (sky) { const sy = Lo.roofY - sky.h; if (sy > 0) { c.fillStyle = '#86bcd8'; c.fillRect(0, 0, W, sy); } for (let x = 0; x < W; x += sky.w) draw(c, 'sky', x, sy); }
+    else { const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#364e68'); g.addColorStop(1, '#8cb0c0'); c.fillStyle = g; c.fillRect(0, 0, W, H); }
     const far = spr('city_far'), near = spr('city_near');
     if (far) for (let x = -((time * 2) % far.w); x < W; x += far.w) draw(c, 'city_far', x, Lo.roofY - far.h - 40);
     if (near) for (let x = -((time * 4) % near.w) - 30; x < W; x += near.w) draw(c, 'city_near', x, Lo.roofY - near.h + 10);
     // staden tonas ner bakom spelplanen, så att bitarna och vattnet syns tydligt mot den
-    c.fillStyle = 'rgba(22,31,42,0.5)'; c.fillRect(0, Lo.roofY - 120, W, 120);
-    c.fillStyle = 'rgba(22,31,42,0.25)'; c.fillRect(0, Lo.by - 10, W, Lo.roofY - 120 - Lo.by + 10);
+    c.fillStyle = 'rgba(255,248,236,0.38)'; c.fillRect(0, Lo.roofY - 120, W, 120);
+    c.fillStyle = 'rgba(255,248,236,0.2)'; c.fillRect(0, Lo.by - 10, W, Lo.roofY - 120 - Lo.by + 10);
     // taket under krukorna
     const ry = Lo.roofY;
-    c.fillStyle = '#682d27'; c.fillRect(0, ry, W, H - ry);
-    for (let x = Lo.bx - TS * 3; x < W + TS; x += TS) { const tx = Math.floor((x - Lo.bx) / TS); draw(c, (tx & 3) === 1 ? 'roof_b' : 'roof_a', x, ry) || (c.fillStyle = (tx & 1) ? '#c0614a' : '#934335', c.fillRect(x, ry, TS, TS)); }
+    c.fillStyle = '#762a2a'; c.fillRect(0, ry, W, H - ry);
+    for (let x = Lo.bx - TS * 3; x < W + TS; x += TS) { const tx = Math.floor((x - Lo.bx) / TS); draw(c, (tx & 3) === 1 ? 'roof_b' : 'roof_a', x, ry) || (c.fillStyle = (tx & 1) ? '#c8503e' : '#a03a32', c.fillRect(x, ry, TS, TS)); }
     for (let y = ry + TS; y < H; y += TS) for (let x = Lo.bx - TS * 3; x < W + TS; x += TS) draw(c, 'roof_a', x, y);
-    c.fillStyle = 'rgba(22,31,42,0.35)'; c.fillRect(0, ry + TS, W, H - ry - TS);
+    c.fillStyle = 'rgba(30,26,20,0.12)'; c.fillRect(0, ry + TS, W, H - ry - TS);
   }
 
   function drawPiece(c, p, i, x, y) {
@@ -194,11 +200,12 @@ export function makePlay(G, spec) {
           if (!draw(c, 'gcan', x, y, full ? 4 : Math.min(3, Math.floor(f * 4)))) { c.fillStyle = C.gold; c.fillRect(x + 2, y + 6, 12, 10); }
           if (full) draw(c, 'can_shine', x, y, Math.floor(time * 8));
         } else {
+          skugga(c, x + 8, y + TS - 1, 7, 2);
           const nm = 'plant_' + g.kind;
           let fr = 0;
           if (full) { const el = time - (fullT[k] ?? -9); fr = el < 0.3 ? 4 + Math.min(2, Math.floor(el * 10)) : 7 + Math.floor(time * 5 + k) % 4; }
           else if (g.n > 0) fr = 1 + Math.min(2, Math.floor(f * 3));
-          if (!draw(c, nm, x, y - TS, fr)) { c.fillStyle = '#c0614a'; c.fillRect(x + 1, y + 4, 14, 12); c.fillStyle = full ? C.sun : g.n ? C.green : '#94683f'; c.fillRect(x + 5, y - 8, 6, 12); }
+          if (!draw(c, nm, x, y - TS, fr)) { c.fillStyle = '#c8503e'; c.fillRect(x + 1, y + 4, 14, 12); c.fillStyle = full ? C.sun : g.n ? C.green : '#a46a3a'; c.fillRect(x + 5, y - 8, 6, 12); }
         }
         // vatten kvar att ge
         const s = full ? '✓' : `${g.n}/${g.need}`;
@@ -208,7 +215,7 @@ export function makePlay(G, spec) {
       if (P.cloud) {
         const x0 = bx + P.cloud.x0 * TS - 8, x1 = bx + P.cloud.x1 * TS + 8, cy = by - 6 + Math.round(Math.sin(time * 1.5) * 1), fr = Math.floor(time * 2) % 2;
         if (spr('cloud_m')) { draw(c, 'cloud_l', x0, cy, fr); for (let x = x0 + 16; x < x1; x += 16) draw(c, 'cloud_m', x, cy, fr); draw(c, 'cloud_r', x1, cy, fr); }
-        else { c.fillStyle = '#b4cad6'; c.fillRect(x0, cy + 4, x1 - x0 + 16, 12); }
+        else { c.fillStyle = '#a8d4e0'; c.fillRect(x0, cy + 4, x1 - x0 + 16, 12); }
         const face = phase === 'setup' ? 0 : phase === 'rain' ? 1 : phase === 'bloom' ? 2 : 3;
         draw(c, 'cloud_face', Math.round((x0 + x1 + 16) / 2) - 8, cy + 5, face);
       }
@@ -216,7 +223,7 @@ export function makePlay(G, spec) {
       if (sim) {
         // varje droppe ritas som en klump på 4×4 med ett kort blekt spår, så att vattnet syns som en ström
         // (simuleringen räknar i celler på 2×2; bara utseendet är större)
-        c.globalAlpha = 0.4; c.fillStyle = '#7cc4ee';
+        c.globalAlpha = 0.4; c.fillStyle = '#6cc4e4';
         for (const d of sim.drops) for (const [hx, hy] of d._h || []) c.fillRect(hx, hy, 2, 2);
         c.globalAlpha = 1;
         for (const d of sim.drops) {
@@ -224,13 +231,13 @@ export function makePlay(G, spec) {
           const h = d._h || (d._h = []);
           if (!h.length || h[h.length - 1][0] !== x || h[h.length - 1][1] !== y) { h.push([x, y]); if (h.length > 4) h.shift(); }
           if (d.vy > 1) {   // faller: avlång droppe
-            c.fillStyle = '#2f78b8'; c.fillRect(x, y - 3, 2, 6); c.fillRect(x - 1, y, 4, 2);
-            c.fillStyle = '#62b4e6'; c.fillRect(x, y - 2, 2, 3);
-            c.fillStyle = '#e8f8ff'; c.fillRect(x, y - 2, 1, 1);
+            c.fillStyle = '#2a70b0'; c.fillRect(x, y - 3, 2, 6); c.fillRect(x - 1, y, 4, 2);
+            c.fillStyle = '#6cc4e4'; c.fillRect(x, y - 2, 2, 3);
+            c.fillStyle = '#e4f8fc'; c.fillRect(x, y - 2, 1, 1);
           } else {          // rinner: rund klump
-            c.fillStyle = '#2f78b8'; c.fillRect(x - 1, y - 1, 4, 3); c.fillRect(x, y - 2, 2, 5);
-            c.fillStyle = '#4fa6e3'; c.fillRect(x - 1, y - 1, 4, 2); c.fillRect(x, y - 2, 2, 3);
-            c.fillStyle = '#e8f8ff'; c.fillRect(x, y - 1, 1, 1);
+            c.fillStyle = '#2a70b0'; c.fillRect(x - 1, y - 1, 4, 3); c.fillRect(x, y - 2, 2, 5);
+            c.fillStyle = '#3e9ad0'; c.fillRect(x - 1, y - 1, 4, 2); c.fillRect(x, y - 2, 2, 3);
+            c.fillStyle = '#e4f8fc'; c.fillRect(x, y - 1, 1, 1);
           }
         }
       }
@@ -242,6 +249,7 @@ export function makePlay(G, spec) {
       // Wren på taket
       const wx = Math.max(10, bx - 12), wy = Lo.roofY + 3;
       const wm = phase === 'bloom' ? 'cheer' : phase === 'rain' ? 'umbrella' : 'idle';
+      skugga(c, wx, wy - 1, 6, 2);
       drawFoot(c, 'wren', wx, wy, animFrame('wren', wm, time));
       // regnet över allt
       // (före skuren bara ett tunt duggregn, så att det syns att knappen släpper det riktiga regnet)
@@ -251,7 +259,7 @@ export function makePlay(G, spec) {
       if (phase === 'bloom') {
         const el = time - phaseT;
         const rb = spr('rainbow'); if (rb) { c.globalAlpha = Math.min(1, el * 2); draw(c, 'rainbow', W / 2 - rb.w / 2, by + 10); c.globalAlpha = 1; }
-        for (const p of petals) { p.y += p.vy * dt; p.x += (p.vx + Math.sin(time * 2 + p.ph) * 12) * dt; draw(c, p.s, p.x, p.y, Math.floor(time * 6 + p.ph)) || (c.fillStyle = p.s === 'petal_p' ? '#f9b3c8' : C.sun, c.fillRect(p.x, p.y, 2, 2)); }
+        for (const p of petals) { p.y += p.vy * dt; p.x += (p.vx + Math.sin(time * 2 + p.ph) * 12) * dt; draw(c, p.s, p.x, p.y, Math.floor(time * 6 + p.ph)) || (c.fillStyle = p.s === 'petal_p' ? '#ffb8cc' : C.sun, c.fillRect(p.x, p.y, 2, 2)); }
         if (el > 1.8 && result) { phase = 'won'; G.onWin(result); }
       }
       if (phase === 'fail' && time - phaseT > 0.9 && !G.menus.open) { phase = 'failed'; G.menus.show('lose', result); }
@@ -261,7 +269,7 @@ export function makePlay(G, spec) {
       roundButton(c, 4, y0, 'pause', () => G.menus.show('pause'), { sound: 'open' });
       const title = daily ? t('Dagens skur') : t(kv.name), sub = daily ? `#${spec.daily + 1}` : t('Tak {0}', spec.index + 1);
       const wT = Math.max(tw(title, 'med'), tw(sub, 'small')) + 18;
-      nine(c, 'panel_wood', (W - wT) >> 1, y0, wT, 24, (cc, X, Y, W2, H2) => { cc.fillStyle = '#d07a45'; cc.fillRect(X, Y, W2, H2); });
+      nine(c, 'panel_wood', (W - wT) >> 1, y0, wT, 24, (cc, X, Y, W2, H2) => { cc.fillStyle = '#d87a40'; cc.fillRect(X, Y, W2, H2); });
       text(c, title, W / 2, y0 + 4, { align: 'center', color: C.paper, shadow: C.warm });
       text(c, sub, W / 2, y0 + 15, { font: 'small', align: 'center', color: C.cream2 });
       roundButton(c, W - 28, y0, 'hint', () => hint(), { badge: save.hints, sound: false });
@@ -321,13 +329,13 @@ export function makePlay(G, spec) {
 const ARROW = ['..#####..', '..#ooo#..', '..#ooo#..', '..#ooo#..', '###ooo###', '#ooooooo#', '.#ooooo#.', '..#ooo#..', '...#o#...', '....#....'];
 function drawArrow(c, x, y) {
   const x0 = Math.round(x) - 9, y0 = Math.round(y) - ARROW.length * 2;   // varje punkt 2×2
-  ARROW.forEach((row, j) => { for (let i = 0; i < row.length; i++) { const ch = row[i]; if (ch === '.') continue; c.fillStyle = ch === '#' ? C.ink : j < 5 ? C.sun : '#f0b43c'; c.fillRect(x0 + i * 2, y0 + j * 2, 2, 2); } });
+  ARROW.forEach((row, j) => { for (let i = 0; i < row.length; i++) { const ch = row[i]; if (ch === '.') continue; c.fillStyle = ch === '#' ? C.ink : j < 5 ? C.sun : '#d8a030'; c.fillRect(x0 + i * 2, y0 + j * 2, 2, 2); } });
 }
 
 const FB = new Map();
 // reserv när grafiken inte finns (prov utan bilder): rutans celler i enkla färger
 function fallbackTile(c, t, s, x, y) {
-  const col = { '#': '#934335', '^': '#c0614a', '=': '#938f87', '\\': '#c0614a', '/': '#c0614a', G: '#a3542f', g: '#a3542f', gutter: '#d07a45', leafL: '#5f9a56', leafR: '#5f9a56', hatch: '#9c7148', spout: '#4f9886' }[t] || '#888';
+  const col = { '#': '#a03a32', '^': '#c8503e', '=': '#8a8278', '\\': '#c8503e', '/': '#c8503e', G: '#a4542e', g: '#a4542e', gutter: '#d87a40', leafL: '#67a63e', leafR: '#67a63e', hatch: '#a46a3a', spout: '#56a088' }[t] || '#888';
   // samma geometri som simuleringen: rita fasta celler
   const k = t + s;
   let tmp = FB.get(k);

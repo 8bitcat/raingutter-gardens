@@ -46,24 +46,19 @@ def snap(im, cx, cy):
 
 # ---------------------------------------------------------------- paneler
 def panel_paper():
-    """Dimvit emaljskylt med marinblå kant och skruvar i hörnen (32×32 / 10)."""
+    """Pergament (Drömgården-stilen): 1 px mörkbrun kant, ljus överkant, mörk underkant, små hörnprydnader (32×32 / 10)."""
     w = hh = 32
-    im = rounded_panel(w, hh, 4, [(0, 'ink'), (1, 'n6'), (2, 'n7'), (3, 'n2'), (4, 'n1')])
-    # emaljen: ljus kant upptill/vänster på den blå ramen, mörkare nedtill/höger
+    im = rounded_panel(w, hh, 3, [(0, 'ink'), (1, '#9c7a48'), (2, '#fff4dc')])
     for x in range(3, w - 3):
-        px(im, x, 1, 'n5')
+        px(im, x, 2, '#fffaf0')            # ljus överkant
+        px(im, x, hh - 3, '#e0c890')       # mörk underkant
+        px(im, x, hh - 2, '#c8a468')
     for y in range(3, hh - 3):
-        px(im, 1, y, 'n5')
-    for x in range(3, w - 3):
-        px(im, x, hh - 2, 'n8')
-    for y in range(3, hh - 3):
-        px(im, w - 2, y, 'n8')
-    # fältet: skugga under den övre kanten, ljus kant nedtill (lite upphöjd emalj)
-    for x in range(4, w - 4):
-        px(im, x, 4, 'n2')
-    # skruvar i hörnen
-    for (x, y) in ((4, 4), (w - 7, 4), (4, hh - 7), (w - 7, hh - 7)):
-        screw(im, x, y)
+        px(im, 2, y, '#fffaf0'); px(im, w - 3, y, '#f2e0b8')
+    # hörnprydnader: små vinklar i guldbrunt 4 px in
+    for (x, y, sx, sy) in ((5, 5, 1, 1), (w - 6, 5, -1, 1), (5, hh - 7, 1, -1), (w - 6, hh - 7, -1, -1)):
+        px(im, x, y, '#c8a468'); px(im, x + sx, y, '#c8a468'); px(im, x, y + sy, '#c8a468')
+        px(im, x + sx, y + sy, '#e0c890')
     return im
 
 
@@ -143,8 +138,8 @@ def panel_glass():
         im.putpixel((x, y), alpha('n1', 200))
     # glansstreck uppe till vänster
     for k in range(4):
-        im.putpixel((4 + k, 5 - k if k < 3 else 2), alpha('white', 220))
-    im.putpixel((4, 6), alpha('white', 220))
+        im.putpixel((4 + k, 5 - k if k < 3 else 2), alpha('#fffaf0', 220))
+    im.putpixel((4, 6), alpha('#fffaf0', 220))
     # droppar (opaka) i hörnen
     for (x, y) in ((w - 6, 4), (4, hh - 7), (w - 5, hh - 6)):
         px(im, x, y, 'w1'); px(im, x, y + 1, 'w3'); px(im, x + 1, y + 1, 'w4')
@@ -155,22 +150,22 @@ def panel_glass():
 def panel_dark():
     """Marinblå emaljskylt med ljus kantlinje (24×24 / 8)."""
     w = hh = 24
-    im = rounded_panel(w, hh, 3, [(0, 'ink2'), (1, 'n7')])
+    im = rounded_panel(w, hh, 3, [(0, 'ink'), (1, 'e4')])
     for x in range(2, w - 2):
-        px(im, x, 1, 'n6'); px(im, x, hh - 2, 'n8')
+        px(im, x, 1, 'e3'); px(im, x, hh - 2, 'e5')
     for y in range(2, hh - 2):
-        px(im, 1, y, 'n6'); px(im, w - 2, y, 'n8')
+        px(im, 1, y, 'e3'); px(im, w - 2, y, 'e5')
     # ljus kantlinje 3 px in
-    paint(im, ring(rmask(3, 3, w - 6, hh - 6, 2)), 'n4')
-    paint(im, {(x, 3) for x in range(5, w - 5)}, 'n3')
+    paint(im, ring(rmask(3, 3, w - 6, hh - 6, 2)), '#c8a468')
+    paint(im, {(x, 3) for x in range(5, w - 5)}, '#e0c890')
     return im
 
 
 def panel_note():
     """Sida ur Wrens anteckningsblock: rutat papper, perforerad överkant, en vattenfläck (32×32 / 10, kaklas)."""
     w = hh = 32
-    im = rounded_panel(w, hh, 2, [(0, 'ink'), (1, 'n1')])
-    grid_c = mix('n1', 'n3', 0.45)
+    im = rounded_panel(w, hh, 2, [(0, 'ink'), (1, '#fff4dc')])
+    grid_c = mix('#fff4dc', '#e0c890', 0.45)
     # rutor med perioden 4
     for y in range(5, hh - 2):
         for x in range(2, w - 2):
@@ -178,15 +173,15 @@ def panel_note():
                 px(im, x, y, grid_c)
     # överkant: blockets perforering
     for x in range(1, w - 1):
-        px(im, x, 1, 'n2'); px(im, x, 2, 'n2'); px(im, x, 3, 'n1'); px(im, x, 4, 'n3')
+        px(im, x, 1, '#f2e0b8'); px(im, x, 2, '#f2e0b8'); px(im, x, 3, '#fff4dc'); px(im, x, 4, '#e0c890')
     for x in range(2, w - 2):
         if x % 4 == 3:
-            px(im, x, 2, 'n5')
+            px(im, x, 2, '#9c7a48')
     # skugga nedtill/höger (papperets tjocklek)
     for x in range(2, w - 1):
-        px(im, x, hh - 2, 'n2')
+        px(im, x, hh - 2, '#f2e0b8')
     for y in range(5, hh - 2):
-        px(im, w - 2, y, 'n2')
+        px(im, w - 2, y, '#f2e0b8')
     # vattenfläck i nedre högra hörnet (ring av torkat vatten)
     st = circle(w - 5.5, hh - 5.5, 3.5)       # helt inom hörnet (kaklas inte)
     for (x, y) in st:
@@ -195,22 +190,22 @@ def panel_note():
             im.putpixel((x, y), mix(c, 'w2', 0.18))
     for (x, y) in ring(st):
         if (x, y) in ring(st) and im.getpixel((x, y))[3]:
-            im.putpixel((x, y), mix('n1', 'w3', 0.35))
+            im.putpixel((x, y), mix('#fff4dc', 'w3', 0.35))
     # röd marginallinje till vänster
     for y in range(5, hh - 2):
-        px(im, 6, y, mix('n1', 'r2', 0.55))
+        px(im, 6, y, mix('#fff4dc', 'r2', 0.55))
     return im
 
 
 def bubble():
     """Pratbubbla: dimvit, mörk kontur (24×24 / 8)."""
     w = hh = 24
-    im = rounded_panel(w, hh, 5, [(0, 'ink'), (1, 'n1')])
+    im = rounded_panel(w, hh, 5, [(0, 'ink'), (1, '#fff4dc')])
     for x in range(3, w - 3):
-        px(im, x, hh - 2, 'n2')
+        px(im, x, hh - 2, '#f2e0b8')
     for y in range(4, hh - 4):
-        px(im, w - 2, y, 'n2')
-    px(im, 3, 3, 'white'); px(im, 4, 2, 'white'); px(im, 2, 4, 'white')
+        px(im, w - 2, y, '#f2e0b8')
+    px(im, 3, 3, '#fffaf0'); px(im, 4, 2, '#fffaf0'); px(im, 2, 4, '#fffaf0')
     return im
 
 
@@ -223,7 +218,7 @@ def bubble_tail():
             'k12k....',
             'k1k.....',
             'kk......']
-    leg = {'k': 'ink', '1': 'n1', '2': 'n2'}
+    leg = {'k': 'ink', '1': '#fff4dc', '2': '#f2e0b8'}
     for j, r in enumerate(rows):
         for i, ch in enumerate(r):
             if ch != '.':
@@ -234,10 +229,10 @@ def bubble_tail():
 # ---------------------------------------------------------------- knappar
 BTN = {   # (glans, yta, nedre yta, sida, sida mörk, kontur)
     'yellow': ('y1', 'y3', 'y4', 'y5', 'y6', 'ink'),
-    'blue': ('n4', 'n5', 'n6', 'n7', 'n8', 'ink2'),
+    'blue': ('e1', 'e2', 'e3', 'e4', 'e5', 'ink'),   # trä (Drömgårdens band och skyltar)
     'green': ('g2', 'g3', 'g4', 'g5', 'g6', 'ink'),
     'terra': ('r2', 'r3', 'r4', 'r5', 'inkwarm', 'ink'),
-    'cream': ('n1', 'n2', 'n3', 'n4', 'n5', 'ink'),
+    'cream': ('#fff4dc', '#f2e0b8', '#e0c890', '#c8a468', '#9c7a48', 'ink'),
 }
 
 
@@ -270,7 +265,7 @@ def button(kind, down=False):
     # liten glansprick i övre vänstra hörnet
     px(im, 3, t + 2, hi); px(im, 4, t + 2, hi)
     if kind == 'cream':
-        px(im, 3, t + 2, 'white')
+        px(im, 3, t + 2, '#fffaf0')
     # konturen mellan yta och sida
     for x in range(1, w - 1):
         if im.getpixel((x, t + fh))[3]:
@@ -298,12 +293,12 @@ def btn_round(down=False):
         if (x - 12) + (y - cy) < -2:
             px(im, x, y, 'cu1')
     inner = erode(face, 2)
-    paint(im, inner, 'n1')
+    paint(im, inner, '#fff4dc')
     for (x, y) in inner:
         if (x - 12) + (y - cy) > 6:
-            px(im, x, y, 'n2')
+            px(im, x, y, '#f2e0b8')
     for (x, y) in edge(inner, 't') | edge(inner, 'l'):
-        px(im, x, y, 'n3')     # liten skugga under kanten
+        px(im, x, y, '#e0c890')     # liten skugga under kanten
     if not down:
         for (x, y) in side - face:
             if (x, y - 1) in face:
@@ -322,10 +317,10 @@ def badge():
         elif (x - 6) + (y - 6) > 4:
             px(im, x, y, 'cu4')
     inner = erode(m, 1)
-    paint(im, inner, 'n1')
+    paint(im, inner, '#fff4dc')
     for (x, y) in inner:
         if (x - 6) + (y - 6) > 3:
-            px(im, x, y, 'n2')
+            px(im, x, y, '#f2e0b8')
     im2 = new(12, 12)
     im2.alpha_composite(im)
     # kontur
@@ -362,7 +357,7 @@ def bar_bg():
             'k4444444444k',
             'k1111111111k',
             '.kkkkkkkkkk.']
-    leg = {'k': 'ink', '1': 'n1', '2': 'n2', '3': 'n3', '4': 'n4'}
+    leg = {'k': 'ink', '1': '#fff4dc', '2': '#f2e0b8', '3': '#e0c890', '4': '#c8a468'}
     im = new(12, 8)
     for j, r in enumerate(rows):
         for i, ch in enumerate(r):
@@ -391,7 +386,7 @@ def bar_fill():
 
 
 # ---------------------------------------------------------------- dagens gåva
-def envelope(im, x, y, w, hh, paper='n2', paper_hi='n1', fold='n4', seal='r3', stamp=True, gold=False):
+def envelope(im, x, y, w, hh, paper='#f2e0b8', paper_hi='#fff4dc', fold='#c8a468', seal='r3', stamp=True, gold=False):
     m = rmask(x, y, w, hh, 1)
     paint(im, m, 'ink')
     inner = rmask(x + 1, y + 1, w - 2, hh - 2, 0)
@@ -422,10 +417,10 @@ def envelope(im, x, y, w, hh, paper='n2', paper_hi='n1', fold='n4', seal='r3', s
     if stamp:
         # frimärke uppe till höger med en regndroppe
         sx, sy2 = x + w - 7, y + 2
-        rect(im, sx, sy2, 5, 6, 'n1')
+        rect(im, sx, sy2, 5, 6, '#fff4dc')
         for i in range(5):
             if i % 2 == 0:
-                px(im, sx + i, sy2 - 0, 'n3'); px(im, sx + i, sy2 + 5, 'n3')
+                px(im, sx + i, sy2 - 0, '#e0c890'); px(im, sx + i, sy2 + 5, '#e0c890')
         px(im, sx + 2, sy2 + 1, 'w3'); px(im, sx + 1, sy2 + 2, 'w3'); px(im, sx + 2, sy2 + 2, 'w2')
         px(im, sx + 3, sy2 + 2, 'w4'); px(im, sx + 1, sy2 + 3, 'w4'); px(im, sx + 2, sy2 + 3, 'w4'); px(im, sx + 3, sy2 + 3, 'w5')
         if gold:
@@ -438,7 +433,7 @@ def card(kind):
     dagens text. kind: normal | today (lyser, gul kant) | taken (blekt med bock) | big (dag 7, guldkant)."""
     w, hh = 30, 40
     if kind == 'today':
-        im = rounded_panel(w, hh, 4, [(0, 'ink'), (1, 'y3'), (2, 'y2'), (3, 'y1'), (4, 'n1')])
+        im = rounded_panel(w, hh, 4, [(0, 'ink'), (1, 'y3'), (2, 'y2'), (3, 'y1'), (4, '#fff4dc')])
         for x in range(4, w - 4):
             px(im, x, hh - 2, 'y4')
         for y in range(4, hh - 4):
@@ -450,22 +445,22 @@ def card(kind):
         for y in range(4, hh - 4):
             px(im, 1, y, 'y2'); px(im, w - 2, y, 'y5')
     else:
-        im = rounded_panel(w, hh, 4, [(0, 'ink'), (1, 'n6'), (2, 'n7'), (3, 'n1')])
+        im = rounded_panel(w, hh, 4, [(0, 'ink'), (1, 'e3'), (2, 'e4'), (3, '#fff4dc')])
         for x in range(3, w - 3):
-            px(im, x, 1, 'n5'); px(im, x, hh - 2, 'n8')
+            px(im, x, 1, '#9c7a48'); px(im, x, hh - 2, 'e5')
         for y in range(3, hh - 3):
-            px(im, 1, y, 'n5'); px(im, w - 2, y, 'n8')
+            px(im, 1, y, '#9c7a48'); px(im, w - 2, y, 'e5')
         for x in range(4, w - 4):
-            px(im, x, 3, 'n2')
+            px(im, x, 3, '#f2e0b8')
     if kind == 'big':
         envelope(im, 5, 6, 20, 15, paper='y2', paper_hi='y1', fold='y4', seal='r3', stamp=True, gold=True)
         # små stjärnglitter
         for (x, y) in ((4, 24), (25, 5), (24, 23)):
-            px(im, x, y, 'white'); px(im, x - 1, y, 'y2'); px(im, x + 1, y, 'y2'); px(im, x, y - 1, 'y2'); px(im, x, y + 1, 'y2')
+            px(im, x, y, '#fffaf0'); px(im, x - 1, y, 'y2'); px(im, x + 1, y, 'y2'); px(im, x, y - 1, 'y2'); px(im, x, y + 1, 'y2')
     else:
         envelope(im, 5, 6, 20, 15)
     # linje för texten
-    lc = {'normal': 'n2', 'today': 'y2', 'taken': 'n2', 'big': 'y2'}[kind]
+    lc = {'normal': '#f2e0b8', 'today': 'y2', 'taken': '#f2e0b8', 'big': 'y2'}[kind]
     for x in range(6, w - 6):
         px(im, x, 25, lc)
     if kind == 'taken':
@@ -475,7 +470,7 @@ def card(kind):
             for x in range(w):
                 c = p[x, y]
                 if c[3]:
-                    p[x, y] = mix(c, 'n2', 0.5)
+                    p[x, y] = mix(c, '#f2e0b8', 0.5)
         # bock över kuvertet
         chk = ['..........kk',
                '.........kgk',
@@ -541,22 +536,22 @@ def tab(sel):
     im = new(w, hh)
     if sel:
         paint(im, rmask(0, 0, w, hh, (4, 4, 0, 0)), 'ink')
-        paint(im, rmask(1, 1, w - 2, hh - 1, (3, 3, 0, 0)), 'n6')
-        paint(im, rmask(2, 2, w - 4, hh - 2, (2, 2, 0, 0)), 'n7')
-        paint(im, rmask(3, 3, w - 6, hh - 3, (1, 1, 0, 0)), 'n1')
+        paint(im, rmask(1, 1, w - 2, hh - 1, (3, 3, 0, 0)), 'e3')
+        paint(im, rmask(2, 2, w - 4, hh - 2, (2, 2, 0, 0)), 'e4')
+        paint(im, rmask(3, 3, w - 6, hh - 3, (1, 1, 0, 0)), '#fff4dc')
         for x in range(4, w - 4):
-            px(im, x, 1, 'n5'); px(im, x, 3, 'n2')
+            px(im, x, 1, '#9c7a48'); px(im, x, 3, '#f2e0b8')
         for y in range(3, hh):
-            px(im, 1, y, 'n5'); px(im, w - 2, y, 'n8')
+            px(im, 1, y, '#9c7a48'); px(im, w - 2, y, 'e5')
     else:
         paint(im, rmask(0, 2, w, hh - 2, (4, 4, 0, 0)), 'ink')
-        paint(im, rmask(1, 3, w - 2, hh - 4, (3, 3, 0, 0)), 'n3')
+        paint(im, rmask(1, 3, w - 2, hh - 4, (3, 3, 0, 0)), '#e0c890')
         for x in range(4, w - 4):
-            px(im, x, 3, 'n2')
+            px(im, x, 3, '#f2e0b8')
         for y in range(5, hh - 1):
-            px(im, 1, y, 'n2'); px(im, w - 2, y, 'n4')
+            px(im, 1, y, '#f2e0b8'); px(im, w - 2, y, '#c8a468')
         for x in range(1, w - 1):
-            px(im, x, hh - 2, 'n4')
+            px(im, x, hh - 2, '#c8a468')
     return im
 
 

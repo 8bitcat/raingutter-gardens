@@ -87,27 +87,27 @@ def draw_path(im, pts, L, style, nodes):
             for xx in range(nx - 13, nx + 14):
                 d = ((xx - nx) / 13.0) ** 2 + ((yy - ny + 0.5) / 3.2) ** 2
                 if d < 1:
-                    tint(im, xx, yy, 'ink2', 0.38 * (1 - d * 0.6))
+                    tint(im, xx, yy, '#1e1a14', 0.2 * (1 - d * 0.6))
 
 
 # ---------------------------------------------------------------- kvarteren
 THEMES = {
-    'k1': dict(sky=['n7', 'n6', mix('n5', 'o3', 0.25)], walls=['brick', 'cream', 'ochre', 'brick', 'rose', 'stone'],
+    'k1': dict(sky=['#86bcd8', '#acd4e8', '#e6f2f2'], walls=['brick', 'cream', 'ochre', 'brick', 'rose', 'stone'],
                roofs=['copper', 'tile', 'tile', 'copper', 'dark'], roof_k=['gable', 'gable', 'hip', 'gable', 'mansard'],
-               wsc=(12, 18), path='cobble', ground=mix('n8', 'ink2', 0.3)),
-    'k2': dict(sky=['n7', mix('n6', 'v4', 0.3), mix('n5', 'v3', 0.3)], walls=['green', 'cream', 'stone', 'green', 'wood'],
+               wsc=(12, 18), path='cobble', ground=col('s3')),
+    'k2': dict(sky=['#8cc4d4', '#b0dcd8', '#e4f2e8'], walls=['green', 'cream', 'stone', 'green', 'wood'],
                roofs=['moss', 'copper', 'tile', 'moss', 'slate'], roof_k=['hip', 'mansard', 'gable', 'hip', 'flat'],
-               wsc=(16, 24), path='leaf', ground=mix('g6', 'n8', 0.6)),
-    'k3': dict(sky=['n7', 'n6', mix('n5', 'e3', 0.25)], walls=['wood', 'wood', 'cream', 'brick', 'ochre'],
+               wsc=(16, 24), path='leaf', ground=col('g5')),
+    'k3': dict(sky=['#90c0d8', '#b8d8e4', '#f4ecdc'], walls=['wood', 'wood', 'cream', 'brick', 'ochre'],
                roofs=['tile', 'dark', 'slate', 'tile', 'tile'], roof_k=['gable', 'hip', 'gable', 'flat', 'gable'],
-               wsc=(14, 22), path='plank', ground=mix('e6', 'n8', 0.5)),
-    'k4': dict(sky=['n7', 'n6', mix('n5', 'o2', 0.25)], walls=['blue', 'cream', 'rose', 'stone', 'ochre', 'brick'],
+               wsc=(14, 22), path='plank', ground=col('e4')),
+    'k4': dict(sky=['#86bcd8', '#acd4e8', '#fff0d0'], walls=['blue', 'cream', 'rose', 'stone', 'ochre', 'brick'],
                roofs=['slate', 'tile', 'copper', 'slate', 'tile'], roof_k=['hip', 'mansard', 'gable', 'hip', 'flat'],
-               wsc=(16, 24), path='square', ground=mix('n8', 'ink2', 0.3)),
-    'storm': dict(sky=[mix('l4', 'n8', 0.55), mix('l4', 'n7', 0.35), mix('l3', 'n6', 0.45)],
+               wsc=(16, 24), path='square', ground=col('s3')),
+    'storm': dict(sky=['#8c7cb4', '#a898c8', '#c8bcdc'],
                   walls=[[mix(c, 'l4', 0.25) for c in T.WALLS[k]] for k in ('blue', 'stone', 'brick', 'green', 'blue')],
                   roofs=['slate', 'copper', 'slate', 'dark', 'slate'], roof_k=['gable', 'hip', 'mansard', 'gable', 'hip'],
-                  wsc=(14, 22), path='storm', ground=mix('l4', 'n8', 0.5)),
+                  wsc=(14, 22), path='storm', ground=mix('l4', 's4', 0.5)),
 }
 
 
@@ -117,7 +117,7 @@ def sky_band(im, th, kid):
     rnd = random.Random(kid.__hash__() & 0xffff if False else len(kid) * 7)
     # avlägsna silhuetter
     x = -4
-    sil = mix(th['sky'][1], 'n8', 0.25)
+    sil = mix(th['sky'][1], 'n4', 0.25)
     while x < W:
         w = rnd.randint(8, 16); hh = rnd.randint(8, 18)
         for yy in range(52 - hh, 72):
@@ -166,7 +166,7 @@ def city_rows(im, th, seed, storm=False, hook=None, avoid=None):
             info = T.house(im, x, base, w, wh, roof, rh, wp, tex, rp, rnd, detail=detail, chim=chim,
                            smoke=4 if rnd.random() < 0.25 else 0, garden_state=gs, lit=0.5,
                            win=(1, 2) if detail == 0 else ((2, 3) if detail == 1 else (3, 4)),
-                           oc=mix('ink', 'n6', hz) if hz > 0.15 else 'ink', hz=hz, hzc=th['sky'][2],
+                           oc='ink', hz=hz, hzc=th['sky'][2],
                            dormers=1 if (roof == 'hip' and w > 20 and rnd.random() < 0.5) else 0, sparse=0.2)
             info['roof'] = roof; info['rh'] = rh; info['sc'] = sc; info['ri'] = ri
             infos.append(info)
@@ -413,7 +413,7 @@ def build_map(kid):
         for x in range(W):
             r, g, b, a = p[x, y]
             if a:
-                m = mix((r, g, b, a), 'n8', 0.2)
+                m = mix((r, g, b, a), 'n4', 0.12)
                 p[x, y] = (m[0], m[1], m[2], a)
     draw_path(im, pts, L, th['path'], nodes)
     rain_over(im, 220 if kid != 'storm' else 320, cfg['seed'], 'n2' if kid != 'storm' else 'l1')
@@ -422,7 +422,7 @@ def build_map(kid):
         p = im.load()
         for y in range(H):
             for x in range(W):
-                tint(im, x, y, 'n8', 0.18)
+                tint(im, x, y, '#1e1a14', 0.1)
     return opaque(im), nodes
 
 

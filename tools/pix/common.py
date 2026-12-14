@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Gemensamma hjälpmedel för pixelgrafiken i Raingutter Gardens (alla tre grafiker importerar den här).
-ÄNDRA INTE filen (den delas) – lägg egna hjälpfunktioner i din egen mapp (tools/pix/a|b|c).
+Ändras bara när hela stilen byts (Drömgården-stilen 2026-12-15) – lägg egna hjälpfunktioner i din egen mapp (tools/pix/a|b|c).
 
     import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
     from common import *
@@ -21,35 +21,36 @@ def h(s, a=255):
 # ---------- paletten (håll dig till den; enstaka mellantoner får läggas till) ----------
 # Konceptets fem färger: #22303f (skiffer/natt), #5b7f99 (regnblått), #dce8ee (dimma), #f2c14e (regnrock), #d9534f (stövlar)
 P = {
-    # konturer (aldrig ren svart)
-    'ink': '#22303f', 'ink2': '#161f2a', 'inkwarm': '#4a2b23', 'inkgreen': '#1f3a2d',
-    # regnblått / skiffer / dimma (himmel, vatten, glas, skuggor)
-    'n1': '#f4f9fb', 'n2': '#dce8ee', 'n3': '#b4cad6', 'n4': '#8aa9bd', 'n5': '#5b7f99', 'n6': '#3f5d78', 'n7': '#2b4257', 'n8': '#22303f',
-    # vatten (droppar, glans)
-    'w1': '#e8f8ff', 'w2': '#a8dcf5', 'w3': '#62b4e6', 'w4': '#3a86c8', 'w5': '#2a5f9e',
-    # regnrock / guld
-    'y1': '#fff3b8', 'y2': '#f9dc7a', 'y3': '#f2c14e', 'y4': '#d99a2b', 'y5': '#a86f1c', 'y6': '#6e4512',
-    # stövlar / rött
-    'r1': '#f6a39c', 'r2': '#ee7b72', 'r3': '#d9534f', 'r4': '#a83a3c', 'r5': '#6e2a2f',
+    # Drömgården-stilen (grafikstilar/dromgarden): varma ramper, kontur #2a1c1e, gräddvitt, gult-grönt.
+    # Nycklarna är desamma som förut så att all ritkod fungerar; värdena är Drömgårdens ramper.
+    'ink': '#2a1c1e', 'ink2': '#1e1416', 'inkwarm': '#52301e', 'inkgreen': '#2c3a20',
+    # himmel, dimma, glas (skiffer + vatten, ljust och varmt överst)
+    'n1': '#fff8ec', 'n2': '#dcecf0', 'n3': '#a8d4e0', 'n4': '#8cb0c0', 'n5': '#6a8ea4', 'n6': '#4e6e86', 'n7': '#364e68', 'n8': '#2a2a3c',
+    # vatten
+    'w1': '#e4f8fc', 'w2': '#a8e4f0', 'w3': '#6cc4e4', 'w4': '#3e9ad0', 'w5': '#2a70b0',
+    # gul (regnrock, guld)
+    'y1': '#fff8c8', 'y2': '#fff0a0', 'y3': '#f6d050', 'y4': '#d8a030', 'y5': '#a87020', 'y6': '#74482c',
+    # röd
+    'r1': '#ffb8a4', 'r2': '#ff9a84', 'r3': '#e8604c', 'r4': '#c23e3a', 'r5': '#8c2636',
     # koppar (rännor, stuprör) och ärg
-    'cu1': '#fbd7ae', 'cu2': '#efa877', 'cu3': '#d07a45', 'cu4': '#a3542f', 'cu5': '#6e3522', 'cu6': '#45231a',
-    'v1': '#b9ead6', 'v2': '#7cc6ab', 'v3': '#4f9886', 'v4': '#336b60',
-    # grönt (blad, plantor)
-    'g1': '#e4f0b4', 'g2': '#b5d97a', 'g3': '#8cbf5f', 'g4': '#5f9a56', 'g5': '#3f7449', 'g6': '#2a4f38',
-    # blom: rosa och gult när taket räddas, lavendel
-    'p1': '#ffe1ea', 'p2': '#f9b3c8', 'p3': '#ea7fa3', 'p4': '#c25580', 'p5': '#8a3a62',
-    'l1': '#e2d6f6', 'l2': '#b9a1e3', 'l3': '#8a6cc4', 'l4': '#5e4791',
-    # tegel och takpannor
-    't1': '#f2b39a', 't2': '#e08a6c', 't3': '#c0614a', 't4': '#934335', 't5': '#682d27', 't6': '#45201d',
-    # trä (luckor, lådor, skyltar)
-    'e1': '#e3c296', 'e2': '#c49a6c', 'e3': '#9c7148', 'e4': '#734f31', 'e5': '#4d3320', 'e6': '#33221a',
-    # sten, skorstenar, plåt
-    's1': '#e3e1da', 's2': '#bdb9b0', 's3': '#938f87', 's4': '#6c6964', 's5': '#4a4845',
-    # hud och hår (Wren)
-    'k1': '#ffe0c4', 'k2': '#f3be98', 'k3': '#d69a78', 'k4': '#a96d55', 'h1': '#c9773e', 'h2': '#9c5530', 'h3': '#6b3722',
-    # fönsterljus (varmt) och jord
-    'o1': '#fff1c2', 'o2': '#ffd27a', 'o3': '#f2a64a', 'd1': '#8a6243', 'd2': '#6b4a32', 'd3': '#4b3324',
-    'white': '#ffffff',
+    'cu1': '#ffd8a8', 'cu2': '#f0a868', 'cu3': '#d87a40', 'cu4': '#a4542e', 'cu5': '#74362a', 'cu6': '#52261e',
+    'v1': '#c4ecd0', 'v2': '#86ccaa', 'v3': '#56a088', 'v4': '#3a7060',
+    # grönt (gräs-rampen, drar åt gult)
+    'g1': '#d8ee8c', 'g2': '#a8d65a', 'g3': '#86c04a', 'g4': '#67a63e', 'g5': '#4c8a36', 'g6': '#386c2e',
+    # rosa och lila
+    'p1': '#ffe4ec', 'p2': '#ffb8cc', 'p3': '#f080a4', 'p4': '#c8507c', 'p5': '#8c3460',
+    'l1': '#e0b8f0', 'l2': '#c494e0', 'l3': '#a874d0', 'l4': '#7a4ca8',
+    # tegel (tak-rampen)
+    't1': '#f4a080', 't2': '#e8705a', 't3': '#c8503e', 't4': '#a03a32', 't5': '#762a2a', 't6': '#521e20',
+    # trä
+    'e1': '#e8b878', 'e2': '#c98e52', 'e3': '#a46a3a', 'e4': '#7c4a2a', 'e5': '#56321e', 'e6': '#3c2418',
+    # sten
+    's1': '#d8d0c0', 's2': '#b0a898', 's3': '#8a8278', 's4': '#645e58', 's5': '#443e3c',
+    # hud och hår
+    'k1': '#ffe0c0', 'k2': '#f4c098', 'k3': '#d8986e', 'k4': '#b0703c', 'h1': '#d8843c', 'h2': '#a8582c', 'h3': '#74382a',
+    # fönsterljus och jord
+    'o1': '#fff4c8', 'o2': '#ffd880', 'o3': '#f6a848', 'd1': '#96643c', 'd2': '#74482c', 'd3': '#52301e',
+    'white': '#fff8ec',
 }
 C = {k: h(v) for k, v in P.items()}
 CLEAR = (0, 0, 0, 0)
@@ -90,8 +91,9 @@ def grid(im, x, y, rows, legend):
 
 
 def outline(im, c='ink', diagonal=False):
-    """Lägg en 1 px kontur runt allt som inte är genomskinligt (ritar bara på genomskinliga pixlar)."""
-    c = col(c)
+    """Sel-out-kontur (Drömgården-stilen): 1 px runt allt som inte är genomskinligt, i en mörkare ton av färgen
+    innanför (grannen × 0,42, blandad 40 % mot #2a1c1e). Aldrig svart. c används bara när grannen saknar färg."""
+    K = (0x2a, 0x1c, 0x1e)
     src = im.copy(); w, hh = im.size; a = src.load(); out = im.load()
     nb = [(1, 0), (-1, 0), (0, 1), (0, -1)] + ([(1, 1), (-1, 1), (1, -1), (-1, -1)] if diagonal else [])
     for y in range(hh):
@@ -101,9 +103,16 @@ def outline(im, c='ink', diagonal=False):
             for dx, dy in nb:
                 xx, yy = x + dx, y + dy
                 if 0 <= xx < w and 0 <= yy < hh and a[xx, yy][3] != 0:
-                    out[x, y] = c
+                    r, g, b, al = a[xx, yy]
+                    out[x, y] = selout((r, g, b))
                     break
     return im
+
+
+def selout(c):
+    """Sel-out-tonen för färgen c: c × 0,42 blandad 40 % mot #2a1c1e."""
+    K = (0x2a, 0x1c, 0x1e)
+    return tuple(int(round(v * 0.42 * 0.6 + k * 0.4)) for v, k in zip(c[:3], K)) + (255,)
 
 
 def strip(frames):
@@ -115,8 +124,32 @@ def strip(frames):
     return out
 
 
+def selout_pass(im):
+    """Handritade konturer (färgen ink/ink2 i ytterkanten) får sel-out-tonen av färgen innanför."""
+    if im.mode != 'RGBA':
+        return im
+    inks = {C['ink'][:3], C['ink2'][:3]}
+    w, hh = im.size; src = im.copy().load(); out = im.load()
+    for y in range(hh):
+        for x in range(w):
+            p = src[x, y]
+            if p[3] == 0 or p[:3] not in inks:
+                continue
+            edge = False; inner = None
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                xx, yy = x + dx, y + dy
+                if not (0 <= xx < w and 0 <= yy < hh) or src[xx, yy][3] == 0:
+                    edge = True
+                elif src[xx, yy][3] >= 128 and src[xx, yy][:3] not in inks and inner is None:
+                    inner = src[xx, yy]
+            if edge and inner is not None:
+                out[x, y] = selout(inner)[:3] + (p[3],)
+    return im
+
+
 def save(im, rel):
-    """Spara under assets/<rel> (skapar mappen)."""
+    """Spara under assets/<rel> (skapar mappen). Konturerna görs om till sel-out."""
+    selout_pass(im)
     p = os.path.join(ASSETS, rel)
     os.makedirs(os.path.dirname(p), exist_ok=True)
     im.save(p)

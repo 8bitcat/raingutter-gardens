@@ -19,7 +19,7 @@ export function makeStart(G) {
     draw(c, dt) {
       time += dt;
       const W = ui.W, H = ui.H, bg = spr('title_bg');
-      c.fillStyle = '#2b4257'; c.fillRect(0, 0, W, H);
+      c.fillStyle = '#86bcd8'; c.fillRect(0, 0, W, H);
       if (bg) { const y = H > bg.h ? H - bg.h : Math.min(0, H - bg.h + 10), x = Math.round((W - bg.w) / 2); if (y > 0) c.drawImage(bg.img, 0, 0, bg.w, 1, x, 0, bg.w, y); draw(c, 'title_bg', x, y); for (let k = 0; k < 3; k++) { const ph = (time * 0.5 + k * 0.37) % 1; if (ph < 0.25) draw(c, 'title_glint', x + 70 + k * 47, y + 200 + (k * 41) % 70, Math.floor(ph * 16)); } }
       const rn = spr('rain_fx'); if (rn) { const o = Math.floor(time * 4) % 4; for (let y = -64 + Math.floor((time * 70) % 64); y < H; y += 64) for (let x = 0; x < W; x += 64) draw(c, 'rain_fx', x, y, o); }
       // logotypen
@@ -35,16 +35,16 @@ export function makeStart(G) {
       button(c, bx, by + 36, bw, 26, t('Dagens skur'), () => G.goto('play', { daily: dayNo() }), { color: dd ? 'cream' : 'blue', icon: dd ? 'check' : 'calendar', font: 'med', dot: !dd });
       const icons = [['city', () => G.goto('map'), false], ['home', () => G.goto('house'), pendingItems() > 0], ['gift', () => G.menus.show('gift'), giftReady()], ['shop', () => G.menus.show('shop'), false], ['friends', () => G.menus.show('friends'), false], ['gear', () => G.menus.show('settings'), false]];
       const gap = Math.min(8, Math.floor((W - 8 - icons.length * 24) / (icons.length - 1))), tot = icons.length * 24 + (icons.length - 1) * gap, ix = (W - tot) >> 1, iy = by + 70;
-      nine(c, 'panel_glass', ix - 6, iy - 5, tot + 12, 34, (cc, X, Y, W2, H2) => { cc.fillStyle = 'rgba(220,232,238,0.7)'; cc.fillRect(X, Y, W2, H2); });
+      nine(c, 'panel_glass', ix - 6, iy - 5, tot + 12, 34, (cc, X, Y, W2, H2) => { cc.fillStyle = 'rgba(220,236,240,0.7)'; cc.fillRect(X, Y, W2, H2); });
       icons.forEach(([nm, f, dot], i) => roundButton(c, ix + i * (24 + gap), iy, nm, f, { dot, sound: 'open' }));
       // räknarna överst: sviten, frön och stjärnor
-      const chip = (x, w, ic, s, f) => { nine(c, 'panel_glass', x, cy, w, 20, (cc, X, Y, W2, H2) => { cc.fillStyle = 'rgba(220,232,238,0.7)'; cc.fillRect(X, Y, W2, H2); }); icon(c, ic, x + 3, cy + 2); text(c, s, x + w - 5, cy + 7, { align: 'right', color: C.ink }); ui.hit(x, cy, w, 20, f, { sound: 'open' }); };
+      const chip = (x, w, ic, s, f) => { nine(c, 'panel_glass', x, cy, w, 20, (cc, X, Y, W2, H2) => { cc.fillStyle = 'rgba(220,236,240,0.7)'; cc.fillRect(X, Y, W2, H2); }); icon(c, ic, x + 3, cy + 2); text(c, s, x + w - 5, cy + 7, { align: 'right', color: C.ink }); ui.hit(x, cy, w, 20, f, { sound: 'open' }); };
       chip(4, 46, 'streak', String(sN), () => G.menus.show('gift'));
       const st = String(totalStars()), sw = tw(st) + 30;
       chip(W - sw - 4, sw, 'star', st, () => G.goto('map'));
       const sd = String(save.seeds), sdw = tw(sd) + 30;
       chip(W - sw - sdw - 8, sdw, 'seed', sd, () => G.goto('house'));
-      text(c, 'v' + VERSION, W - 3, H - ui.safeB - 7, { font: 'small', align: 'right', color: 'rgba(220,232,238,0.55)' });
+      text(c, 'v' + VERSION, W - 3, H - ui.safeB - 7, { font: 'small', align: 'right', color: 'rgba(42,28,30,0.55)' });
     },
   };
 }
@@ -66,13 +66,13 @@ export function makeMap(G, startKv = null) {
     draw(c, dt) {
       time += dt;
       const W = ui.W, H = ui.H, kv = KVARTER[ri], open = kvOpen(kv), n = levelCount(kv.id);
-      c.fillStyle = '#22303f'; c.fillRect(0, 0, W, H);
+      c.fillStyle = '#56321e'; c.fillRect(0, 0, W, H);
       const y0 = ui.safeT + 3;
       // kvarterets skylt
       const pw = Math.min(W - 12, 220), px = (W - pw) >> 1, py = y0 + 28;
       const mapTop = py + 52, mp = spr('map_' + kv.id), mw = mp?.w || 264, mh = mp?.h || 360;
       const avail = H - ui.safeB - mapTop - 4, sc = 1, mx = Math.round((W - mw) / 2), my = mapTop + Math.max(0, Math.floor((avail - mh) / 2));
-      if (mp) draw(c, 'map_' + kv.id, mx, my); else { c.fillStyle = '#3f5d78'; c.fillRect(mx, my, mw, mh); }
+      if (mp) draw(c, 'map_' + kv.id, mx, my); else { c.fillStyle = '#4e6e86'; c.fillRect(mx, my, mw, mh); }
       if (kv.id === 'storm' && Math.floor(time * 0.7) % 7 === 0) draw(c, 'lightning', mx + 180, my + 10, Math.floor(time * 10) % 3);
       // noderna
       const K = assets.kvarter?.[kv.id], nodes = K?.nodes?.length >= n ? K.nodes : defaultNodes(n), nl = nextLevel(kv.id);
@@ -81,14 +81,14 @@ export function makeMap(G, startKv = null) {
         const st = levelStars(kv.id, i), lo = open && levelOpen(kv.id, i), nxt = lo && i === nl;
         if (nxt) draw(c, 'node_next', x - 13, y - 22, Math.floor(time * 6));
         const nm = !lo ? 'node_lock' : st ? 'node_bloom' : 'node_gray';
-        draw(c, nm, x - 10, y - 18, Math.floor(time * 2 + i) % 2) || (c.fillStyle = !lo ? '#6c6964' : st ? '#ea7fa3' : '#938f87', c.fillRect(x - 9, y - 16, 18, 15));
+        draw(c, nm, x - 10, y - 18, Math.floor(time * 2 + i) % 2) || (c.fillStyle = !lo ? '#645e58' : st ? '#f080a4' : '#8a8278', c.fillRect(x - 9, y - 16, 18, 15));
         text(c, String(i + 1), x, y - 28, { font: 'small', align: 'center', color: lo ? C.paper : C.grey, outline: C.ink });
         if (st) for (let k = 0; k < st; k++) draw(c, 's_star', x - st * 5 + k * 10, y + 1);
         if (lo) ui.hit(x - 14, y - 30, 28, 34, () => G.goto('play', { room: kv.id, index: i }), { sound: 'open' });
         else if (open) ui.hit(x - 14, y - 30, 28, 34, () => { play('fel'); G.flash = { s: t('Klara taken före först.'), life: 1.6 }; }, { sound: false });
       }
       if (!open) {
-        c.fillStyle = 'rgba(22,31,42,0.6)'; c.fillRect(mx, my, mw, mh);
+        c.fillStyle = 'rgba(42,28,30,0.6)'; c.fillRect(mx, my, mw, mh);
         const bw0 = Math.min(W - 24, 190), bx0 = (W - bw0) >> 1, byy = my + 110;
         nine(c, 'panel_paper', bx0, byy, bw0, 96);
         icon(c, 'lock', W / 2 - 8, byy + 8);
@@ -96,7 +96,7 @@ export function makeMap(G, startKv = null) {
         else { para(c, t('Öppnas vid {0} stjärnor. Du har {1}.', kv.need, totalStars()), bx0 + 10, byy + 30, bw0 - 20, { align: 'center', color: C.ink }); bar(c, bx0 + 20, byy + 66, bw0 - 40, totalStars() / kv.need); }
       }
       // rubriken
-      c.fillStyle = '#22303f'; c.fillRect(0, 0, W, mapTop - 2);
+      c.fillStyle = '#7c4a2a'; c.fillRect(0, 0, W, mapTop - 2);
       nine(c, 'panel_paper', px, py, pw, 46);
       draw(c, open ? 'kv_' + kv.id : 'kv_locked', px + 5, py + 1) || (c.fillStyle = C.blue, c.fillRect(px + 5, py + 4, 60, 38));
       { const nf = tw(t(kv.name), 'big') > pw - 90 ? 'med' : 'big'; text(c, fit(t(kv.name), pw - 86, nf), px + 82, py + 6, { font: nf, color: C.ink }); }
@@ -105,12 +105,12 @@ export function makeMap(G, startKv = null) {
       bar(c, px + 132, py + 31, pw - 140, roomSolved(kv.id) / Math.max(1, n));
       roundButton(c, 4, y0, 'back', () => G.goto('start'), { sound: 'close' });
       const title = t('Stadskartan'), wT = tw(title, 'big') + 20;
-      nine(c, 'panel_wood', (W - wT) >> 1, y0, wT, 24, (cc, X, Y, W2, H2) => { cc.fillStyle = '#d07a45'; cc.fillRect(X, Y, W2, H2); });
+      nine(c, 'panel_wood', (W - wT) >> 1, y0, wT, 24, (cc, X, Y, W2, H2) => { cc.fillStyle = '#d87a40'; cc.fillRect(X, Y, W2, H2); });
       text(c, title, W / 2, y0 + 6, { font: 'big', align: 'center', color: C.paper, shadow: C.warm });
       roundButton(c, W - 28, y0, 'home', () => G.goto('house'), { dot: pendingItems() > 0 });
       if (ri > 0) roundButton(c, 2, py + 11, 'arrow_l', () => go(-1), { sound: 'page' });
       if (ri < KVARTER.length - 1) roundButton(c, W - 26, py + 11, 'arrow_r', () => go(1), { sound: 'page', dot: KVARTER.slice(ri + 1).some((k) => kvOpen(k) && nextLevel(k.id) >= 0 && !k.paid) });
-      KVARTER.forEach((r, i) => { c.fillStyle = i === ri ? C.sun : kvOpen(r) ? C.blue : '#6c6964'; c.fillRect(W / 2 - KVARTER.length * 5 + i * 10, mapTop - 6, 6, 3); });
+      KVARTER.forEach((r, i) => { c.fillStyle = i === ri ? C.sun : kvOpen(r) ? C.blue : '#645e58'; c.fillRect(W / 2 - KVARTER.length * 5 + i * 10, mapTop - 6, 6, 3); });
     },
     swipe(dx) { go(dx < 0 ? 1 : -1); play('page'); },
   };

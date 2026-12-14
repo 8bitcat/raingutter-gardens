@@ -3,9 +3,9 @@
 from lib import *
 import town as T
 
-SKY_RAMP = ['n7', mix('n7', 'n6', 0.5), 'n6', mix('n6', 'n5', 0.5), 'n5', mix('n5', 'n4', 0.5), 'n4',
-            mix('n4', 'o3', 0.22), mix('n4', 'o2', 0.38)]
-SKY_STOPS = [0.0, 0.14, 0.28, 0.42, 0.56, 0.7, 0.86, 0.95, 1.0]
+# Drömgården-stilen: ljus dagshimmel i platta band (övergångarna ditheras), varm vid horisonten
+SKY_RAMP = ['#86bcd8', '#98c8e0', '#acd4e8', '#c0e0ee', '#d4eaf2', '#e6f2f2', '#fff4dc']
+SKY_STOPS = [0.0, 0.2, 0.38, 0.55, 0.7, 0.85, 1.0]
 
 
 def sky_strip(hh=300, w=8):
@@ -24,7 +24,7 @@ def city_far():
     W, H = 128, 90
     im = new(W, H)
     rnd = random.Random(21)
-    sil = col('n6'); sil2 = mix('n6', 'n5', 0.35); dk = mix('n6', 'n7', 0.4)
+    sil = col('#b4d4e2'); sil2 = col('#c8e0ea'); dk = col('#a4c8d8')
     # husprofiler: (x, bredd, höjd, taktyp)
     houses = []
     x = 0
@@ -61,16 +61,16 @@ def city_far():
             for yy in range(top + 3, H - 2, 5):
                 for xx in range(x + 2, x + w - 2, 3):
                     if rnd.random() < 0.13:
-                        c = mix('o3', 'n6', 0.45) if rnd.random() < 0.6 else mix('o2', 'n6', 0.35)
+                        c = col('#98bcd0') if rnd.random() < 0.6 else col('#dceef4')
                         px(im, xx, yy, c)
                         if rnd.random() < 0.4:
-                            px(im, xx, yy + 1, mix('o3', 'n6', 0.6))
+                            px(im, xx, yy + 1, col('#a8c8d8'))
     # mörkare längst ner (dis vid marken)
     for yy in range(H - 20, H):
         for xx in range(W):
             if im.getpixel((xx, yy))[3] and bay(xx, yy) < (yy - (H - 20)) / 26.0:
                 p = im.getpixel((xx, yy))
-                if p[0] < 150:
+                if p[0] < 200:
                     px(im, xx, yy, dk)
     return im
 
@@ -82,26 +82,26 @@ def city_near():
     # husen (x, w, väggens höjd, taktyp, takhöjd)
     specs = [(0, 22, 58, 'gable', 13), (21, 30, 70, 'hip', 10), (50, 18, 48, 'gable', 10),
              (67, 26, 76, 'mansard', 9), (92, 20, 52, 'hip', 8), (111, 18, 64, 'gable', 10)]
-    wallc = [mix('n7', 't5', 0.18), mix('n7', 'n8', 0.3), mix('n8', 't6', 0.25), mix('n8', 'ink2', 0.5)]
-    roofc = [mix('n6', 'n5', 0.4), 'n6', mix('n7', 'n6', 0.4), 'n8', 'ink2']
+    walls = [('cream', 'plaster'), ('brick', 'brick'), ('ochre', 'plaster'), ('blue', 'wood'), ('rose', 'plaster'), ('stone', 'brick')]
+    roofs = ['tile', 'slate', 'tile', 'copper', 'tile', 'slate']
     for dx in (-W, 0, W):
         for i, (x, w, wh, kind, rh) in enumerate(specs):
             r = random.Random(100 + i)
-            T.house(im, x + dx, H, w, wh, kind, rh, wallc, 'brick', roofc, r, detail=1,
+            T.house(im, x + dx, H, w, wh, kind, rh, walls[i][0], walls[i][1], roofs[i], r, detail=2,
                     chim=(r.randint(2, max(3, w - 7)), r.randint(8, 12)) if kind != 'mansard' else (3, 9),
-                    smoke=5 if i in (1, 4) else 0, gut=False, lit=0.45, win=(3, 4), oc='ink2', dormers=1 if kind == 'hip' else 0,
-                    glow=True, sparse=0.4, sill=False)
+                    smoke=5 if i in (1, 4) else 0, gut=False, lit=0.08, win=(3, 4), dormers=1 if kind == 'hip' else 0,
+                    glow=False, sparse=0.25, sill=True, hz=0.12, hzc='n2')
     # tvättlina mellan två hus
     for dx in (-W, 0, W):
         y0 = H - 58; x0 = 52 + dx; x1 = 66 + dx
         for x in range(x0, x1 + 1):
             t = (x - x0) / float(x1 - x0)
             y = int(y0 + 3 * math.sin(t * math.pi))
-            px(im, x, y, mix('s3', 'n6', 0.5))
+            px(im, x, y, 's3')
         for (xx, c, hh) in ((55, 'r4', 4), (58, 'n4', 3), (62, 'y5', 4)):
             t = (xx - x0) / float(x1 - x0)
             y = int(y0 + 3 * math.sin(t * math.pi)) + 1
-            rect(im, xx + dx, y, 2, hh, mix(c, 'n7', 0.35))
+            rect(im, xx + dx, y, 2, hh, col(c))
     return im
 
 
@@ -116,8 +116,8 @@ def rain_frames():
             for k in range(L):
                 y = (y0 + f * 16 + k) % W
                 x = (x0 - (f * 16 + k) // 4) % W
-                a = int(70 + 70 * (k / float(L)) * (0.6 + 0.4 * b))
-                c = 'w1' if k == L - 1 else 'n2'
+                a = int(60 + 80 * (k / float(L)) * (0.6 + 0.4 * b))
+                c = 'w4' if k == L - 1 else 'w3'
                 bl(im, x, y, A(c, a))
         out.append(im)
     return strip(out)

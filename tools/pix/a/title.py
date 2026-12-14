@@ -18,7 +18,7 @@ def hill_y(x):
 
 
 def sky(im):
-    keys = [mix('n8', 'n7', 0.3), 'n7', 'n6', mix('n6', 'n5', 0.6), 'n5', mix('n5', 'n4', 0.6), mix('n4', 'o3', 0.25)]
+    keys = ['#86bcd8', '#98c8e0', '#acd4e8', '#c0e0ee', '#d4eaf2', '#e6f2f2', '#fff4dc']
     ramp = smooth_ramp(keys, 14)
     dgrad(im, 0, 0, W, 280, ramp, sharp=0.32)
     # mjuka moln: platta, lite ljusare kroppar med ljus underkant (lugnt kring logotypen i mitten)
@@ -80,7 +80,7 @@ def far_town(im):
         base = 262 + rnd.randint(-2, 2)
         hh = rnd.randint(16, 34) + int(abs(x - GX) * 0.06)
         top = base - hh
-        sil = mix('n6', 'n5', 0.55)
+        sil = col('#b4d4e2')
         for yy in range(top, H):
             for xx in range(x, x + w):
                 px(lay, xx, yy, sil)
@@ -98,7 +98,7 @@ def far_town(im):
         for yy in range(top + 3, base, 4):
             for xx in range(x + 2, x + w - 1, 3):
                 if rnd.random() < 0.16:
-                    px(lay, xx, yy, mix('o3', 'n5', 0.45))
+                    px(lay, xx, yy, col('#98bcd0'))
         x += w - 1
     im.alpha_composite(lay)
 
@@ -108,7 +108,7 @@ def hill(im):
     for x in range(W):
         y0 = int(hill_y(x))
         for y in range(y0, H):
-            px(lay, x, y, mix('n7', 'n8', 0.3))
+            px(lay, x, y, col('#a4c8d8'))
     im.alpha_composite(lay)
 
 
@@ -211,7 +211,7 @@ def row(im, off, sc, hz, seed, detail, lit, xr=(-8, W + 8), gard_p=0.6, bloom_p=
         win = (1, 2) if detail == 0 else ((2, 3) if detail == 1 else (3, 4))
         info = T.house(im, x, base, w, wh, roof, rh, wp, tex, rp, rnd, detail=detail, chim=chim,
                        smoke=(4 if rnd.random() < 0.3 else 0), garden_state=gs, lit=lit, win=win,
-                       oc=mix('ink', 'n6', hz * 0.8) if hz > 0.15 else 'ink', hz=hz, hzc='n5',
+                       oc='ink', hz=hz * 0.8, hzc='n2',
                        dormers=1 if (roof == 'hip' and w > 20 and rnd.random() < 0.5) else 0, sparse=0.2)
         info['gs'] = gs
         infos.append(info)
@@ -231,8 +231,8 @@ def foreground(im):
         hh += 2
     for ri, (y0, hh) in enumerate(rows):
         dark = min(0.82, 0.40 + ri * 0.075)
-        R = [mix(c, 'n8', dark) for c in ('t2', 't3', 't4', 't5', 't6')]
-        INK = mix('inkwarm', 'ink2', 0.5)
+        R = [mix(c, 'n2', dark * 0.5) for c in ('t2', 't3', 't4', 't5', 't6')]
+        INK = col('ink')
         cw = 10 + ri * 2
         off = (cw // 2) if ri % 2 else 0
         for x in range(W):
@@ -258,7 +258,7 @@ def foreground(im):
             for k in range(lip):
                 px(lay, x, yl + k, R[4] if k == lip - 1 else R[3])
             if u < 0.22 and ri < 5:
-                px(lay, x, y0 + hh - 1, mix('n3', 'n8', dark * 0.8))
+                px(lay, x, y0 + hh - 1, mix('n3', 'n4', dark * 0.8))
         # blank våt glans på några pannor
         rnd = random.Random(ri)
         for _ in range(3 + ri):
@@ -267,15 +267,15 @@ def foreground(im):
             if u < 0.2:
                 for j in range(2, hh - 2):
                     if bay(gx, y0 + j) < 0.6:
-                        px(lay, gx, y0 + j, mix('n2', 'n8', dark * 0.7))
+                        px(lay, gx, y0 + j, mix('n2', 'n3', dark * 0.7))
     # ås överst med ljus kant
     for x in range(W):
         px(lay, x, FG_Y - 3, mix('s2', 'n4', 0.3))
-        px(lay, x, FG_Y - 2, mix('t3', 'n6', 0.25) if x % 10 < 7 else mix('t4', 'n7', 0.3))
-        px(lay, x, FG_Y - 1, mix('t5', 'n8', 0.35))
-        px(lay, x, FG_Y, mix('t6', 'n8', 0.5))
+        px(lay, x, FG_Y - 2, col('t3') if x % 10 < 7 else col('t4'))
+        px(lay, x, FG_Y - 1, 't5')
+        px(lay, x, FG_Y, 't6')
         if x % 10 == 0:
-            px(lay, x, FG_Y - 3, mix('s3', 'n6', 0.3))
+            px(lay, x, FG_Y - 3, 's2')
     hl(lay, 0, W - 1, FG_Y - 4, 'ink')
     im.alpha_composite(lay)
     # mörkt mot nederkanten (vinjett)
@@ -283,7 +283,7 @@ def foreground(im):
         t = (yy - 392) / float(H - 392)
         for xx in range(W):
             if bay(xx, yy) < t:
-                tint(im, xx, yy, 'ink2', 0.3)
+                tint(im, xx, yy, '#1e1a14', 0.16)
 
 
 def fg_props(im):
@@ -371,7 +371,7 @@ def mist(im, off, th, amt, c='n4'):
 
 
 def build_title():
-    im = new(W, H, col('n7'))
+    im = new(W, H, col('#86bcd8'))
     sky(im)
     glow(im, GX, GY - 16, 84, 'o2', 0.40)
     glow(im, GX, GY - 16, 42, 'o1', 0.30)
