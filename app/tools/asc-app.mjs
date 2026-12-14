@@ -393,6 +393,17 @@ async function inskick() {
   }
 }
 
-const K = { inskick, push, film, koll, info, version, bilder, granskning, pris, bygge, skicka, slapp, autoslapp, nyversion, bytversion, allt: async () => { await info(); await version(); await bilder(); await granskning(); await pris(); await bygge(); console.log('Klart för inskick (kräver Carls ja): node app/tools/asc-app.mjs skicka'); } };
+// dra tillbaka inskicket som väntar på granskning (för att byta bygge): versionen och köpen blir redigerbara igen,
+// och nästa `bygge` + `skicka` lägger dem i ett nytt inskick. Rör inte ett inskick som redan granskas.
+async function dratillbaka() {
+  const app = await appen();
+  for (const r of await alla(`/v1/reviewSubmissions?filter[app]=${app.id}&filter[platform]=IOS&limit=50`)) {
+    if (r.attributes.state !== 'WAITING_FOR_REVIEW') continue;
+    await call('PATCH', `/v1/reviewSubmissions/${r.id}`, { data: { type: 'reviewSubmissions', id: r.id, attributes: { canceled: true } } });
+    console.log(`✓ inskicket ${r.id} draget tillbaka`);
+  }
+}
+
+const K = { inskick, dratillbaka, push, film, koll, info, version, bilder, granskning, pris, bygge, skicka, slapp, autoslapp, nyversion, bytversion, allt: async () => { await info(); await version(); await bilder(); await granskning(); await pris(); await bygge(); console.log('Klart för inskick (kräver Carls ja): node app/tools/asc-app.mjs skicka'); } };
 if (!K[cmd]) { console.log('okänt kommando', cmd); process.exit(1); }
 await K[cmd]();
