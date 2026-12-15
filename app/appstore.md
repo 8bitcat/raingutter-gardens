@@ -36,12 +36,27 @@ Varje räddat tak ger frön. Plantera solrosor, tomater, rosor, regnliljor och m
 DAGENS SKUR
 Ett nytt tak varje dag, samma för alla. Dela ditt resultat utan att avslöja lösningen och jämför med vänner med en enkel vänkod.
 
+TOPPLISTOR OCH PRESTATIONER
+22 prestationer och tre topplistor i Game Center: flest stjärnor, flest skördar och snabbaste tiden på dagens skur.
+
+HÖGTIDER I STADEN
+Ibland händer något särskilt i Drizzlewick, med gåvor varje dag, egna utmaningar och sällsynta plantor till växthuset.
+
 GJORT FÖR LUGNT SPELANDE
 Ingen klocka, inga liv och ingen reklam. Börja om ett tak så ofta du vill. Fastnat? Ett tips visar en bit som står fel.
 
 Inget konto behövs. Köpen är frivilliga: alla tak i grundspelet och Dagens skur är gratis. Svenska och engelska.
 
 Gjort av 8bitcat.
+```
+
+**What's New**
+```
+Julskurarna: från 19 december snöar det på taken i 14 dagar. Hämta en julgåva varje dag, klara dagens utmaning och odla en vit julros i växthuset.
+
+Game Center: 22 prestationer och tre topplistor, bland annat snabbaste tiden på dagens skur.
+
+Dela spelet med en vän direkt från spelet, och nya bilder och ny musik i hela staden.
 ```
 
 **Keywords**

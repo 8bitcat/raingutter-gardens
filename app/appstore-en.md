@@ -36,12 +36,27 @@ Every saved roof gives seeds. Plant sunflowers, tomatoes, roses, rain lilies and
 DAILY SHOWER
 A new roof every day, the same one for everyone. Share your result without spoiling the solution and compare with friends through a simple friend code.
 
+LEADERBOARDS AND ACHIEVEMENTS
+22 achievements and three leaderboards in Game Center: most stars, most harvests and the fastest Daily Shower.
+
+HOLIDAYS IN TOWN
+Now and then something special happens in Drizzlewick, with gifts every day, special challenges and rare plants for the greenhouse.
+
 MADE FOR CALM PLAY
 No timers, no lives and no ads. Restart a roof as often as you like. Stuck? A hint shows one piece that is set wrong.
 
 No account needed. Optional purchases: every roof in the base game and the Daily Shower are free. English and Swedish.
 
 Made by 8bitcat.
+```
+
+**What's New**
+```
+Holiday Showers: from December 19 it snows on the roofs for 14 days. Claim a holiday gift every day, finish the daily challenge and grow a white Christmas rose in the greenhouse.
+
+Game Center: 22 achievements and three leaderboards, including the fastest Daily Shower.
+
+Share the game with a friend right from the game, plus new art and new music all over town.
 ```
 
 **Keywords**

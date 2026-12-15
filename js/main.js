@@ -20,6 +20,9 @@ import { sendDaily, V, nameText } from './vanner.js';
 import { MORE, BUNDLE, reserv } from './more.js';
 import { fmtTime } from './ui.js';
 import { owns } from './kop.js';
+import { gcLogin } from './gamecenter.js';
+import { gcKolla, gcDagens } from './prestationer.js';
+import { hamtaHandelse, eventWin } from './handelse.js';
 
 startaAppuppdatering();   // tidigt: Capgo vill ha notifyAppReady inom 15 s
 
@@ -83,6 +86,8 @@ const G = {
   },
   pendingItems,
   onWin(r) {
+    eventWin();   // dagens utmaning i Julskurarna (räknar bara medan händelsen pågår)
+    gcKolla(); if (r.daily) gcDagens(r.secs, r.stars);
     if (save.wins === 1) st8('forsta_vinst');
     if (save.wins === 5) G.st8Once('fem_tak');
     if (r.daily) { G.st8Once('dagens_klar'); sendDaily(r.spec.daily, r.secs, 0, r.stars).then((x) => { if (x?.ok && x.plats) r.plats = x.plats; }); }
@@ -127,7 +132,7 @@ const G = {
     return lista;
   },
   deepLink(o) {
-    if (o === 'gava') { G.goto('start'); G.menus.show('gift'); } else if (o === 'vanner') { G.goto('start'); G.menus.show('friends'); } else if (o === 'vaxthus') G.goto('house'); else G.goto('play', { daily: dayNo() });
+    if (o === 'gava') { G.goto('start'); G.menus.show('gift'); } else if (o === 'handelse') { G.goto('start'); G.menus.show('event'); } else if (o === 'vanner') { G.goto('start'); G.menus.show('friends'); } else if (o === 'vaxthus') G.goto('house'); else G.goto('play', { daily: dayNo() });
   },
 };
 window.__gh = { G, scene: null, save, ui };
@@ -206,6 +211,8 @@ window.addEventListener('pagehide', () => persist());
 // ---------- start ----------
 try { window.stats8?.start(STATS_APP, { version: VERSION, befintlig: false }); } catch { /* ingen statistik */ }
 startNotify(G);
+hamtaHandelse();                                    // händelsens datum från servern (handelse.json), tyst
+gcLogin().then(() => gcKolla()).catch(() => {});    // Game Center: tyst inloggning, aldrig en ruta vid start
 startShop((k) => { if (k) G.onBought(k); });
 for (const m of MORE) { const im = new Image(); im.onload = () => { if (!G.moreIcons[m.id]) G.moreIcons[m.id] = im; }; im.src = `img/more/${m.id}.jpg`; }
 G.moreList = reserv(LANG); G.loadMore().catch(() => { /* reservlistan står kvar */ });

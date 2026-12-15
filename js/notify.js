@@ -12,6 +12,7 @@ import { streakNow, giftReady } from './gavor.js';
 import { dailyDone } from './state.js';
 import { ripeAt } from './house.js';
 import { hello } from './vanner.js';
+import { handelse, eventActive, eventDayNo } from './handelse.js';
 
 const KEY = 'raingutter.notis';
 const plugins = () => { try { return window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins || {} : {}; } catch { return {}; } };
@@ -19,7 +20,7 @@ const TESTN = (() => { try { return new URLSearchParams(location.search).has('te
 const LN = () => plugins().LocalNotifications || (TESTN ? { checkPermissions: async () => ({ display: 'prompt' }), requestPermissions: async () => ({ display: 'granted' }) } : null);
 const PN = () => plugins().PushNotifications || null;
 const H = 3600000, DAY = 24 * H;
-const IDS = { tomorrow: 501, streak: 502, back3: 503, back7: 504, ripe: 505 };
+const IDS = { tomorrow: 501, streak: 502, back3: 503, back7: 504, ripe: 505, event: 506 };
 const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
 
 function read() { try { return { asked: false, token: '', hours: [], rot: 0, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { asked: false, token: '', hours: [], rot: 0 }; } }
@@ -61,7 +62,11 @@ export function plan(now = Date.now()) {
   const pick = (k) => t(DAILY_TEXTS[(N.rot + k) % DAILY_TEXTS.length]);
   // i dag: sviten går ut i kväll (bara om dagens kort inte är taget och sviten är värd att rädda)
   if (!todayTaken && n >= 2 && new Date(now).getHours() < 19) out.push({ id: IDS.streak, prio: 0, t: at(0, 19, 30), body: t('Din svit på {0} dagar går ut i kväll. Ett tryck på dagens gåva räddar den!', n) });
-  out.push({ id: IDS.tomorrow, prio: 1, t: at(1, usualHour()), body: pick(0) });
+  // Julskurarna: i morgon är dagens julgåva texten; före start en notis på morgonen första dagen
+  const evMorgon = eventActive(now + DAY) || eventDayNo(now + DAY) === 0;
+  out.push({ id: IDS.tomorrow, prio: 1, t: at(1, usualHour()), body: evMorgon ? t('Dagens julgåva väntar i Julskurarna. Det snöar på taken!') : pick(0), open: evMorgon ? 'handelse' : null });
+  const dStart = -eventDayNo(now);
+  if (dStart >= 2 && dStart <= 14) out.push({ id: IDS.event, prio: 0, t: at(dStart, 10), body: t('Julskurarna har börjat! En julgåva varje dag och en julros till växthuset.'), open: 'handelse' });
   if (todayTaken && n >= 2) out.push({ id: IDS.streak, prio: 0, t: at(1, 19, 30), body: t('Din svit på {0} dagar går ut i kväll. Ett tryck på dagens gåva räddar den!', n) });
   out.push({ id: IDS.back3, prio: 2, t: at(3, 17), body: pick(1) });
   out.push({ id: IDS.back7, prio: 3, t: at(7, 17, 30), body: t('Wren undrar var du är. Ditt växthus och en gåva väntar.') });
@@ -81,7 +86,7 @@ async function schedule() {
     await ln.cancel({ notifications: Object.values(IDS).map((id) => ({ id })) }).catch(() => {});
     const list = plan();
     N.rot = (N.rot + 2) % DAILY_TEXTS.length; persistN();
-    if (list.length) await ln.schedule({ notifications: list.map((x) => ({ id: x.id, title: x.title, body: x.body, extra: { open: x.id === IDS.streak ? 'gava' : x.id === IDS.ripe ? 'vaxthus' : 'dagens' }, schedule: { at: new Date(x.t), allowWhileIdle: true } })) });
+    if (list.length) await ln.schedule({ notifications: list.map((x) => ({ id: x.id, title: x.title, body: x.body, extra: { open: x.open || (x.id === IDS.streak ? 'gava' : x.id === IDS.ripe ? 'vaxthus' : 'dagens') }, schedule: { at: new Date(x.t), allowWhileIdle: true } })) });
   } catch (e) { console.warn('notiser:', e?.message || e); }
 }
 async function clearLocal() { const ln = LN(); if (!ln) return; try { await ln.cancel({ notifications: Object.values(IDS).map((id) => ({ id })) }); } catch { /* ok */ } }

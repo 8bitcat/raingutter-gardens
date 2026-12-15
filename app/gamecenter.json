@@ -1,0 +1,485 @@
+{
+  "_om": "Skapad av tools/gc-json.mjs ur js/prestationer.js – ändra där, inte här. Läses av app/tools/asc-gamecenter.mjs (koll | allt | version | inskick). id blir raingutter.<id> i App Store Connect och i spelet.",
+  "leaderboards": [
+    {
+      "id": "stjarnor",
+      "referens": "Stjärnor (alla tak)",
+      "namn": {
+        "sv": "Stjärnor",
+        "en": "Stars"
+      },
+      "format": "INTEGER",
+      "sort": "DESC",
+      "typ": "BEST_SCORE",
+      "min": 1,
+      "max": 1000,
+      "enhet": {
+        "sv": " stjärnor",
+        "en": " stars"
+      },
+      "enhetEtt": {
+        "sv": " stjärna",
+        "en": " star"
+      }
+    },
+    {
+      "id": "dagens",
+      "referens": "Dagens skur (tid, varje dag)",
+      "namn": {
+        "sv": "Dagens skur",
+        "en": "Daily Shower"
+      },
+      "format": "ELAPSED_TIME_CENTISECOND",
+      "sort": "ASC",
+      "typ": "BEST_SCORE",
+      "min": 100,
+      "max": 360000,
+      "recurring": {
+        "start": "2026-12-16T23:00:00Z",
+        "duration": "PT24H",
+        "rule": "FREQ=DAILY;INTERVAL=1"
+      }
+    },
+    {
+      "id": "skordar",
+      "referens": "Skördar i växthuset",
+      "namn": {
+        "sv": "Skördar i växthuset",
+        "en": "Greenhouse Harvests"
+      },
+      "format": "INTEGER",
+      "sort": "DESC",
+      "typ": "BEST_SCORE",
+      "min": 1,
+      "max": 1000000,
+      "enhet": {
+        "sv": " skördar",
+        "en": " harvests"
+      },
+      "enhetEtt": {
+        "sv": " skörd",
+        "en": " harvest"
+      }
+    }
+  ],
+  "achievements": [
+    {
+      "id": "tak1",
+      "referens": "Första taket (tak1)",
+      "poang": 10,
+      "dold": false,
+      "namn": {
+        "sv": "Första taket",
+        "en": "First Roof"
+      },
+      "fore": {
+        "sv": "Rädda ditt första tak",
+        "en": "Save your first roof"
+      },
+      "efter": {
+        "sv": "Rädda ditt första tak",
+        "en": "Save your first roof"
+      },
+      "bild": "store/gamecenter/tak1.png"
+    },
+    {
+      "id": "tak10",
+      "referens": "Tio tak (tak10)",
+      "poang": 20,
+      "dold": false,
+      "namn": {
+        "sv": "Tio tak",
+        "en": "Ten Roofs"
+      },
+      "fore": {
+        "sv": "Rädda 10 tak i staden",
+        "en": "Save 10 roofs in town"
+      },
+      "efter": {
+        "sv": "Rädda 10 tak i staden",
+        "en": "Save 10 roofs in town"
+      },
+      "bild": "store/gamecenter/tak10.png"
+    },
+    {
+      "id": "tak30",
+      "referens": "Trettio tak (tak30)",
+      "poang": 40,
+      "dold": false,
+      "namn": {
+        "sv": "Trettio tak",
+        "en": "Thirty Roofs"
+      },
+      "fore": {
+        "sv": "Rädda 30 tak i staden",
+        "en": "Save 30 roofs in town"
+      },
+      "efter": {
+        "sv": "Rädda 30 tak i staden",
+        "en": "Save 30 roofs in town"
+      },
+      "bild": "store/gamecenter/tak30.png"
+    },
+    {
+      "id": "tak60",
+      "referens": "Hela staden (tak60)",
+      "poang": 80,
+      "dold": false,
+      "namn": {
+        "sv": "Hela staden",
+        "en": "The Whole Town"
+      },
+      "fore": {
+        "sv": "Rädda alla 60 tak i de fyra kvarteren",
+        "en": "Save all 60 roofs in the four districts"
+      },
+      "efter": {
+        "sv": "Rädda alla 60 tak i de fyra kvarteren",
+        "en": "Save all 60 roofs in the four districts"
+      },
+      "bild": "store/gamecenter/tak60.png"
+    },
+    {
+      "id": "k1",
+      "referens": "Kopparbacken räddad (k1)",
+      "poang": 30,
+      "dold": false,
+      "namn": {
+        "sv": "Kopparbacken räddad",
+        "en": "Copper Hill Saved"
+      },
+      "fore": {
+        "sv": "Rädda alla tak i Kopparbacken",
+        "en": "Save every roof on Copper Hill"
+      },
+      "efter": {
+        "sv": "Rädda alla tak i Kopparbacken",
+        "en": "Save every roof on Copper Hill"
+      },
+      "bild": "store/gamecenter/k1.png"
+    },
+    {
+      "id": "k2",
+      "referens": "Bladgränd räddad (k2)",
+      "poang": 40,
+      "dold": false,
+      "namn": {
+        "sv": "Bladgränd räddad",
+        "en": "Leaf Lane Saved"
+      },
+      "fore": {
+        "sv": "Rädda alla tak i Bladgränd",
+        "en": "Save every roof on Leaf Lane"
+      },
+      "efter": {
+        "sv": "Rädda alla tak i Bladgränd",
+        "en": "Save every roof on Leaf Lane"
+      },
+      "bild": "store/gamecenter/k2.png"
+    },
+    {
+      "id": "k3",
+      "referens": "Luckhusen räddade (k3)",
+      "poang": 50,
+      "dold": false,
+      "namn": {
+        "sv": "Luckhusen räddade",
+        "en": "Hatch Houses Saved"
+      },
+      "fore": {
+        "sv": "Rädda alla tak i Luckhusen",
+        "en": "Save every roof in Hatch Houses"
+      },
+      "efter": {
+        "sv": "Rädda alla tak i Luckhusen",
+        "en": "Save every roof in Hatch Houses"
+      },
+      "bild": "store/gamecenter/k3.png"
+    },
+    {
+      "id": "k4",
+      "referens": "Stuprörstorget räddat (k4)",
+      "poang": 60,
+      "dold": false,
+      "namn": {
+        "sv": "Stuprörstorget räddat",
+        "en": "Downpipe Square Saved"
+      },
+      "fore": {
+        "sv": "Rädda alla tak på Stuprörstorget",
+        "en": "Save every roof on Downpipe Square"
+      },
+      "efter": {
+        "sv": "Rädda alla tak på Stuprörstorget",
+        "en": "Save every roof on Downpipe Square"
+      },
+      "bild": "store/gamecenter/k4.png"
+    },
+    {
+      "id": "storm",
+      "referens": "Stormkvarteret räddat (storm)",
+      "poang": 100,
+      "dold": false,
+      "namn": {
+        "sv": "Stormkvarteret räddat",
+        "en": "Storm Quarter Saved"
+      },
+      "fore": {
+        "sv": "Rädda alla 30 tak i Stormkvarteret",
+        "en": "Save all 30 roofs in the Storm Quarter"
+      },
+      "efter": {
+        "sv": "Rädda alla 30 tak i Stormkvarteret",
+        "en": "Save all 30 roofs in the Storm Quarter"
+      },
+      "bild": "store/gamecenter/storm.png"
+    },
+    {
+      "id": "guld",
+      "referens": "Guldkannan (guld)",
+      "poang": 10,
+      "dold": false,
+      "namn": {
+        "sv": "Guldkannan",
+        "en": "The Golden Can"
+      },
+      "fore": {
+        "sv": "Fyll guldkannan och få tre stjärnor",
+        "en": "Fill the golden can for three stars"
+      },
+      "efter": {
+        "sv": "Fyll guldkannan och få tre stjärnor",
+        "en": "Fill the golden can for three stars"
+      },
+      "bild": "store/gamecenter/guld.png"
+    },
+    {
+      "id": "stj100",
+      "referens": "Hundra stjärnor (stj100)",
+      "poang": 40,
+      "dold": false,
+      "namn": {
+        "sv": "Hundra stjärnor",
+        "en": "A Hundred Stars"
+      },
+      "fore": {
+        "sv": "Samla 100 stjärnor",
+        "en": "Collect 100 stars"
+      },
+      "efter": {
+        "sv": "Samla 100 stjärnor",
+        "en": "Collect 100 stars"
+      },
+      "bild": "store/gamecenter/stj100.png"
+    },
+    {
+      "id": "stj180",
+      "referens": "Alla stjärnor (stj180)",
+      "poang": 100,
+      "dold": false,
+      "namn": {
+        "sv": "Alla stjärnor",
+        "en": "Every Star"
+      },
+      "fore": {
+        "sv": "Tre stjärnor på alla 60 tak i de fyra kvarteren",
+        "en": "Three stars on all 60 roofs in the four districts"
+      },
+      "efter": {
+        "sv": "Tre stjärnor på alla 60 tak i de fyra kvarteren",
+        "en": "Three stars on all 60 roofs in the four districts"
+      },
+      "bild": "store/gamecenter/stj180.png"
+    },
+    {
+      "id": "dagens1",
+      "referens": "Första skuren (dagens1)",
+      "poang": 10,
+      "dold": false,
+      "namn": {
+        "sv": "Första skuren",
+        "en": "First Shower"
+      },
+      "fore": {
+        "sv": "Klara dagens skur",
+        "en": "Solve the daily shower"
+      },
+      "efter": {
+        "sv": "Klara dagens skur",
+        "en": "Solve the daily shower"
+      },
+      "bild": "store/gamecenter/dagens1.png"
+    },
+    {
+      "id": "dagens7",
+      "referens": "En vecka av skurar (dagens7)",
+      "poang": 30,
+      "dold": false,
+      "namn": {
+        "sv": "En vecka av skurar",
+        "en": "A Week of Showers"
+      },
+      "fore": {
+        "sv": "Klara dagens skur 7 gånger",
+        "en": "Solve the daily shower 7 times"
+      },
+      "efter": {
+        "sv": "Klara dagens skur 7 gånger",
+        "en": "Solve the daily shower 7 times"
+      },
+      "bild": "store/gamecenter/dagens7.png"
+    },
+    {
+      "id": "dagens30",
+      "referens": "Regnmästare (dagens30)",
+      "poang": 60,
+      "dold": false,
+      "namn": {
+        "sv": "Regnmästare",
+        "en": "Rain Master"
+      },
+      "fore": {
+        "sv": "Klara dagens skur 30 gånger",
+        "en": "Solve the daily shower 30 times"
+      },
+      "efter": {
+        "sv": "Klara dagens skur 30 gånger",
+        "en": "Solve the daily shower 30 times"
+      },
+      "bild": "store/gamecenter/dagens30.png"
+    },
+    {
+      "id": "svit7",
+      "referens": "En vecka i rad (svit7)",
+      "poang": 30,
+      "dold": false,
+      "namn": {
+        "sv": "En vecka i rad",
+        "en": "A Week in a Row"
+      },
+      "fore": {
+        "sv": "Ta emot dagens gåva 7 dagar i rad",
+        "en": "Claim the daily gift 7 days in a row"
+      },
+      "efter": {
+        "sv": "Ta emot dagens gåva 7 dagar i rad",
+        "en": "Claim the daily gift 7 days in a row"
+      },
+      "bild": "store/gamecenter/svit7.png"
+    },
+    {
+      "id": "svit30",
+      "referens": "En månad i rad (svit30)",
+      "poang": 80,
+      "dold": false,
+      "namn": {
+        "sv": "En månad i rad",
+        "en": "A Month in a Row"
+      },
+      "fore": {
+        "sv": "Ta emot dagens gåva 30 dagar i rad",
+        "en": "Claim the daily gift 30 days in a row"
+      },
+      "efter": {
+        "sv": "Ta emot dagens gåva 30 dagar i rad",
+        "en": "Claim the daily gift 30 days in a row"
+      },
+      "bild": "store/gamecenter/svit30.png"
+    },
+    {
+      "id": "skord1",
+      "referens": "Första skörden (skord1)",
+      "poang": 10,
+      "dold": false,
+      "namn": {
+        "sv": "Första skörden",
+        "en": "First Harvest"
+      },
+      "fore": {
+        "sv": "Skörda en planta i växthuset",
+        "en": "Harvest a plant in the greenhouse"
+      },
+      "efter": {
+        "sv": "Skörda en planta i växthuset",
+        "en": "Harvest a plant in the greenhouse"
+      },
+      "bild": "store/gamecenter/skord1.png"
+    },
+    {
+      "id": "sorter",
+      "referens": "Hela växthuset (sorter)",
+      "poang": 60,
+      "dold": false,
+      "namn": {
+        "sv": "Hela växthuset",
+        "en": "The Full Greenhouse"
+      },
+      "fore": {
+        "sv": "Lås upp alla sju sorterna i växthuset",
+        "en": "Unlock all seven kinds in the greenhouse"
+      },
+      "efter": {
+        "sv": "Lås upp alla sju sorterna i växthuset",
+        "en": "Unlock all seven kinds in the greenhouse"
+      },
+      "bild": "store/gamecenter/sorter.png"
+    },
+    {
+      "id": "skord100",
+      "referens": "Hundra skördar (skord100)",
+      "poang": 50,
+      "dold": false,
+      "namn": {
+        "sv": "Hundra skördar",
+        "en": "A Hundred Harvests"
+      },
+      "fore": {
+        "sv": "Skörda 100 plantor i växthuset",
+        "en": "Harvest 100 plants in the greenhouse"
+      },
+      "efter": {
+        "sv": "Skörda 100 plantor i växthuset",
+        "en": "Harvest 100 plants in the greenhouse"
+      },
+      "bild": "store/gamecenter/skord100.png"
+    },
+    {
+      "id": "van",
+      "referens": "En vän i staden (van)",
+      "poang": 20,
+      "dold": false,
+      "namn": {
+        "sv": "En vän i staden",
+        "en": "A Friend in Town"
+      },
+      "fore": {
+        "sv": "Lägg till en vän med vänkoden",
+        "en": "Add a friend with their friend code"
+      },
+      "efter": {
+        "sv": "Lägg till en vän med vänkoden",
+        "en": "Add a friend with their friend code"
+      },
+      "bild": "store/gamecenter/van.png"
+    },
+    {
+      "id": "julros",
+      "referens": "Julrosen (julros)",
+      "poang": 40,
+      "dold": false,
+      "namn": {
+        "sv": "Julrosen",
+        "en": "The Christmas Rose"
+      },
+      "fore": {
+        "sv": "Skörda en julros i växthuset",
+        "en": "Harvest a Christmas rose in the greenhouse"
+      },
+      "efter": {
+        "sv": "Skörda en julros i växthuset",
+        "en": "Harvest a Christmas rose in the greenhouse"
+      },
+      "bild": "store/gamecenter/julros.png"
+    }
+  ]
+}

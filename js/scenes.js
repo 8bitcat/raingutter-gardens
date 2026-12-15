@@ -8,6 +8,8 @@ import { giftReady, streakNow, gv } from './gavor.js';
 import { pendingItems } from './house.js';
 import { roomOwned } from './kop.js';
 import { VERSION } from './config.js';
+import { handelse, eventActive, eventSoon, daysLeft, eventSomething, eventSeen } from './handelse.js';
+import { datumText } from './menus.js';
 
 export const kvOpen = (k) => (k.paid ? roomOwned(k.paid) : totalStars() >= k.need);
 
@@ -21,7 +23,10 @@ export function makeStart(G) {
       const W = ui.W, H = ui.H, bg = spr('title_bg');
       c.fillStyle = '#86bcd8'; c.fillRect(0, 0, W, H);
       if (bg) { const y = H > bg.h ? H - bg.h : Math.min(0, H - bg.h + 10), x = Math.round((W - bg.w) / 2); if (y > 0) c.drawImage(bg.img, 0, 0, bg.w, 1, x, 0, bg.w, y); draw(c, 'title_bg', x, y); for (let k = 0; k < 3; k++) { const ph = (time * 0.5 + k * 0.37) % 1; if (ph < 0.25) draw(c, 'title_glint', x + 70 + k * 47, y + 200 + (k * 41) % 70, Math.floor(ph * 16)); } }
-      const rn = spr('rain_fx'); if (rn) { const o = Math.floor(time * 4) % 4; for (let y = -64 + Math.floor((time * 70) % 64); y < H; y += 64) for (let x = 0; x < W; x += 64) draw(c, 'rain_fx', x, y, o); }
+      const jul = eventActive();
+      // Julskurarna: snö i stället för regn (1–2 bildpunkter, gräddvitt, olika fart per flinga)
+      if (jul) for (let i = 0; i < 46; i++) { const sp = 9 + (i * 7) % 13, fx = (i * 53 + Math.sin(time * 0.7 + i) * 6) % W, fy = (i * 97 + time * sp) % (H + 8) - 4; const X = Math.round((fx + W) % W), Y = Math.round(fy); c.fillStyle = '#fff8ec'; if (i % 3) c.fillRect(X, Y, 2, 2); else { c.fillRect(X, Y - 1, 1, 3); c.fillRect(X - 1, Y, 3, 1); } }
+      const rn = jul ? null : spr('rain_fx'); if (rn) { const o = Math.floor(time * 4) % 4; for (let y = -64 + Math.floor((time * 70) % 64); y < H; y += 64) for (let x = 0; x < W; x += 64) draw(c, 'rain_fx', x, y, o); }
       // logotypen
       const lg = spr('logo'), ly = ui.safeT + 30 + Math.round(Math.sin(time * 1.2) * 1.5);
       if (lg) draw(c, 'logo', Math.round((W - lg.w) / 2), ly); else { text(c, 'RAINGUTTER', W / 2, ly + 10, { font: 'big', align: 'center', color: C.sun, outline: C.ink }); text(c, 'GARDENS', W / 2, ly + 28, { align: 'center', color: C.leaf, outline: C.ink }); }
@@ -31,6 +36,8 @@ export function makeStart(G) {
       const bw = Math.min(W - 40, 156), bx = (W - bw) >> 1, by = H - ui.safeB - 124;
       const nx = G.nextSpec();
       button(c, bx, by, bw, 32, t('Spela'), () => G.playNext(), { color: 'yellow', icon: 'play', sub: nx ? t(KVARTER.find((r) => r.id === nx.room).name) + ' · ' + t('Tak {0}', nx.index + 1) : null });
+      // skylten för Julskurarna (pågår, eller börjar inom 14 dagar)
+      if (jul || eventSoon()) { const left = daysLeft(); button(c, bx + 10, by - 30, bw - 20, 26, t('Julskurarna'), () => G.menus.show('event'), { color: 'terra', icon: 'snow', font: 'med', sub: jul ? (left === 1 ? t('sista dagen') : t('{0} dagar kvar', left)) : t('Börjar {0}', datumText(handelse().start)), dot: jul ? eventSomething() || !eventSeen() : !eventSeen(), sound: 'open' }); }
       const dd = dailyDone();
       button(c, bx, by + 36, bw, 26, t('Dagens skur'), () => G.goto('play', { daily: dayNo() }), { color: dd ? 'cream' : 'blue', icon: dd ? 'check' : 'calendar', font: 'med', dot: !dd });
       const icons = [['city', () => G.goto('map'), false], ['home', () => G.goto('house'), pendingItems() > 0], ['gift', () => G.menus.show('gift'), giftReady()], ['shop', () => G.menus.show('shop'), false], ['friends', () => G.menus.show('friends'), false], ['gear', () => G.menus.show('settings'), false]];
