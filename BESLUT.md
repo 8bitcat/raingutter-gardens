@@ -28,3 +28,31 @@
 - 2026-12-14 23:20 – 1.0 (2) godkänd av App Review och ute (READY_FOR_SALE, 174 länder, Sverige släppt 14 dec); köpen floor, raincoat, storm APPROVED. Ljud del 2 (job-000082) står plats 17 i GPU-kön; allt ljud går ut som en OTA när det är klart.
 - 2026-12-15 – Grafiken följer Drömgården-stilen (grafikstilar/dromgarden): Drömgårdens palett, sel-out-kontur, dagsljus i stället för regnkväll (himmel, stad, karta, startbild, växthus), pergament- och träpaneler, ikoner i trä, markskugga under krukor och Wren, himlen ritas i naturlig storlek. Ut med samma OTA som ljudet; butiksbilderna tas om till nästa version.
 - 2026-12-15 01:40 – Tornet (Carl): delningen går via flerspel8.dela (iOS delningsruta, annars kopiera) med https://apps.apple.com/app/id6846880020; «Fler spel» läser appar.8bitcat.io/flerspel, inbyggda listan är reserv. Släpps som självuppdatering 1.0.1 (inget nativt ändrat, @capacitor/share saknas så navigator.share används). Rekommenderat val: Drömgården-grafiken och AI-musiken (3 låtar + 4 effekter, resten syntljud tills job-000082 är klart) följer med i samma 1.0.1 i stället för att hållas tillbaka.
+
+## Kontrolltornet «Bygg om och skicka in» – bonus 11–13 (2026-12-15 kväll, raingutter-gardens-6e)
+
+- **Händelsen i spelet: «Julskurarna» / «Holiday Showers», 19 dec 2026 – 1 jan 2027 (14 dagar).** Valt i stället för en
+  händelse som räknas från första starten (Frostline): julen är samma dagar för alla, och In-App Event i App Store kan visa
+  exakt de dagarna. En julgåva per dag (frön, tips dag 3/7/10/14), dagens utmaning «Rädda 3 tak i dag» (40 frön + 1 tips),
+  och efter fem klarade utmaningar julrosen, en egen sort i växthuset som finns kvar efter julen. Snö på startskärmen och
+  en skylt under logotypen (före start «Börjar 19 dec»). Notis på morgonen 19 dec och «dagens julgåva» som morgonnotis
+  under händelsen. Prov: `node tools/handelse-prov.mjs` (låst datum, 16 rader gröna).
+- **Datumen styrs från servern (G4):** handelse.json på Pages ({id, start, dagar}) läses vid start. Nästa månads händelse
+  (minst en i månaden) kan läggas utan bygge: nytt id + datum i handelse.json och texter via självuppdatering.
+- **Händelsen går ut som självuppdatering 1.0.2 före 1.1**, så att App Store-händelsen pekar på något som redan finns i
+  appen som är ute och kan granskas för sig, utan att vänta på 1.1.
+- **Game Center (1.1, nytt bygge):** eget litet tillägg app/plugins/raingutter-gamecenter (Frostline Anglers, GameKit),
+  tyst inloggning, aldrig en ruta vid start, knappen Game Center i inställningarna bara när det finns. 22 prestationer
+  på 970 poäng (tak, kvarter, stjärnor, dagens skur, svit, växthus, vän, julros) och tre topplistor: stjärnor, skördar
+  och dagens skur (tid i hundradelar, lägst vinner, nollas varje dygn 00:00 svensk tid; bara tider med tre stjärnor).
+  Prestationerna räknas fram ur sparningen (js/prestationer.js), så den som redan spelat får allt första gången.
+  app/gamecenter.json skrivs av tools/gc-json.mjs ur samma tabell.
+- **Språk:** Game Center-texterna, händelsen och PPO är på svenska och engelska, de två språk spelet har. Tornets uppdrag
+  gällde bonuspunkterna; de 13 andra språken (grundregel 0) blir ett eget steg när tornet skickar det.
+- **Delning i appen:** @capacitor/share följer med i 1.1 (navigator.share finns inte i WKWebView), så «Dela» öppnar
+  iOS delningsruta i stället för att kopiera.
+- **PPO (bonus 13):** experimentet «Skarmbilder: taket, vaxthuset eller staden (dec 2026)», 66 % trafik. Originalet är
+  1.1:s nya bilder i Drömgården-stilen (pusslet först), varianterna samma riktiga bilder i annan ordning: växthuset först
+  och staden först (tools/ppo-bilder.mjs). Skapas och laddas upp nu; skickas och startas när 1.1 är READY_FOR_SALE
+  (ett test på 1.0 skulle avbrytas av 1.1). **Valt:** inga ikonvarianter. Inget av våra hemmabyggen har alternativa
+  ikoner i asset-katalogen än, och ett okänt byggsteg ska inte riskera 1.1. Tas när någon app har bevisat det.
