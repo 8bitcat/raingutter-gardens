@@ -35,8 +35,19 @@ function jwt() {
   return `${h}.${p}.${crypto.sign('sha256', Buffer.from(`${h}.${p}`), { key, dsaEncoding: 'ieee-p1363' }).toString('base64url')}`;
 }
 const API = 'https://api.appstoreconnect.apple.com';
-async function call(method, p, body) {
+// nyckeln delas av alla sessioner: tornets paus (_lock/asc-paus.json), högst ett anrop var 2:a sekund, 60 s paus vid 429
+let senast = 0;
+async function call(method, p, body, forsok = 0) {
+  for (;;) {
+    let till = 0; try { till = JSON.parse(fs.readFileSync('D:/GamesProjects/_lock/asc-paus.json', 'utf8')).till || 0; } catch { /* ingen paus */ }
+    if (Date.now() >= till) break;
+    console.log(`ASC-paus (tornet) till ${new Date(till).toLocaleTimeString('sv-SE')} – väntar`);
+    await new Promise((ok) => setTimeout(ok, Math.min(60000, till - Date.now() + 500)));
+  }
+  const vanta = senast + 2000 - Date.now(); if (vanta > 0) await new Promise((ok) => setTimeout(ok, vanta));
+  senast = Date.now();
   const r = await fetch(p.startsWith('http') ? p : API + p, { method, headers: { Authorization: `Bearer ${jwt()}`, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  if (r.status === 429 && forsok < 70) { console.log('429 – väntar 60 s'); await new Promise((ok) => setTimeout(ok, 60000)); return call(method, p, body, forsok + 1); }
   const txt = await r.text(); let j = null; try { j = JSON.parse(txt); } catch { /* tomt */ }
   if (!r.ok) { const e = new Error(`${method} ${p} → ${r.status}: ${txt.slice(0, 900)}`); e.status = r.status; throw e; }
   return j;
