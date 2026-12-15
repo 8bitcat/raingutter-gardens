@@ -8,6 +8,7 @@ import { play, music } from './sound.js';
 import { t } from './i18n.js';
 import { save, persist } from './state.js';
 import { owns, roomOwned } from './kop.js';
+import { gcKolla } from './prestationer.js';
 
 const MIN = 60000;
 // sorterna i den ordning de låses upp: pris att låsa upp, pris att plantera, växttid (min), skörd (frön), tips
@@ -19,7 +20,11 @@ export const SPECIES = [
   { id: 'lavender', name: 'Lavendel', plural: 'lavendlar', unlock: 320, cost: 40, min: 240, yield: 200 },
   { id: 'pumpkin', name: 'Pumpa', plural: 'pumpor', unlock: 550, cost: 60, min: 480, yield: 360 },
   { id: 'moonflower', name: 'Månblomma', plural: 'månblommor', unlock: 900, cost: 80, min: 720, yield: 560 },
+  // händelsens sort (Julskurarna, js/handelse.js): låses upp av fem klarade utmaningar, aldrig med frön
+  { id: 'christmasrose', name: 'Julros', plural: 'julrosor', unlock: 0, cost: 20, min: 90, yield: 160, event: true },
 ];
+// sorterna som syns i valraden: händelsens sort först när man har den
+export const shownSpecies = () => SPECIES.filter((s) => !s.event || save.unlocked.includes(s.id));
 const SP = Object.fromEntries(SPECIES.map((s) => [s.id, s]));
 export const plotCount = () => (roomOwned('floor') ? 12 : 6);
 const speed = () => (plotCount() > 6 ? 2 : 1);
@@ -37,7 +42,7 @@ export function ripeAt(now = Date.now()) {
 export const freePlots = () => plots().slice(0, plotCount()).filter((p) => !p).length;
 // närmaste mål i valraden (visas efter ett klarat tak)
 export function nextUnlock() {
-  const nx = SPECIES.find((s) => !save.unlocked.includes(s.id));
+  const nx = SPECIES.find((s) => !s.event && !save.unlocked.includes(s.id));
   if (!nx) return null;
   return { name: nx.name, left: Math.max(0, nx.unlock - save.seeds), frac: Math.min(1, save.seeds / nx.unlock), sp: nx };
 }
@@ -48,12 +53,14 @@ export function plant(i, sid, now = Date.now()) {
 export function harvest(i, now = Date.now()) {
   const p = plots()[i]; if (!ripe(p, now)) return null;
   const s = SP[p.s]; plots()[i] = null;
-  save.seeds += s.yield; save.hints += s.hints || 0; save.harvests = (save.harvests | 0) + 1; persist();
+  save.seeds += s.yield; save.hints += s.hints || 0; save.harvests = (save.harvests | 0) + 1;
+  if (s.id === 'christmasrose') save.julrosor = (save.julrosor | 0) + 1;
+  persist(); gcKolla();
   return { seeds: s.yield, hints: s.hints || 0, s };
 }
 export function unlockSpecies(sid) {
-  const s = SP[sid]; if (!s || save.unlocked.includes(sid) || save.seeds < s.unlock) return false;
-  save.seeds -= s.unlock; save.unlocked.push(sid); save.sel = sid; persist(); return true;
+  const s = SP[sid]; if (!s || s.event || save.unlocked.includes(sid) || save.seeds < s.unlock) return false;
+  save.seeds -= s.unlock; save.unlocked.push(sid); save.sel = sid; persist(); gcKolla(); return true;
 }
 
 export function makeHouse(G) {
@@ -128,13 +135,15 @@ export function makeHouse(G) {
       c.fillStyle = '#7c4a2a'; c.fillRect(0, top1 + h1, W, H - top1 - h1);
       // valraden
       c.fillStyle = '#7c4a2a'; c.fillRect(0, 0, W, top2);
-      const sw = 30, gap = Math.max(1, Math.floor((W - 8 - SPECIES.length * sw) / (SPECIES.length - 1))), tot = SPECIES.length * sw + (SPECIES.length - 1) * gap, sx = (W - tot) >> 1;
-      SPECIES.forEach((s, i) => {
-        const x = sx + i * (sw + gap), own = save.unlocked.includes(s.id), sel = save.sel === s.id;
+      // med julrosen blir det åtta sorter: är raden för bred lappar facken över varandra (det valda ritas överst)
+      const SL = shownSpecies(), sw = 30, step = Math.min(sw + Math.max(1, Math.floor((W - 8 - SL.length * sw) / (SL.length - 1))), Math.floor((W - 6 - sw) / (SL.length - 1))), tot = (SL.length - 1) * step + sw, sx = (W - tot) >> 1;
+      const order = SL.map((s, i) => [s, i]).sort((a, b) => (a[0].id === save.sel) - (b[0].id === save.sel));
+      order.forEach(([s, i]) => {
+        const x = sx + i * step, own = save.unlocked.includes(s.id), sel = save.sel === s.id;
         draw(c, sel ? 'slot_sel' : 'slot', x, rowY) || (c.fillStyle = sel ? C.sun : C.cream2, c.fillRect(x, rowY, sw, 36));
         if (own) { draw(c, 'icon_g_' + s.id, x + 7, rowY + 4) || draw(c, 'icon_' + s.id, x + 7, rowY + 4); text(c, String(s.cost), x + sw / 2, rowY + 25, { font: 'small', align: 'center', color: C.ink }); }
         else { icon(c, 's_lock', x + 10, rowY + 5); text(c, String(s.unlock), x + sw / 2, rowY + 25, { font: 'small', align: 'center', color: save.seeds >= s.unlock ? C.green3 : C.grey }); }
-        ui.hit(x, rowY, sw, 36, () => {
+        ui.hit(x, rowY, Math.min(sw, step), 36, () => {
           if (own) { save.sel = s.id; persist(); play('click'); say(t('{0}: {1} min, ger {2} frön', t(s.name), Math.round(s.min / speed()), s.yield) + (s.hints ? t(' och {0} tips', s.hints) : '')); }
           else if (unlockSpecies(s.id)) { play('kvarter'); G.menus.reward({ sprite: 'gplant_' + s.id, frame: 3, title: t('Ny sort: {0}', t(s.name)), text: s.hints ? t('Regnliljan ger tips när du skördar den.') : t('Plantera den i en ledig låda.') }); }
           else { play('fel'); say(t('{0} kostar {1} frön att låsa upp.', t(s.name), s.unlock)); }

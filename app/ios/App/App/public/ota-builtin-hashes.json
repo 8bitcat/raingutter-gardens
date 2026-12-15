@@ -176,6 +176,10 @@
       "sha256": "33e9a8c636b095e8055b497b94a91188b80cf3976882d87bd275240be7e16b8f",
       "size": 533
     },
+    "assets/gplants/gplant_christmasrose.png": {
+      "sha256": "26ef0d0a7dc196379070910024ee4afabab67c1e88abebb746f902be81c9bb1e",
+      "size": 1454
+    },
     "assets/gplants/gplant_lavender.png": {
       "sha256": "4ba71b3515f5a09903c04c4182f26f28fcbaefbd0195709294e472890f51bc29",
       "size": 1165
@@ -203,6 +207,10 @@
     "assets/gplants/gplant_tomato.png": {
       "sha256": "3b9baeb9a0ba61977bf7e2e70767b34ed06d1bcca62f419c429364ce01e8ce35",
       "size": 1628
+    },
+    "assets/gplants/icon_g_christmasrose.png": {
+      "sha256": "15261414e6588e4ad6b6a922bc464004d3fd98a8fa0baa926defaa10b7b213ff",
+      "size": 332
     },
     "assets/gplants/icon_g_lavender.png": {
       "sha256": "c1714731111b02a39cd224b3122aec1604fec1f9aab2110ba267a54e76979164",
@@ -497,8 +505,8 @@
       "size": 8467
     },
     "assets/manifest-b.json": {
-      "sha256": "4bed49114440a01f46881998313443688ca60e1cede914e2743177aced461edd",
-      "size": 7465
+      "sha256": "3bf65c68c9014aaeb322951707e713448443f8fa6f7cf7b696d0862024d42cfe",
+      "size": 7831
     },
     "assets/manifest-c.json": {
       "sha256": "9cc699bad60d172bf96791d8beeb3306f2978a04cd59e5e13111fa1041d599bd",
@@ -873,24 +881,32 @@
       "size": 51422
     },
     "js/config.js": {
-      "sha256": "e7f2f400e219991d49b6a9dde2b103d4d30d99e16363d8d57cf1d2d8df44c4af",
+      "sha256": "404342eaa25b22377cb2963ef8121999c1ca373c9e45ca92fc8b29f788f6a653",
       "size": 352
     },
     "js/flerspel8.js": {
       "sha256": "875ebcdccf96e38e3afa76606399e15d35cfe105d53c925e0bf31c815e7d25b3",
       "size": 4005
     },
+    "js/gamecenter.js": {
+      "sha256": "56dcf2ec3e091f4c20c3742efab9a53120eab9774abb9073b590e8885c83a25a",
+      "size": 6722
+    },
     "js/gavor.js": {
       "sha256": "cace39989d2e088c6448cc063e0cb00041e183b703c7affb0330eda0e7d8d16b",
       "size": 3365
     },
+    "js/handelse.js": {
+      "sha256": "922215b6249ecf4506bb170e138066b66c751a0411bdedfdbc093d90edb8ac10",
+      "size": 5385
+    },
     "js/house.js": {
-      "sha256": "a0008c5c8c5c0d1942ab7162c07e91aab8d8e063cd0c6556d9964b7712dae3df",
-      "size": 11816
+      "sha256": "a94c29d43ac1b8f46bda1e8e37fd7198022670974bd3aeaf9443fd54b1030ee8",
+      "size": 12679
     },
     "js/i18n-en.js": {
-      "sha256": "361a543f8692f570de21b4e43695c3fc0368168acab66c85fa558cd63356d7d2",
-      "size": 12245
+      "sha256": "422c70b6d05250ce417397012b77b007dc3c84f0a101468a7daa577a9bba419c",
+      "size": 13896
     },
     "js/i18n.js": {
       "sha256": "968811958b249773fac80f4453510e6e036184d7e44f1cf02a62665a8a0e4c33",
@@ -901,12 +917,12 @@
       "size": 2470
     },
     "js/main.js": {
-      "sha256": "f6a05db7e391dc31ce555bf43d49a36a51ddceab2536207c2f17a03804fec638",
-      "size": 13156
+      "sha256": "8a572cc9765d48cf5e54f4d9ae20793b5016fdb9850853ce97aa6fffe8122fc9",
+      "size": 14641
     },
     "js/menus.js": {
-      "sha256": "ef096159731b9a3fbd5c673bc636554e9135f4c7089ccd70d467c639387a652b",
-      "size": 24348
+      "sha256": "e320835ead4b472bb97a0fbd1208dd5a8cdfcc8a71a1e51a65fff0876561cb74",
+      "size": 30213
     },
     "js/more.js": {
       "sha256": "b5d162b5344d9fa51883c7118d38e15c389a101e1c55188be449310cdc61695b",
@@ -917,20 +933,24 @@
       "size": 663
     },
     "js/notify.js": {
-      "sha256": "0a22937e5403e0d771dd86b5492e559d91db40a3e7c53a980db551bc47ed25b1",
-      "size": 8438
+      "sha256": "b7d06656f05b58211bbe95a130f66e2a433a963f2eba89d0fcd0dddec0903e7d",
+      "size": 9199
     },
     "js/play.js": {
       "sha256": "65ba71722eea75acd6076ee1e0efdb3ebdfa0b21f7a398bd0daa7088659ed57d",
       "size": 24426
+    },
+    "js/prestationer.js": {
+      "sha256": "4f054f11d9ac7e02a58a31eb4d59b3713d4282068c0609a47397690965771888",
+      "size": 5506
     },
     "js/rate.js": {
       "sha256": "60a10994bf0fd2f4e1941318e0f8bc78cc82b9ca62e11ad23415917b211e461e",
       "size": 1347
     },
     "js/scenes.js": {
-      "sha256": "236d36b4dce8e0c239aa5a111d230600a3b5cba1d4bcab9ae44fa507f0e23f9e",
-      "size": 9331
+      "sha256": "1c8a829f82ff47343db6d5f0a1951845985b6159211f357c0584af4337864212",
+      "size": 10442
     },
     "js/shop.js": {
       "sha256": "2d9d61cbb6355d8f019da7164dac6d5b73c3a288dedc330479283a7d361c829f",

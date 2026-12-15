@@ -20,6 +20,9 @@ import { sendDaily, V, nameText } from './vanner.js';
 import { MORE, BUNDLE, reserv } from './more.js';
 import { fmtTime } from './ui.js';
 import { owns } from './kop.js';
+import { gcLogin } from './gamecenter.js';
+import { gcKolla, gcDagens } from './prestationer.js';
+import { hamtaHandelse, eventWin } from './handelse.js';
 
 startaAppuppdatering();   // tidigt: Capgo vill ha notifyAppReady inom 15 s
 
@@ -83,6 +86,8 @@ const G = {
   },
   pendingItems,
   onWin(r) {
+    eventWin();   // dagens utmaning i Julskurarna (räknar bara medan händelsen pågår)
+    gcKolla(); if (r.daily) gcDagens(r.secs, r.stars);
     if (save.wins === 1) st8('forsta_vinst');
     if (save.wins === 5) G.st8Once('fem_tak');
     if (r.daily) { G.st8Once('dagens_klar'); sendDaily(r.spec.daily, r.secs, 0, r.stars).then((x) => { if (x?.ok && x.plats) r.plats = x.plats; }); }
@@ -127,7 +132,7 @@ const G = {
     return lista;
   },
   deepLink(o) {
-    if (o === 'gava') { G.goto('start'); G.menus.show('gift'); } else if (o === 'vanner') { G.goto('start'); G.menus.show('friends'); } else if (o === 'vaxthus') G.goto('house'); else G.goto('play', { daily: dayNo() });
+    if (o === 'gava') { G.goto('start'); G.menus.show('gift'); } else if (o === 'handelse') { G.goto('start'); G.menus.show('event'); } else if (o === 'vanner') { G.goto('start'); G.menus.show('friends'); } else if (o === 'vaxthus') G.goto('house'); else G.goto('play', { daily: dayNo() });
   },
 };
 window.__gh = { G, scene: null, save, ui };
@@ -206,6 +211,15 @@ window.addEventListener('pagehide', () => persist());
 // ---------- start ----------
 try { window.stats8?.start(STATS_APP, { version: VERSION, befintlig: false }); } catch { /* ingen statistik */ }
 startNotify(G);
+hamtaHandelse();                                    // händelsens datum från servern (handelse.json), tyst
+// djuplänkar raingutter://handelse | gava | vaxthus | vanner | dagens (App Store-händelsen, Info.plist har schemat):
+// appUrlOpen när appen redan kör, getLaunchUrl när länken startade den
+{
+  const lank = (u) => { const m = /^raingutter:\/\/([a-z]+)/i.exec(String(u || '')); if (m && window.__gh.ready) G.deepLink(m[1].toLowerCase()); else if (m) G.vantandeLank = m[1].toLowerCase(); };
+  try { const A = window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins?.App : null; if (A) { A.addListener?.('appUrlOpen', (e) => lank(e?.url))?.catch?.(() => {}); A.getLaunchUrl?.().then((r) => lank(r?.url)).catch(() => {}); } } catch { /* ingen app */ }
+  try { const q = new URLSearchParams(location.search).get('lank'); if (q) lank('raingutter://' + q); } catch { /* ok */ }
+}
+gcLogin().then(() => gcKolla()).catch(() => {});    // Game Center: tyst inloggning, aldrig en ruta vid start
 startShop((k) => { if (k) G.onBought(k); });
 for (const m of MORE) { const im = new Image(); im.onload = () => { if (!G.moreIcons[m.id]) G.moreIcons[m.id] = im; }; im.src = `img/more/${m.id}.jpg`; }
 G.moreList = reserv(LANG); G.loadMore().catch(() => { /* reservlistan står kvar */ });
@@ -213,6 +227,7 @@ G.moreList = reserv(LANG); G.loadMore().catch(() => { /* reservlistan står kvar
 loadAssets().then(() => {
   // första starten går rakt in i spelet (ingen meny, ingen fråga): tak 1 med Wrens genomgång
   if (!save.wins && (!save.cur || save.cur.key === 'k1:0')) G.goto('play', { room: 'k1', index: 0 }); else G.goto('start');
+  if (G.vantandeLank && save.wins) { G.deepLink(G.vantandeLank); G.vantandeLank = null; }
   requestAnimationFrame((n) => { last = n; frame(n); });
   window.__gh.ready = true;
 });
