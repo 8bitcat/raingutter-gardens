@@ -17,7 +17,7 @@ import { happyMoment } from './rate.js';
 import { startShop } from './shop.js';
 import { startNotify, canAsk } from './notify.js';
 import { sendDaily, V, nameText } from './vanner.js';
-import { MORE } from './more.js';
+import { MORE, BUNDLE, reserv } from './more.js';
 import { fmtTime } from './ui.js';
 import { owns } from './kop.js';
 
@@ -109,14 +109,22 @@ const G = {
   shareDaily(r) {
     const L = r.L || null; let grid = '';
     if (L) for (const row of L.m.slice(1)) { let l = ''; for (const ch of row) l += ch === '.' ? '⬛' : '#^='.includes(ch) ? '🟫' : '1234'.includes(ch) ? '🌷' : ch === 'C' ? '🏆' : '🟧'; grid += l + '\n'; }
-    const s = `Raingutter Gardens – ${t('Dagens skur')} #${r.spec.daily + 1}\n${'⭐'.repeat(r.stars)} ${fmtTime(r.secs)}\n${grid}https://apps.apple.com/app/id${APP_STORE_ID}`;
+    const s = `Raingutter Gardens – ${t('Dagens skur')} #${r.spec.daily + 1}\n${'⭐'.repeat(r.stars)} ${fmtTime(r.secs)}\n${grid}`;
     G.share(s); G.st8Once('dagens_delad');
   },
-  shareInvite() { G.share(t('Klara dagens skur med mig i Raingutter Gardens! Min vänkod: {0}', V.kod) + `\nhttps://apps.apple.com/app/id${APP_STORE_ID}`); G.st8Once('van_inbjudan'); },
+  shareInvite() { G.share(t('Klara dagens skur med mig i Raingutter Gardens! Min vänkod: {0}', V.kod)); G.st8Once('van_inbjudan'); },
+  // allt som delas får appens riktiga App Store-länk (flerspel8.dela: delningsrutan, annars kopiera)
   async share(textS) {
-    try { if (navigator.share) { await navigator.share({ text: textS }); return; } } catch (e) { if (e?.name === 'AbortError') return; }
-    try { await navigator.clipboard.writeText(textS); G.flash = { s: t('Kopierat!'), life: 2 }; } catch { /* ok */ }
-    window.__gh.shared = textS;
+    window.__gh.shared = `${textS} https://apps.apple.com/app/id${APP_STORE_ID}`;
+    const r = window.flerspel8 ? await window.flerspel8.dela({ id: APP_STORE_ID, text: textS, titel: 'Raingutter Gardens' }) : 'avbruten';
+    if (r === 'kopierad') G.flash = { s: t('Kopierat!'), life: 2 };
+  },
+  // «Fler spel»: listan från appar.8bitcat.io (våra spel som är ute), den inbyggda som reserv utan nät
+  async loadMore() {
+    const lista = window.flerspel8 ? await window.flerspel8.hamta({ app: 'raingutter', bundle: BUNDLE, reserv: reserv(LANG) }) : reserv(LANG);
+    G.moreList = lista;
+    for (const a of lista) if (a.ikon && G.moreIcons[a.id]?.src !== a.ikon) { const im = new Image(); im.onload = () => { G.moreIcons[a.id] = im; }; im.src = a.ikon; }
+    return lista;
   },
   deepLink(o) {
     if (o === 'gava') { G.goto('start'); G.menus.show('gift'); } else if (o === 'vanner') { G.goto('start'); G.menus.show('friends'); } else if (o === 'vaxthus') G.goto('house'); else G.goto('play', { daily: dayNo() });
@@ -199,7 +207,8 @@ window.addEventListener('pagehide', () => persist());
 try { window.stats8?.start(STATS_APP, { version: VERSION, befintlig: false }); } catch { /* ingen statistik */ }
 startNotify(G);
 startShop((k) => { if (k) G.onBought(k); });
-for (const m of MORE) { const im = new Image(); im.onload = () => { G.moreIcons[m.id] = im; }; im.src = `img/more/${m.id}.jpg`; }
+for (const m of MORE) { const im = new Image(); im.onload = () => { if (!G.moreIcons[m.id]) G.moreIcons[m.id] = im; }; im.src = `img/more/${m.id}.jpg`; }
+G.moreList = reserv(LANG); G.loadMore().catch(() => { /* reservlistan står kvar */ });
 
 loadAssets().then(() => {
   // första starten går rakt in i spelet (ingen meny, ingen fråga): tak 1 med Wrens genomgång
