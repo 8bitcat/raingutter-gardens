@@ -212,6 +212,13 @@ window.addEventListener('pagehide', () => persist());
 try { window.stats8?.start(STATS_APP, { version: VERSION, befintlig: false }); } catch { /* ingen statistik */ }
 startNotify(G);
 hamtaHandelse();                                    // händelsens datum från servern (handelse.json), tyst
+// djuplänkar raingutter://handelse | gava | vaxthus | vanner | dagens (App Store-händelsen, Info.plist har schemat):
+// appUrlOpen när appen redan kör, getLaunchUrl när länken startade den
+{
+  const lank = (u) => { const m = /^raingutter:\/\/([a-z]+)/i.exec(String(u || '')); if (m && window.__gh.ready) G.deepLink(m[1].toLowerCase()); else if (m) G.vantandeLank = m[1].toLowerCase(); };
+  try { const A = window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins?.App : null; if (A) { A.addListener?.('appUrlOpen', (e) => lank(e?.url))?.catch?.(() => {}); A.getLaunchUrl?.().then((r) => lank(r?.url)).catch(() => {}); } } catch { /* ingen app */ }
+  try { const q = new URLSearchParams(location.search).get('lank'); if (q) lank('raingutter://' + q); } catch { /* ok */ }
+}
 gcLogin().then(() => gcKolla()).catch(() => {});    // Game Center: tyst inloggning, aldrig en ruta vid start
 startShop((k) => { if (k) G.onBought(k); });
 for (const m of MORE) { const im = new Image(); im.onload = () => { if (!G.moreIcons[m.id]) G.moreIcons[m.id] = im; }; im.src = `img/more/${m.id}.jpg`; }
@@ -220,6 +227,7 @@ G.moreList = reserv(LANG); G.loadMore().catch(() => { /* reservlistan står kvar
 loadAssets().then(() => {
   // första starten går rakt in i spelet (ingen meny, ingen fråga): tak 1 med Wrens genomgång
   if (!save.wins && (!save.cur || save.cur.key === 'k1:0')) G.goto('play', { room: 'k1', index: 0 }); else G.goto('start');
+  if (G.vantandeLank && save.wins) { G.deepLink(G.vantandeLank); G.vantandeLank = null; }
   requestAnimationFrame((n) => { last = n; frame(n); });
   window.__gh.ready = true;
 });
