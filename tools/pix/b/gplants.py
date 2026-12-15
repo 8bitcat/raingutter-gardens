@@ -11,6 +11,7 @@ BY = 30.6           # där stjälken går ner i jorden
 
 G = ('g2', 'g3', 'g5', 'g3', 'g5')       # blad ljus, blad, nerv/mörk, stjälk, stjälkskugga
 SILVER = ('v1', 'v2', 'v4', 'v3', 'v4')
+DARK = ('g4', 'g5', 'g6', 'g5', 'g6')    # julrosens mörkgröna, läderartade blad
 
 
 def mound(im):
@@ -36,7 +37,7 @@ def leaves(im, path, spec, pal=G, v=1.0):
 
 def sprout(kind):
     g = new(W, H)
-    pal = SILVER if kind == 'lavender' else G
+    pal = SILVER if kind == 'lavender' else DARK if kind == 'christmasrose' else G
     PL.thick_curve(g, (BX, BY), (BX, 28), (BX, 26), pal[3], pal[4], 1)
     big = 1.5 if kind in ('pumpkin', 'moonflower') else 1.2
     leaf(g, (11.5, 26.5), (9.5, 24.5), (7.5, 25.5), big, pal[0], pal[1], mid=pal[2])
@@ -345,8 +346,110 @@ def rainlily(stage):
     return out
 
 
+# ------------------------------------------------------------------ julrosen (Helleborus niger, julhändelsen)
+CR_W = ('#fff8ec', '#f0e4cc', '#d8c8ac')     # gräddvitt: ljus, bas, skugga (vitt-rampen)
+SNOW = ('#fff8ec', '#dcecf0', '#a8d4e0')     # snö: ljus, skugga (blåaktig), djup skugga
+
+
+def hellebore(im, cx, cy, r, a0=-0.31):
+    """Julros framifrån: fem breda gräddvita kronblad, grön mitt och en ring av gula ståndare."""
+    for yy in range(int(cy - r - 2), int(cy + r + 3)):
+        for xx in range(int(cx - r - 2), int(cx + r + 3)):
+            dx, dy = xx + 0.5 - cx, yy + 0.5 - cy
+            d = math.hypot(dx, dy); ang = math.atan2(dy, dx)
+            lobe = math.cos(5 * (ang - a0))
+            if d > r * (0.88 + 0.12 * lobe):
+                continue
+            s = (dx + dy) / max(d, 0.01)
+            c = CR_W[0] if s < -0.2 else CR_W[1] if s < 0.6 else CR_W[2]
+            if lobe < -0.9 and d > r * 0.6 and s > -0.2:   # fogen mellan två kronblad (bara på skuggsidan)
+                c = CR_W[2]
+            if d < r * 0.42:
+                c = 'y2' if (xx + yy) % 2 == 0 else 'y3'
+            if d < r * 0.2 + 0.25:
+                c = 'g2'
+            px(im, xx, yy, c)
+
+
+def hellebore_bud(im, x, y):
+    """Sluten, lätt nickande knopp (x, y = knoppens topp)."""
+    grid(im, x - 1, y, ['.ab.', 'abbc', 'abcc', '.cc.', '.gG.'],
+         {'a': CR_W[0], 'b': CR_W[1], 'c': CR_W[2], 'g': 'g4', 'G': 'g5'})
+
+
+def palm_leaf(im, hub, n, length, spread=(-165, -15), pal=DARK, droop=1.2):
+    """Handflikigt blad: n smala småblad som strålar ut från hub (julrosens blad), toppen lite nedböjd."""
+    a, b = spread
+    for k in range(n):
+        ang = math.radians(a + (b - a) * k / max(1, n - 1))
+        dx, dy = math.cos(ang), math.sin(ang)
+        tip = (hub[0] + dx * length, hub[1] + dy * length + droop * abs(dx))
+        mid = (hub[0] + dx * length * 0.55, hub[1] + dy * length * 0.55 - 0.6)
+        leaf(im, hub, mid, tip, 1.25, pal[0], pal[1], mid=pal[2], taper=0.9)
+
+
+def snow_cap(im, x0, x1, skip=()):
+    """Snö på det översta i varje kolumn (x0..x1): 1–2 px gräddvit snö ovanpå bladen."""
+    a = im.load()
+    for x in range(max(0, x0), min(im.width, x1 + 1)):
+        if x in skip:
+            continue
+        for y in range(im.height):
+            if a[x, y][3]:
+                px(im, x, y, SNOW[0])
+                if (x * 3) % 5 < 2:
+                    px(im, x, y - 1, SNOW[0])
+                break
+
+
+def christmasrose(stage):
+    if stage == 0:
+        return finish(sprout('christmasrose'))
+    g = new(W, H); hd = new(W, H)
+    if stage == 1:
+        PL.thick_curve(g, (BX, BY), (10, 28), (8.5, 26), DARK[3], DARK[4], 1)
+        PL.thick_curve(g, (BX + 0.5, BY), (14, 28), (15.0, 25), DARK[3], DARK[4], 1)
+        palm_leaf(g, (8.5, 26), 3, 3.6, (-170, -60))
+        palm_leaf(g, (15.0, 25), 3, 3.6, (-120, -10))
+        return finish(g)
+    # bladskaften och de handflikiga bladen (bakom blommorna)
+    hubs = [(6.5, 22.0, 4, 4.6, (-175, -40)), (17.5, 21.0, 4, 4.6, (-140, -5)), (12.0, 19.0, 5, 4.2, (-160, -20))]
+    for (hx, hy, n, ln, sp) in hubs:
+        PL.thick_curve(g, (BX, BY), ((BX + hx) / 2, (BY + hy) / 2 + 2), (hx, hy), DARK[3], DARK[4], 1)
+    for (hx, hy, n, ln, sp) in hubs:
+        palm_leaf(g, (hx, hy), n, ln, sp)
+    # blomstänglarna (ljusare, rödaktiga nertill som hos julrosen)
+    heads = [(10.0, 13.0, 5.0), (17.5, 17.0, 3.8)]
+    st = new(W, H)
+    for (fx, fy, r) in heads:
+        curve(st, (BX, 29.5), ((BX + fx) / 2 + 0.5, 22), (fx, fy + r - 1), 'g4')
+    curve(st, (BX, 29.5), (6.0, 22), (5.0, 17), 'g4')
+    out = new(W, H)
+    m = new(W, H); mound(m)
+    if stage == 2:
+        for (x, y) in ((9, 10), (16, 13), (4, 14)):
+            hellebore_bud(hd, x, y)
+        lay(out, g, 'inkgreen'); lay(out, st, 'inkgreen'); lay(out, hd, 'inkwarm')
+        out.alpha_composite(m)
+        return out
+    snow_cap(g, 0, W - 1)
+    hellebore(hd, *heads[0])
+    hellebore(hd, *heads[1], a0=0.1)
+    hellebore_bud(hd, 3, 15)
+    lay(out, g, 'inkgreen'); lay(out, st, 'inkgreen'); lay(out, hd, 'inkwarm')
+    # lite snö på jordtuvan och en snödriva på var sida
+    pts(m, [(10, 30), (13, 30)], SNOW[0])
+    drift = new(W, H)
+    pts(drift, [(6, 30), (5, 31), (6, 31), (7, 31), (8, 31)], SNOW[0])
+    pts(drift, [(17, 30), (16, 31), (17, 31), (18, 31)], SNOW[0])
+    pts(drift, [(8, 31), (18, 31)], SNOW[1])
+    out.alpha_composite(m)
+    lay(out, drift, 'n5')
+    return out
+
+
 KINDS = [('sunflower', sunflower), ('tomato', tomato), ('rose', rose), ('lavender', lavender),
-         ('pumpkin', pumpkin), ('moonflower', moonflower), ('rainlily', rainlily)]
+         ('pumpkin', pumpkin), ('moonflower', moonflower), ('rainlily', rainlily), ('christmasrose', christmasrose)]
 
 SHINE = {
     'sunflower': [(4, 2, 1), (20, 9, 0), (2, 14, 0)],
@@ -356,6 +459,7 @@ SHINE = {
     'pumpkin': [(3, 13, 1), (21, 12, 0), (4, 22, 0)],
     'moonflower': [(3, 3, 1), (21, 3, 0), (2, 16, 0)],
     'rainlily': [(3, 2, 1), (21, 6, 0), (2, 15, 0)],
+    'christmasrose': [(3, 5, 1), (21, 8, 0), (19, 2, 0)],
 }
 
 
@@ -371,7 +475,7 @@ def frames(kind):
 # ------------------------------------------------------------------ fröpåsar 16x16
 BAG_COL = {'sunflower': ('y2', 'y3', 'y4'), 'tomato': ('r2', 'r3', 'r4'), 'rose': ('p2', 'p3', 'p4'),
            'lavender': ('l2', 'l3', 'l4'), 'pumpkin': ('o2', 'o3', 'cu3'), 'moonflower': ('n2', 'n3', 'n5'),
-           'rainlily': ('w2', 'w3', 'w4')}
+           'rainlily': ('w2', 'w3', 'w4'), 'christmasrose': ('g4', 'g5', 'g6')}
 
 
 def seedbag(kind):
@@ -401,6 +505,7 @@ def seedbag(kind):
         'rose': lambda: _mini_grid(PL.ROSE_OPEN, 'p5'), 'lavender': lambda: _mini_lav(),
         'pumpkin': lambda: _mini_ball('o2', 'o3', 'cu3', 'cu6', rib=True),
         'moonflower': lambda: _mini_trumpet(), 'rainlily': lambda: _mini_lily(),
+        'christmasrose': lambda: _mini_hellebore(),
     }[kind]()
     blit(im, pic, 4, 4)
     return im
@@ -460,6 +565,13 @@ def _mini_lily():
     return s
 
 
+def _mini_hellebore():
+    s = new(8, 8)
+    hellebore(s, 4, 4, 3.5)
+    o = new(8, 8); lay(o, s, 'inkwarm')
+    return o
+
+
 def build(put):
     allf = []
     for kind, _ in KINDS:
@@ -470,9 +582,9 @@ def build(put):
         allf += fr
         put('icon_g_' + kind, 'gplants/icon_g_%s.png' % kind, seedbag(kind))
     strip_preview('b_gplants', allf, scale=5, perrow=10)
-    preview('b_gplant_icons', [seedbag(k) for k, _ in KINDS], scale=8, cols=7, bg='#734f31')
+    preview('b_gplant_icons', [seedbag(k) for k, _ in KINDS], scale=8, cols=len(KINDS), bg='#734f31')
     # mogna i en växthuslåda (provbild)
-    row = new(24 * 7, 40, h('#3f5d78'))
+    row = new(24 * len(KINDS), 40, h('#3f5d78'))
     for i, (k, _) in enumerate(KINDS):
         rect(row, i * 24 + 2, 34, 20, 6, 'e3'); rect(row, i * 24 + 2, 33, 20, 1, 'd3')
         blit(row, frames(k)[3], i * 24, 3)
