@@ -1,34 +1,41 @@
-# Raingutter Gardens – överlämning (15 dec 2026)
+# Raingutter Gardens – överlämning (15 dec 2026 kväll, raingutter-gardens-6e)
 
 ## Läget nu
-- **App Store:** 1.0 (bygge 2) är godkänd och ute (READY_FOR_SALE, AFTER_APPROVAL, 174 länder; CHN av).
-  App-id 6846880020, bundle `io.eightbitcat.raingutter`.
-- **Köp i appen:** floor, raincoat, storm – alla APPROVED.
-- **Självuppdatering (OTA):** 1.0.1 är släppt (tag `v1.0.1`, commit 9e93a7a). Den innehåller:
-  - delning med riktig App Store-länk via `flerspel8.dela`
-  - «Fler spel» från https://appar.8bitcat.io/flerspel via `flerspel8.hamta`, med den inbyggda listan som reserv
-  - Drömgården-grafiken (all grafik omritad, sel-out-kontur, varm dagsljuspalett)
-  - AI-musiken
-- Tornet (appstore-oversikt-4e) har kvitterat 1.0.1.
+- **App Store:** 1.0 (bygge 2) är ute. App-id 6846880020, bundle `io.eightbitcat.raingutter`. Köpen floor, raincoat och storm är APPROVED.
+- **Självuppdatering 1.0.2 är ute** (d45888c, tag v1.0.2): «Julskurarna» 19 dec–1 jan. Pages serverar version.json 1.0.2,
+  och sha256 stämmer mot zippen. Datumen läses ur `handelse.json` på Pages.
+- **1.1 är på väg** (tornets «Bygg om och skicka in», bonus 11–13). Den innehåller Game Center (eget tillägg
+  app/plugins/raingutter-gamecenter), @capacitor/share och nya butiksbilder i Drömgården-stilen.
+  Webbkoden i 1.1 är densamma som i 1.0.2, och VERSION står kvar som 1.0.2.
 
-## Vad som väntar och på vad
-- **Grafikkortet:** job-000082 (Stable Audio, de 22 ljudeffekter som saknas × 3) står QUEUED, plats 17 i KO.md.
-  Jobbet körs fristående under `jobb.mjs kor`. Tills det körts spelas de effekterna som syntljud.
-- Ingen väntan på Apple.
+## Vad som körs i bakgrunden
+- **ASC-kedjan.** Steget och loggen står i scratchpad `asc-kedja.log`. Ordningen:
+  1. händelsen: skapa, bilder och skicka in (eget inskick)
+  2. 1.1: `nyversion`, `version` (texter och What's New), `bilder --om`
+  3. Game Center: `asc-gamecenter.mjs allt`
+  4. PPO: `skapa` och `bilder`
+  Alla verktyg väntar ut tornets ASC-paus och 429.
+- **Bygget av 1.1:** job-000161 (bygg:116), `jobb.mjs kor … bygg.sh raingutter 1.1`. Det väntar på sin tur i BYGGKO.
 
-## Nästa steg (när job-000082 är klart)
-1. Kontrollera `D:\GamesProjects\ai-ljud\ut-rg-kontroll.log`: inga `SAKNAS`-rader (i dag 1 rad som räknar 22 saknade).
-2. Kopiera in effekterna enligt rg_kedja.sh om de inte redan landat i `audio/`, och kör `node tools/rok.mjs` (ska ge ALLT OK).
-3. `node tools/slapp.mjs 1.0.2 "Alla ljudeffekter"`. Skriptet bygger zip, skriver version.json, taggar och pushar med 8bitcat-token.
-4. Verifiera att https://8bitcat.github.io/raingutter-gardens/version.json visar 1.0.2 och att sha256 stämmer mot zippen.
-5. Skriv en rad i BESLUT.md, uppdatera memory och svara appstore-oversikt-4e med «Nu: … · Nästa: …».
+## Nästa steg (i ordning)
+1. När bygget är VALID:
+   - `node app/tools/asc-testflight.mjs --bundle io.eightbitcat.raingutter`. Raden IN_BETA_TESTING och Carls rad
+     ACCEPTED/INSTALLED ska båda vara ✓.
+   - Kör sedan `asc-app.mjs bygge`, `asc-gamecenter.mjs koll` (inget «UTAN BILD») och
+     `asc-gamecenter.mjs inskick --version 1.1`.
+   - Avsluta med `asc-app.mjs skicka`. Det skickar in med AFTER_APPROVAL, och prestationerna går i samma inskick.
+2. När 1.1 är READY_FOR_SALE: `asc-ppo.mjs skicka 1.1`. När experimentet är godkänt: `asc-ppo.mjs starta 1.1`.
+   Utvärdera efter 14 dagar eller mer, enligt kommentaren i asc-ppo.mjs.
+3. job-000082 (de 22 ljudeffekterna) är fortfarande inte klart. När det är klart släpps ljudet som självuppdatering
+   1.0.3 med `tools/slapp.mjs`. Den gäller både 1.0 och 1.1.
+4. Januari: nästa händelse. Skriv ett nytt id och nya datum i handelse.json. Nya texter och belöning går ut via
+   självuppdatering, och en ny In-App Event skapas med asc-event.mjs.
 
-## Öppna frågor
-- Bilderna i App Store visar den gamla grafiken. De går bara att byta med en ny App Store-version, så de tas om vid nästa inskick (1.1).
-
-## Var bevisen finns
-- BESLUT.md: alla val, med tid.
-- `tools/rok.mjs`: rök-testet. `tools/dela-prov.mjs`: Playwright-provet av delningen och «Fler spel» online och offline.
-  `tools/shot*.mjs`: skärmbilderna.
-- `assets/_preview/`: förhandsbilder av all grafik.
-- Git-historiken på 8bitcat/raingutter-gardens (main): 2663321 (grafiken), 9e93a7a (1.0.1).
+## Prov och bevis
+- `node tools/handelse-prov.mjs`: händelsen och Game Center med låst datum, 16/16 gröna. Skärmbilderna ligger i shots/jul-*.png.
+- `node tools/rok.mjs`: röktestet.
+- Bilder:
+  - Game Center-medaljerna: app/store/gamecenter/ (översiktsbild i `_ark.png`)
+  - händelsen i App Store: app/store/event/julskurar/
+  - PPO-varianterna: app/store/ppo-*/
+- Alla val står i BESLUT.md.
