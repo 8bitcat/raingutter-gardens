@@ -54,7 +54,7 @@ export function makeMenus(G) {
       dim(c, Math.min(0.45, el));
       const p = panel(c, x, y, w, h, null, null, 'panel_seed');
       nine(c, 'ribbon', x + 14, y - 8, w - 28, 22, (cc, X, Y, W2, H2) => { cc.fillStyle = C.terra; cc.fillRect(X, Y, W2, H2); });
-      text(c, t('Taket räddat!'), x + w / 2, y - 4, { font: 'big', align: 'center', color: C.paper, shadow: '#6e2a2f' });
+      text(c, t('Taket räddat!'), x + w / 2, y - 4, { font: 'big', align: 'center', color: C.paper, shadow: '#8c2636' });
       // stjärnorna slår in en i taget
       const sx = x + w / 2 - 37;
       for (let i = 0; i < 3; i++) {
@@ -115,7 +115,7 @@ export function makeMenus(G) {
       let yy = p.y + 2;
       for (const k of ORDER) {
         const pr = PRODUCTS[k], own = pr.once && owns(k), big = k === 'storm', hl = arg === k, rowH = RH(k);
-        nine(c, big ? 'panel_wood' : 'panel_paper', p.x, yy, p.w, rowH - 4, (cc, X, Y, W2, H2) => { cc.fillStyle = big ? '#d9b48a' : C.paper; cc.fillRect(X, Y, W2, H2); });
+        nine(c, big ? 'panel_wood' : 'panel_paper', p.x, yy, p.w, rowH - 4, (cc, X, Y, W2, H2) => { cc.fillStyle = big ? '#e0c890' : C.paper; cc.fillRect(X, Y, W2, H2); });
         if (hl && Math.floor(time * 3) % 2) { c.strokeStyle = C.sun; c.lineWidth = 1; c.strokeRect(p.x + 0.5, yy + 0.5, p.w - 1, rowH - 5); }
         icon(c, pr.icon, p.x + 6, yy + 6);
         text(c, t(pr.name), p.x + 26, yy + 6, { color: big ? C.paper : C.ink, shadow: big ? C.warm : null });
@@ -190,7 +190,7 @@ export function makeMenus(G) {
       }
       const b = (label, f, o = {}) => { button(c, p.x + 4, yy, p.w - 8, 20, label, f, { color: 'cream', font: 'med', ...o }); yy += 24; };
       b(LANG === 'sv' ? 'English' : 'Svenska', () => setLang(LANG === 'sv' ? 'en' : 'sv'), { icon: 'globe' });
-      b(t('Fler spel från 8bitcat'), () => M.show('more'), { icon: 'more' });
+      b(t('Fler spel från 8bitcat'), () => { G.loadMore?.().catch(() => {}); M.show('more'); }, { icon: 'more' });
       b(t('Visa guiden igen'), () => { save.tut = {}; persist(); M.hide(); G.goto('play', { room: 'k1', index: 0 }); }, { icon: 'book' });
       b(t('Betygsätt spelet'), () => openUrl(`https://apps.apple.com/app/id${APP_STORE_ID}?action=write-review`), { icon: 'heart' });
       b(t('Återställ köp'), async () => { const r = await restore(); say(r === 'web' ? t('Köpen finns i iPhone-appen.') : r === 'error' ? t('Det gick inte att nå App Store.') : r > 0 ? t('Dina köp är tillbaka!') : t('Inga köp att återställa.')); if (r > 0) G.onBought(null); }, { icon: 'restore' });
@@ -210,7 +210,7 @@ export function makeMenus(G) {
 
     more(c) {
       dim(c);
-      const list = MORE.filter((m) => !m.only || m.only === LANG);
+      const list = G.moreList || MORE.filter((m) => !m.only || m.only === LANG).map((m) => ({ id: m.id, namn: m[LANG] || m.en, url: moreUrl(m.id) }));
       const w = PW(), rowH = 28, vis = Math.min(list.length, Math.floor((ui.H - ui.safeT - ui.safeB - 70) / rowH)), h = 36 + vis * rowH, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Fler spel'), close);
       const sc = ui.scroll('more', p.x, p.y, p.w, vis * rowH, list.length * rowH);
       ui.clip(c, p.x, p.y, p.w, vis * rowH);
@@ -219,10 +219,10 @@ export function makeMenus(G) {
         if (yy < p.y - rowH || yy > p.y + vis * rowH) return;
         const im = G.moreIcons[m.id];
         if (im) c.drawImage(im, p.x + 2, yy + 2, 24, 24); else { c.fillStyle = C.cream2; c.fillRect(p.x + 2, yy + 2, 24, 24); }
-        text(c, fit(m[LANG] || m.en, p.w - 52), p.x + 31, yy + 10, { color: C.ink });
+        text(c, fit(m.namn, p.w - 52), p.x + 31, yy + 10, { color: C.ink });
         icon(c, 'arrow_r', p.x + p.w - 18, yy + 6);
         c.fillStyle = C.cream2; c.fillRect(p.x + 30, yy + rowH - 1, p.w - 32, 1);
-        ui.hit(p.x, yy, p.w, rowH, () => { G.st8Once?.('flerspel_tryck'); openUrl(moreUrl(m.id)); });
+        ui.hit(p.x, yy, p.w, rowH, () => { G.st8Once?.('flerspel_tryck'); openUrl(m.url || moreUrl(m.id)); });
       });
       ui.unclip(c);
     },

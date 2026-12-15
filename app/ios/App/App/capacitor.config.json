@@ -37,7 +37,9 @@
 		"AppPlugin",
 		"LocalNotificationsPlugin",
 		"PushNotificationsPlugin",
+		"SharePlugin",
 		"CapacitorUpdaterPlugin",
-		"NativePurchasesPlugin"
+		"NativePurchasesPlugin",
+		"GameCenterPlugin"
 	]
 }

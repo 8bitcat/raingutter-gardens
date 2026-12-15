@@ -1,6 +1,7 @@
 // «Fler spel från 8bitcat»: alla våra andra appar som är ute i App Store (ikonerna ligger i img/more/, så rutan
 // fungerar utan nät). Länken har kampanjkod, så att App Store Connect visar hur många som kom härifrån.
-// Listan uppdateras med tools/flerspel.py när en ny app går live (kan gå ut som självuppdatering).
+// Den här listan är bara RESERV utan nät: rutan läser https://appar.8bitcat.io/flerspel via flerspel8.hamta (js/flerspel8.js,
+// kopierad oförändrad från appar-8bitcat/klient), som visar alla våra spel som är ute, utan Raingutter själv.
 export const MORE = [
   { id: '6818844405', en: 'Pixelcity', sv: 'Pixelcity' },
   { id: '6839119728', en: 'Smartphone Empire', sv: 'Smartphone Empire' },
@@ -17,3 +18,6 @@ export const MORE = [
   { id: '6842198520', en: 'Elprisprognos', sv: 'Elprisprognos', only: 'sv' },
 ];
 export const moreUrl = (id) => `https://apps.apple.com/app/id${id}?pt=129555837&ct=raingutter-flerspel&mt=8`;
+export const BUNDLE = 'io.eightbitcat.raingutter';
+// reservlistan i flerspel8-formatet ({ id, bundle, namn, ikon, url }); ikonen är då appens egen bild i img/more/
+export const reserv = (lang) => MORE.filter((m) => !m.only || m.only === lang).map((m) => ({ id: m.id, bundle: '', namn: m[lang] || m.en, ikon: null, url: moreUrl(m.id) }));
