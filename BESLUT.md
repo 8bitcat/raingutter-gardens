@@ -56,3 +56,19 @@
   och staden först (tools/ppo-bilder.mjs). Skapas och laddas upp nu; skickas och startas när 1.1 är READY_FOR_SALE
   (ett test på 1.0 skulle avbrytas av 1.1). **Valt:** inga ikonvarianter. Inget av våra hemmabyggen har alternativa
   ikoner i asset-katalogen än, och ett okänt byggsteg ska inte riskera 1.1. Tas när någon app har bevisat det.
+
+## 15 dec 2026 kväll – 15 språk (tornet 20:44, «Bygg om och skicka in», grundregel 0)
+- **Språken:** samma 15 som Jupiter Incident och Moon Dust: en sv da de es fr id it nb nl pl pt tr vi ar. Butikens
+  lokaler: en-US sv da de-DE es-ES fr-FR id it no nl-NL pl pt-BR tr vi ar-SA. Översatt av fyra agenter ur
+  tools/i18n-kalla.json (sv-nyckel + engelska + var i koden). Alla 204 texter kollade med tools/i18n-koll.mjs.
+- **Typsnitten:** accenterna byggs ur grundbokstaven och pixelmärken (tools/pix/c/fontext.py, Unicode NFD) i alla tre
+  typsnitten, så att polska, turkiska och vietnamesiska ritas i samma pixelstil. **Valt** framför systemtypsnitt, som
+  hade gett blandade stilar (pixelstilen: «blandade pixelstorlekar underkänns först»).
+- **Arabiska:** ritas som hel rad i systemets typsnitt, höger till vänster (ui.js). **Valt:** en pixel-arabiska
+  med sammanbundna bokstäver är ett eget projekt. Layouten speglas inte, bara stycken står mot högerkanten.
+- **Språkväljaren:** inställningarnas språkknapp öppnar en lista med alla 15. Utan val gäller telefonens språk
+  (no/nn blir norska), annars engelska.
+- **Namnen på vännerna:** varje språk har egna ordlistor. Vietnamesiska och arabiska sätter växten först (NAMN_ORDNING).
+- **Servern:** pushtexterna och namnen finns på alla 15 språk. Okänt språk ger engelska.
+- **Butiken:** beskrivningen säger «finns på 15 språk», och What's New börjar med språken. Skärmbilder tas på varje
+  språk med `node tools/shot.mjs --butik --lang <id>`. Saknas de används de engelska.
