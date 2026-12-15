@@ -1,0 +1,1017 @@
+[
+ {
+  "sv": " och {0} tips",
+  "en": " and {0} hints",
+  "var": "js/house.js:147"
+ },
+ {
+  "sv": "{0} dagar i rad",
+  "en": "{0} days in a row",
+  "var": "js/menus.js:149, js/menus.js:259"
+ },
+ {
+  "sv": "{0} dagar i rad!",
+  "en": "{0} days in a row!",
+  "var": "js/menus.js:176"
+ },
+ {
+  "sv": "{0} dagar kvar",
+  "en": "{0} days left",
+  "var": "js/menus.js:323, js/scenes.js:40"
+ },
+ {
+  "sv": "{0} frön",
+  "en": "{0} seeds",
+  "var": "js/menus.js:153"
+ },
+ {
+  "sv": "{0} kostar {1} frön att låsa upp.",
+  "en": "{0} costs {1} seeds to unlock.",
+  "var": "js/house.js:149"
+ },
+ {
+  "sv": "{0} kvar",
+  "en": "{0} to go",
+  "var": "js/menus.js:79"
+ },
+ {
+  "sv": "{0} planterad. Klar om {1}.",
+  "en": "{0} planted. Ready in {1}.",
+  "var": "js/house.js:111"
+ },
+ {
+  "sv": "{0} tips",
+  "en": "hints ×{0}",
+  "var": "js/menus.js:153, js/menus.js:173"
+ },
+ {
+  "sv": "{0} är nu din vän!",
+  "en": "{0} is now your friend!",
+  "var": "js/menus.js:284"
+ },
+ {
+  "sv": "{0}: {1} min, ger {2} frön",
+  "en": "{0}: {1} min, gives {2} seeds",
+  "var": "js/house.js:147"
+ },
+ {
+  "sv": "{0}: klar om {1}",
+  "en": "{0}: ready in {1}",
+  "var": "js/house.js:119"
+ },
+ {
+  "sv": "+{0} frön",
+  "en": "+{0} seeds",
+  "var": "js/menus.js:77, js/menus.js:173"
+ },
+ {
+  "sv": "+{0} frön och {1} tips!",
+  "en": "+{0} seeds and {1} hints!",
+  "var": "js/house.js:117"
+ },
+ {
+  "sv": "+{0} frön!",
+  "en": "+{0} seeds!",
+  "var": "js/house.js:117"
+ },
+ {
+  "sv": "1 dag i rad",
+  "en": "1 day in a row",
+  "var": "js/menus.js:149"
+ },
+ {
+  "sv": "10 tips som visar en bit som står fel, och 300 frön",
+  "en": "10 hints that show a piece set wrong, and 300 seeds",
+  "var": "js/kop.js:13"
+ },
+ {
+  "sv": "30 extra svåra tak i ett åskväderskvarter, med eget tema",
+  "en": "30 extra hard roofs in a thunderstorm district, with its own theme",
+  "var": "js/kop.js:11"
+ },
+ {
+  "sv": "30 extra svåra tak i åskvädret, med eget tema.",
+  "en": "30 extra hard roofs in the thunderstorm, with its own theme.",
+  "var": "js/scenes.js:102"
+ },
+ {
+  "sv": "Alla krukor blommar!",
+  "en": "Every pot is in bloom!",
+  "var": "js/menus.js:72"
+ },
+ {
+  "sv": "Alla stjärnor, frön och hela växthuset försvinner. Köp och sviten finns kvar.",
+  "en": "All stars, seeds and the whole greenhouse will be gone. Purchases and your streak stay.",
+  "var": "js/menus.js:215"
+ },
+ {
+  "sv": "Allt står rätt. Släpp regnet!",
+  "en": "Everything is set right. Let the rain fall!",
+  "var": "js/play.js:95"
+ },
+ {
+  "sv": "Allt växer dubbelt så fort med den nya våningen.",
+  "en": "Everything grows twice as fast with the new floor.",
+  "var": "js/house.js:162"
+ },
+ {
+  "sv": "Av",
+  "en": "Off",
+  "var": "js/menus.js:196"
+ },
+ {
+  "sv": "Belöning: {0} frön och {1} tips",
+  "en": "Reward: {0} seeds and {1} hints",
+  "var": "js/menus.js:347"
+ },
+ {
+  "sv": "Betygsätt spelet",
+  "en": "Rate the game",
+  "var": "js/menus.js:204"
+ },
+ {
+  "sv": "Bjud in",
+  "en": "Invite",
+  "var": "js/menus.js:269"
+ },
+ {
+  "sv": "Bladgränd",
+  "en": "Leaf Lane",
+  "var": "js/state.js:9"
+ },
+ {
+  "sv": "Bra! Nu leder rännan vattnet rätt. Tryck på Släpp regnet.",
+  "en": "Good! Now the gutter leads the water the right way. Tap Let it rain.",
+  "var": "js/play.js:42"
+ },
+ {
+  "sv": "Butiken",
+  "en": "Shop",
+  "var": "js/menus.js:121"
+ },
+ {
+  "sv": "Bygg en våning till",
+  "en": "Build another floor",
+  "var": "js/house.js:123"
+ },
+ {
+  "sv": "Börja om",
+  "en": "Start over",
+  "var": "js/menus.js:217"
+ },
+ {
+  "sv": "Börja om från början",
+  "en": "Start from scratch",
+  "var": "js/menus.js:207"
+ },
+ {
+  "sv": "Börja om taket",
+  "en": "Restart roof",
+  "var": "js/menus.js:53"
+ },
+ {
+  "sv": "Börja om?",
+  "en": "Start over?",
+  "var": "js/menus.js:214"
+ },
+ {
+  "sv": "Börjar {0}",
+  "en": "Starts {0}",
+  "var": "js/scenes.js:40"
+ },
+ {
+  "sv": "Dag {0} av {1}",
+  "en": "Day {0} of {1}",
+  "var": "js/menus.js:323"
+ },
+ {
+  "sv": "Dag {0}: {1}",
+  "en": "Day {0}: {1}",
+  "var": "js/menus.js:153"
+ },
+ {
+  "sv": "Dagens gåva",
+  "en": "Daily gift",
+  "var": "js/menus.js:145"
+ },
+ {
+  "sv": "Dagens julgåva",
+  "en": "Today's holiday gift",
+  "var": "js/menus.js:332"
+ },
+ {
+  "sv": "Dagens julgåva väntar i Julskurarna. Det snöar på taken!",
+  "en": "Today's holiday gift is waiting in Holiday Showers. It's snowing on the roofs!",
+  "var": "js/notify.js:67"
+ },
+ {
+  "sv": "Dagens skur",
+  "en": "Daily shower",
+  "var": "js/main.js:117, js/play.js:270"
+ },
+ {
+  "sv": "Dagens skur har börjat. Hittar du vägen till krukorna?",
+  "en": "The daily shower has started. Can you find the way to the pots?",
+  "var": "js/notify.js:33"
+ },
+ {
+  "sv": "Dagens utmaning",
+  "en": "Today's challenge",
+  "var": "js/menus.js:341"
+ },
+ {
+  "sv": "Dela",
+  "en": "Share",
+  "var": "js/menus.js:87"
+ },
+ {
+  "sv": "Den här står redan rätt.",
+  "en": "This one is already right.",
+  "var": "js/play.js:68"
+ },
+ {
+  "sv": "Den koden finns inte.",
+  "en": "That code does not exist.",
+  "var": "js/menus.js:285"
+ },
+ {
+  "sv": "Det där är din egen kod.",
+  "en": "That is your own code.",
+  "var": "js/menus.js:285"
+ },
+ {
+  "sv": "Det gick inte att nå App Store.",
+  "en": "Could not reach the App Store.",
+  "var": "js/menus.js:138, js/menus.js:205"
+ },
+ {
+  "sv": "Det porlar i stuprören. Fem lugna minuter på taken?",
+  "en": "The downpipes are gurgling. Five calm minutes on the roofs?",
+  "var": "js/notify.js:39"
+ },
+ {
+  "sv": "Det regnar …",
+  "en": "It is raining...",
+  "var": "js/play.js:291"
+ },
+ {
+  "sv": "Det regnar i Drizzlewick i dag, ett nytt tak väntar.",
+  "en": "It is raining in Drizzlewick today, a new roof is waiting.",
+  "var": "js/notify.js:32"
+ },
+ {
+  "sv": "Din svit på {0} dagar går ut i kväll. Ett tryck på dagens gåva räddar den!",
+  "en": "Your {0} day streak ends tonight. One tap on the daily gift saves it!",
+  "var": "js/notify.js:64, js/notify.js:70"
+ },
+ {
+  "sv": "Din vänkod: {0}",
+  "en": "Your friend code: {0}",
+  "var": "js/menus.js:246"
+ },
+ {
+  "sv": "Dina {0} i växthuset har blommat, skörda fröna!",
+  "en": "Your {0} in the greenhouse are in bloom, harvest the seeds!",
+  "var": "js/notify.js:75"
+ },
+ {
+  "sv": "Dina köp är tillbaka!",
+  "en": "Your purchases are back!",
+  "var": "js/menus.js:138, js/menus.js:205"
+ },
+ {
+  "sv": "Ditt växthus och ett nytt tak väntar på dig.",
+  "en": "Your greenhouse and a new roof are waiting for you.",
+  "var": "js/notify.js:43"
+ },
+ {
+  "sv": "Droppar {0}",
+  "en": "Drops {0}",
+  "var": "js/play.js:280"
+ },
+ {
+  "sv": "Du",
+  "en": "You",
+  "var": "js/menus.js:245"
+ },
+ {
+  "sv": "Du behöver {0} frön. Klara fler tak!",
+  "en": "You need {0} seeds. Solve more roofs!",
+  "var": "js/house.js:110"
+ },
+ {
+  "sv": "Du fick 10 tips och 300 frön.",
+  "en": "You got 10 hints and 300 seeds.",
+  "var": "js/main.js:111"
+ },
+ {
+  "sv": "Du får {0} extra tips.",
+  "en": "You get {0} extra hints.",
+  "var": "js/menus.js:176"
+ },
+ {
+  "sv": "Du har klarat alla svitens mål!",
+  "en": "You have reached every streak goal!",
+  "var": "js/menus.js:153"
+ },
+ {
+  "sv": "Du missade en dag, men sviten på {0} dagar är kvar.",
+  "en": "You missed a day, but your {0}-day streak is safe.",
+  "var": "js/menus.js:175"
+ },
+ {
+  "sv": "En tomatplanta på ett tak har slokat. Kan du rädda den?",
+  "en": "A tomato plant on a roof is drooping. Can you save it?",
+  "var": "js/notify.js:36"
+ },
+ {
+  "sv": "En våning till i växthuset med sex nya lådor, och allt växer dubbelt så fort",
+  "en": "One more greenhouse floor with six new boxes, and everything grows twice as fast",
+  "var": "js/kop.js:12"
+ },
+ {
+  "sv": "Engångsköp – inga prenumerationer. Köpen följer ditt Apple-konto.",
+  "en": "One-time purchases – no subscriptions. They follow your Apple account.",
+  "var": "js/menus.js:139"
+ },
+ {
+  "sv": "Fastnat? Regnrocken ger 10 tips och 300 frön.",
+  "en": "Stuck? The Raincoat gives 10 hints and 300 seeds.",
+  "var": "js/menus.js:110"
+ },
+ {
+  "sv": "Fint!",
+  "en": "Lovely!",
+  "var": "js/menus.js:319, js/menus.js:368"
+ },
+ {
+  "sv": "Fler spel",
+  "en": "More games",
+  "var": "js/menus.js:223"
+ },
+ {
+  "sv": "Fler spel från 8bitcat",
+  "en": "More games from 8bitcat",
+  "var": "js/menus.js:202"
+ },
+ {
+  "sv": "Fortsätt",
+  "en": "Continue",
+  "var": "js/menus.js:52"
+ },
+ {
+  "sv": "Frysskyddet räddade sviten",
+  "en": "Freeze saved your streak",
+  "var": "js/menus.js:175"
+ },
+ {
+  "sv": "Försök igen",
+  "en": "Try again",
+  "var": "js/menus.js:115, js/play.js:291"
+ },
+ {
+  "sv": "Grannarna har planterat nya krukor. Kom och vattna!",
+  "en": "The neighbours have planted new pots. Come and water them!",
+  "var": "js/notify.js:40"
+ },
+ {
+  "sv": "Guldkannan ger stjärnor: halvfull ger två, full ger tre. Men först måste alla krukor bli fulla.",
+  "en": "The golden can gives stars: half full gives two, full gives three. But first every pot must be full.",
+  "var": "js/play.js:18"
+ },
+ {
+  "sv": "Guldkannan står och väntar på dagens skur.",
+  "en": "The golden can is waiting for the daily shower.",
+  "var": "js/notify.js:41"
+ },
+ {
+  "sv": "Guldkannan är full!",
+  "en": "The golden can is full!",
+  "var": "js/menus.js:72"
+ },
+ {
+  "sv": "Guldkannan: {0}/{1}",
+  "en": "Golden can: {0}/{1}",
+  "var": "js/menus.js:72"
+ },
+ {
+  "sv": "Hej, jag är Wren! Regnet hamnar fel på det här taket. Tryck på kopparrännan så att den vrids mot krukan.",
+  "en": "Hi, I am Wren! The rain goes the wrong way on this roof. Tap the copper gutter to turn it towards the pot.",
+  "var": "js/play.js:41"
+ },
+ {
+  "sv": "Hela Luckhusen räddat! Det finns 30 extra svåra tak i åskvädret.",
+  "en": "All of Hatch Houses saved! There are 30 extra hard roofs in the thunderstorm.",
+  "var": "js/main.js:98"
+ },
+ {
+  "sv": "Hoppa över",
+  "en": "Skip",
+  "var": "js/play.js:302"
+ },
+ {
+  "sv": "Hämta",
+  "en": "Claim",
+  "var": "js/menus.js:345"
+ },
+ {
+  "sv": "Hämtar …",
+  "en": "Loading …",
+  "var": "js/menus.js:252"
+ },
+ {
+  "sv": "I appen",
+  "en": "In app",
+  "var": "js/menus.js:132"
+ },
+ {
+  "sv": "I morgon!",
+  "en": "Tomorrow!",
+  "var": "js/menus.js:318"
+ },
+ {
+  "sv": "Inga köp att återställa.",
+  "en": "No purchases to restore.",
+  "var": "js/menus.js:138, js/menus.js:205"
+ },
+ {
+  "sv": "Inga nya frön (redan klarat)",
+  "en": "No new seeds (already solved)",
+  "var": "js/menus.js:77"
+ },
+ {
+  "sv": "Ingen kontakt med servern",
+  "en": "No contact with the server",
+  "var": "js/menus.js:246"
+ },
+ {
+  "sv": "Ingen kontakt med servern just nu.",
+  "en": "No contact with the server right now.",
+  "var": "js/menus.js:271, js/menus.js:285"
+ },
+ {
+  "sv": "Inställningar",
+  "en": "Settings",
+  "var": "js/menus.js:54, js/menus.js:191"
+ },
+ {
+  "sv": "Inte nu",
+  "en": "Not now",
+  "var": "js/menus.js:297"
+ },
+ {
+  "sv": "Integritet och support",
+  "en": "Privacy and support",
+  "var": "js/menus.js:206"
+ },
+ {
+  "sv": "Ja tack",
+  "en": "Yes please",
+  "var": "js/menus.js:298"
+ },
+ {
+  "sv": "Julros",
+  "en": "Christmas rose",
+  "var": "js/menus.js:345, js/house.js:24"
+ },
+ {
+  "sv": "Julrosen växer i ditt växthus!",
+  "en": "The Christmas rose grows in your greenhouse!",
+  "var": "js/menus.js:352"
+ },
+ {
+  "sv": "Julrosen växer nu i ditt växthus. Den finns kvar efter julen.",
+  "en": "The Christmas rose now grows in your greenhouse. It stays after the holidays.",
+  "var": "js/menus.js:345"
+ },
+ {
+  "sv": "Julrosen: klara {0} utmaningar",
+  "en": "Christmas rose: finish {0} challenges",
+  "var": "js/menus.js:353"
+ },
+ {
+  "sv": "julrosor",
+  "en": "Christmas roses",
+  "var": "js/house.js:24"
+ },
+ {
+  "sv": "Julskurarna",
+  "en": "Holiday Showers",
+  "var": "js/menus.js:314, js/scenes.js:40"
+ },
+ {
+  "sv": "Julskurarna börjar {0}. I {1} dagar finns en julgåva varje dag, en utmaning om dagen och en julros till växthuset.",
+  "en": "Holiday Showers starts {0}. For {1} days there is a holiday gift every day, a daily challenge and a Christmas rose for the greenhouse.",
+  "var": "js/menus.js:317"
+ },
+ {
+  "sv": "Julskurarna har börjat! En julgåva varje dag och en julros till växthuset.",
+  "en": "Holiday Showers has begun! A holiday gift every day and a Christmas rose for the greenhouse.",
+  "var": "js/notify.js:69"
+ },
+ {
+  "sv": "Julskurarna är över. Tack för att du var med!",
+  "en": "Holiday Showers is over. Thanks for joining in!",
+  "var": "js/menus.js:317"
+ },
+ {
+  "sv": "Kan låsas upp!",
+  "en": "Can be unlocked!",
+  "var": "js/menus.js:79"
+ },
+ {
+  "sv": "Klar",
+  "en": "Done",
+  "var": "js/menus.js:90"
+ },
+ {
+  "sv": "Klara dagens skur med mig i Raingutter Gardens! Min vänkod: {0}",
+  "en": "Solve the daily shower with me in Raingutter Gardens! My friend code: {0}",
+  "var": "js/main.js:120"
+ },
+ {
+  "sv": "Klara taken före först.",
+  "en": "Solve the roofs before it first.",
+  "var": "js/scenes.js:95"
+ },
+ {
+  "sv": "Kom tillbaka i morgon för nästa kort!",
+  "en": "Come back tomorrow for the next card!",
+  "var": "js/menus.js:180"
+ },
+ {
+  "sv": "Kopierat!",
+  "en": "Copied!",
+  "var": "js/main.js:125"
+ },
+ {
+  "sv": "Kopparbacken",
+  "en": "Copper Hill",
+  "var": "js/state.js:8"
+ },
+ {
+  "sv": "Kopparrännor",
+  "en": "Copper gutters",
+  "var": "js/state.js:8"
+ },
+ {
+  "sv": "Kopparrännorna glänser i regnet. Dagens tak är klart att lösas.",
+  "en": "The copper gutters shine in the rain. Today's roof is ready to solve.",
+  "var": "js/notify.js:37"
+ },
+ {
+  "sv": "Köp",
+  "en": "Buy",
+  "var": "js/menus.js:132"
+ },
+ {
+  "sv": "Köpen finns i iPhone-appen.",
+  "en": "Purchases are in the iPhone app.",
+  "var": "js/menus.js:134, js/menus.js:138"
+ },
+ {
+  "sv": "Köpet gick inte igenom. Försök igen.",
+  "en": "The purchase did not go through. Try again.",
+  "var": "js/menus.js:134"
+ },
+ {
+  "sv": "Köpet väntar på godkännande.",
+  "en": "The purchase is waiting for approval.",
+  "var": "js/menus.js:134"
+ },
+ {
+  "sv": "Lavendel",
+  "en": "Lavender",
+  "var": "js/house.js:20"
+ },
+ {
+  "sv": "lavendlar",
+  "en": "lavender",
+  "var": "js/house.js:20"
+ },
+ {
+  "sv": "Ljud",
+  "en": "Sound",
+  "var": "js/menus.js:188"
+ },
+ {
+  "sv": "Luckhusen",
+  "en": "Hatch Houses",
+  "var": "js/state.js:10"
+ },
+ {
+  "sv": "Luckor",
+  "en": "Hatches",
+  "var": "js/state.js:10"
+ },
+ {
+  "sv": "Luckor öppnas och stängs med ett tryck. En stängd lucka delar vattnet åt båda hållen, en öppen släpper rakt igenom.",
+  "en": "Hatches open and close with a tap. A closed hatch splits the water both ways, an open one lets it straight through.",
+  "var": "js/play.js:16"
+ },
+ {
+  "sv": "Lägg till",
+  "en": "Add",
+  "var": "js/menus.js:268, js/menus.js:282"
+ },
+ {
+  "sv": "Lägg till en vän med vänkoden, så ser ni varandras tid på dagens skur.",
+  "en": "Add a friend with their friend code, and you will see each other's time on the daily shower.",
+  "var": "js/menus.js:252"
+ },
+ {
+  "sv": "Molnet är fullt i dag. Dags att vrida några rännor.",
+  "en": "The cloud is full today. Time to turn some gutters.",
+  "var": "js/notify.js:35"
+ },
+ {
+  "sv": "Musik",
+  "en": "Music",
+  "var": "js/menus.js:187"
+ },
+ {
+  "sv": "Månblomma",
+  "en": "Moonflower",
+  "var": "js/house.js:22"
+ },
+ {
+  "sv": "månblommor",
+  "en": "moonflowers",
+  "var": "js/house.js:22"
+ },
+ {
+  "sv": "Nej",
+  "en": "No",
+  "var": "js/menus.js:216"
+ },
+ {
+  "sv": "Notiser",
+  "en": "Notifications",
+  "var": "js/menus.js:189"
+ },
+ {
+  "sv": "Ny i morgon",
+  "en": "New tomorrow",
+  "var": "js/menus.js:335"
+ },
+ {
+  "sv": "Ny sort: {0}",
+  "en": "New kind: {0}",
+  "var": "js/house.js:148, js/menus.js:345"
+ },
+ {
+  "sv": "Nytt där: {0}.",
+  "en": "New there: {0}.",
+  "var": "js/main.js:96"
+ },
+ {
+  "sv": "Nytt kvarter: {0}",
+  "en": "New district: {0}",
+  "var": "js/main.js:96"
+ },
+ {
+  "sv": "Nytt: {0}",
+  "en": "New: {0}",
+  "var": "js/scenes.js:110"
+ },
+ {
+  "sv": "Nästa sort i växthuset: {0}",
+  "en": "Next kind in the greenhouse: {0}",
+  "var": "js/menus.js:81"
+ },
+ {
+  "sv": "Nästa tak",
+  "en": "Next roof",
+  "var": "js/menus.js:94"
+ },
+ {
+  "sv": "Nästan!",
+  "en": "Almost!",
+  "var": "js/menus.js:103"
+ },
+ {
+  "sv": "Om {0} dagar",
+  "en": "In {0} days",
+  "var": "js/menus.js:318"
+ },
+ {
+  "sv": "Paus",
+  "en": "Pause",
+  "var": "js/menus.js:50"
+ },
+ {
+  "sv": "Plantera den i en ledig låda.",
+  "en": "Plant it in a free box.",
+  "var": "js/house.js:148"
+ },
+ {
+  "sv": "Plantorna fick inte nog med vatten. Vrid några bitar och försök igen.",
+  "en": "The plants did not get enough water. Turn some pieces and try again.",
+  "var": "js/menus.js:105"
+ },
+ {
+  "sv": "Pumpa",
+  "en": "Pumpkin",
+  "var": "js/house.js:21"
+ },
+ {
+  "sv": "pumpor",
+  "en": "pumpkins",
+  "var": "js/house.js:21"
+ },
+ {
+  "sv": "På",
+  "en": "On",
+  "var": "js/menus.js:196"
+ },
+ {
+  "sv": "Regnet trummar på taken. Perfekt väder för Raingutter Gardens.",
+  "en": "The rain drums on the roofs. Perfect weather for Raingutter Gardens.",
+  "var": "js/notify.js:42"
+ },
+ {
+  "sv": "Regnlilja",
+  "en": "Rain lily",
+  "var": "js/house.js:19"
+ },
+ {
+  "sv": "Regnliljan ger tips när du skördar den.",
+  "en": "The rain lily gives hints when you harvest it.",
+  "var": "js/house.js:148"
+ },
+ {
+  "sv": "regnliljor",
+  "en": "rain lilies",
+  "var": "js/house.js:19"
+ },
+ {
+  "sv": "Regnliljor i växthuset och dagens gåva ger nya tips.",
+  "en": "Rain lilies in the greenhouse and the daily gift give new hints.",
+  "var": "js/menus.js:305"
+ },
+ {
+  "sv": "Regnrock",
+  "en": "Raincoat",
+  "var": "js/kop.js:13"
+ },
+ {
+  "sv": "Regnrock: 10 tips",
+  "en": "Raincoat: 10 hints",
+  "var": "js/menus.js:306"
+ },
+ {
+  "sv": "Regnrocken är på",
+  "en": "The raincoat is on",
+  "var": "js/main.js:111"
+ },
+ {
+  "sv": "Ros",
+  "en": "Rose",
+  "var": "js/house.js:18"
+ },
+ {
+  "sv": "rosor",
+  "en": "roses",
+  "var": "js/house.js:18"
+ },
+ {
+  "sv": "Rosorna på taket törstar. Wren behöver din hjälp!",
+  "en": "The roses on the roof are thirsty. Wren needs your help!",
+  "var": "js/notify.js:34"
+ },
+ {
+  "sv": "Rädda {0} tak i dag",
+  "en": "Save {0} roofs today",
+  "var": "js/menus.js:342"
+ },
+ {
+  "sv": "sista dagen",
+  "en": "last day",
+  "var": "js/menus.js:323, js/scenes.js:40"
+ },
+ {
+  "sv": "Ska jag säga till när det regnar på ett nytt tak och när växthuset är moget? Högst två påminnelser om dagen.",
+  "en": "Shall I tell you when it rains on a new roof and when the greenhouse is ready? At most two reminders a day.",
+  "var": "js/menus.js:293"
+ },
+ {
+  "sv": "Skriv din väns kod",
+  "en": "Enter your friend's code",
+  "var": "js/menus.js:275"
+ },
+ {
+  "sv": "Skörda i växthuset",
+  "en": "Harvest in the greenhouse",
+  "var": "js/menus.js:85"
+ },
+ {
+  "sv": "Släpp regnet",
+  "en": "Let it rain",
+  "var": "js/play.js:287"
+ },
+ {
+  "sv": "Snurrande stuprör",
+  "en": "Spinning downpipes",
+  "var": "js/state.js:11"
+ },
+ {
+  "sv": "Solros",
+  "en": "Sunflower",
+  "var": "js/house.js:16"
+ },
+ {
+  "sv": "solrosor",
+  "en": "sunflowers",
+  "var": "js/house.js:16"
+ },
+ {
+  "sv": "Spela",
+  "en": "Play",
+  "var": "js/menus.js:346, js/scenes.js:38"
+ },
+ {
+  "sv": "Stadskartan",
+  "en": "City map",
+  "var": "js/scenes.js:114"
+ },
+ {
+  "sv": "Stora blad",
+  "en": "Big leaves",
+  "var": "js/state.js:9"
+ },
+ {
+  "sv": "Stora blad fälls ut och ihop när du trycker. Utfällda leder de vattnet åt sidan, hopfällda släpper de igenom det.",
+  "en": "Big leaves fold out and in when you tap. Folded out they lead the water sideways, folded in they let it through.",
+  "var": "js/play.js:15"
+ },
+ {
+  "sv": "Stormkvarteret",
+  "en": "Storm District",
+  "var": "js/main.js:98, js/kop.js:11"
+ },
+ {
+  "sv": "Stormkvarteret är öppet: 30 nya tak.",
+  "en": "The Storm District is open: 30 new roofs.",
+  "var": "js/main.js:109"
+ },
+ {
+  "sv": "Stormkvarteret: allt på en gång och knappt en droppe över. Lycka till!",
+  "en": "Storm District: everything at once and hardly a drop to spare. Good luck!",
+  "var": "js/play.js:19"
+ },
+ {
+  "sv": "Stuprören fångar vattnet i tratten och sprutar ut det åt sidan. Tryck för att vrida utloppet.",
+  "en": "Downpipes catch the water in the funnel and spray it out sideways. Tap to turn the outlet.",
+  "var": "js/play.js:17"
+ },
+ {
+  "sv": "Stuprörstorget",
+  "en": "Downpipe Square",
+  "var": "js/state.js:11"
+ },
+ {
+  "sv": "Ta emot",
+  "en": "Collect",
+  "var": "js/menus.js:169, js/menus.js:334"
+ },
+ {
+  "sv": "Tack!",
+  "en": "Thank you!",
+  "var": "js/main.js:109, js/main.js:110"
+ },
+ {
+  "sv": "Tak {0}",
+  "en": "Roof {0}",
+  "var": "js/play.js:270, js/scenes.js:38"
+ },
+ {
+  "sv": "Taket räddat!",
+  "en": "Roof saved!",
+  "var": "js/menus.js:64"
+ },
+ {
+  "sv": "Till kartan",
+  "en": "To the map",
+  "var": "js/menus.js:55, js/menus.js:94"
+ },
+ {
+  "sv": "Till växthuset",
+  "en": "Greenhouse",
+  "var": "js/menus.js:307"
+ },
+ {
+  "sv": "Tips",
+  "en": "Hint",
+  "var": "js/menus.js:114"
+ },
+ {
+  "sv": "Tipsen är slut",
+  "en": "Out of hints",
+  "var": "js/menus.js:303"
+ },
+ {
+  "sv": "Titta hur vattnet rinner! När krukan är full blommar taket.",
+  "en": "Watch the water run! When the pot is full, the roof blooms.",
+  "var": "js/play.js:43"
+ },
+ {
+  "sv": "Tomat",
+  "en": "Tomato",
+  "var": "js/house.js:17"
+ },
+ {
+  "sv": "tomater",
+  "en": "tomatoes",
+  "var": "js/house.js:17"
+ },
+ {
+  "sv": "Tre stjärnor väntar i dagens skur.",
+  "en": "Three stars are waiting in the daily shower.",
+  "var": "js/notify.js:38"
+ },
+ {
+  "sv": "Tryck en gång till för att ta bort vännen.",
+  "en": "Tap once more to remove this friend.",
+  "var": "js/menus.js:262"
+ },
+ {
+  "sv": "Tryck för att fortsätta",
+  "en": "Tap to continue",
+  "var": "js/play.js:301"
+ },
+ {
+  "sv": "Tryck på en låda för att plantera. Mogna plantor skördas med ett tryck.",
+  "en": "Tap a box to plant. Ripe plants are harvested with a tap.",
+  "var": "js/house.js:162"
+ },
+ {
+  "sv": "Vattnat {0}/{1}",
+  "en": "Watered {0}/{1}",
+  "var": "js/play.js:281"
+ },
+ {
+  "sv": "Visa",
+  "en": "Show",
+  "var": "js/menus.js:111, js/menus.js:368"
+ },
+ {
+  "sv": "Visa guiden igen",
+  "en": "Show the guide again",
+  "var": "js/menus.js:203"
+ },
+ {
+  "sv": "Vänlistan är full.",
+  "en": "Friends list is full.",
+  "var": "js/menus.js:285"
+ },
+ {
+  "sv": "Vänner",
+  "en": "Friends",
+  "var": "js/menus.js:88, js/menus.js:241"
+ },
+ {
+  "sv": "Växthuset",
+  "en": "Greenhouse",
+  "var": "js/house.js:153"
+ },
+ {
+  "sv": "Växthuset har en våning till, och allt växer dubbelt så fort.",
+  "en": "The greenhouse has another floor, and everything grows twice as fast.",
+  "var": "js/main.js:110"
+ },
+ {
+  "sv": "Växthusvåning",
+  "en": "Greenhouse floor",
+  "var": "js/kop.js:12"
+ },
+ {
+  "sv": "Wren ger dig {0} extra frön.",
+  "en": "Wren gives you {0} extra seeds.",
+  "var": "js/menus.js:176"
+ },
+ {
+  "sv": "Wren undrar var du är. Ditt växthus och en gåva väntar.",
+  "en": "Wren wonders where you are. Your greenhouse and a gift are waiting.",
+  "var": "js/notify.js:72"
+ },
+ {
+  "sv": "Åskskurar",
+  "en": "Thunder showers",
+  "var": "js/state.js:12"
+ },
+ {
+  "sv": "Återställ köp",
+  "en": "Restore purchases",
+  "var": "js/menus.js:138, js/menus.js:205"
+ },
+ {
+  "sv": "Öppna i butiken",
+  "en": "Open the shop",
+  "var": "js/scenes.js:102"
+ },
+ {
+  "sv": "Öppnas vid {0} stjärnor. Du har {1}.",
+  "en": "Opens at {0} stars. You have {1}.",
+  "var": "js/scenes.js:103"
+ }
+]

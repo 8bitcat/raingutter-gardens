@@ -1,0 +1,67 @@
+# Raingutter Gardens – App Store texts (da)
+
+Read by `node app/tools/asc-app.mjs info|version|granskning` (the code blocks under the bold headings).
+
+**Name**
+```
+Raingutter Gardens
+```
+
+**Subtitle**
+```
+Led regnen til tagene
+```
+
+**Promotional Text**
+```
+Drej kobberrender, fold store blade ud og åbn luger, så hver regndråbe finder de tørstige planter på Drizzlewicks tage. Dyrk så dit eget drivhus.
+```
+
+**Description**
+```
+Raingutter Gardens er et roligt vandpuslespil i pixelstil. I den regnfulde by Drizzlewick dyrker naboerne små haver på hvert tag, men regnen løber altid den forkerte vej. Du er Wren, tagblikkenslageren i gul regnfrakke. Tryk for at dreje render, folde blade og åbne luger, lad det så regne og se hver dråbe trille langs den vej, du har bygget.
+
+BYG VEJEN, LAD DET SÅ REGNE
+Hvert tag er et lille puslespil. Se, hvor krukkerne står, drej brikkerne og tryk på Lad det regne. Vandet løber for alvor: dråberne triller ned ad renderne, plasker mod bladene og fylder krukkerne én efter én. Når alle krukker er fulde, blomstrer taget.
+
+FIRE KVARTERER, FIRE NYE BRIKKER
+Kobberbakken lærer dig renderne. Bladstræde har store blade, der foldes ud og ind, Lugehusene har luger, der deler vandet til begge sider, og Nedløbstorvet har drejende nedløbsrør, der sprøjter vandet til siden. 60 tage i grundspillet, og hvert eneste kan bevisligt løses.
+
+TRE STJERNER I GULDKANDEN
+Fyld alle krukker for at redde taget. Fang også de sidste dråber i guldkanden, så får du alle tre stjerner.
+
+DIT EGET DRIVHUS
+Hvert reddet tag giver frø. Plant solsikker, tomater, roser, regnliljer og meget mere i dit drivhus øverst i byen. De vokser i realtid, mens du er væk, og du høster dem for flere frø.
+
+DAGENS BYGE
+Et nyt tag hver dag, det samme for alle. Del dit resultat uden at afsløre løsningen, og sammenlign med venner via en enkel vennekode.
+
+RANGLISTER OG PRÆSTATIONER
+22 præstationer og tre ranglister i Game Center: flest stjerner, flest høstede planter og den hurtigste Dagens byge.
+
+HØJTIDER I BYEN
+Nu og da sker der noget særligt i Drizzlewick, med gaver hver dag, særlige udfordringer og sjældne planter til drivhuset.
+
+LAVET TIL ROLIGT SPIL
+Ingen ure, ingen liv og ingen reklamer. Start et tag forfra, så tit du vil. Sidder du fast? Et tip viser en brik, der står forkert.
+
+Ingen konto nødvendig. Købene er frivillige: alle tage i grundspillet og Dagens byge er gratis. Fås på 15 sprog.
+
+Lavet af 8bitcat.
+```
+
+**What's New**
+```
+Nu på 15 sprog: spillet følger telefonens sprog, og du kan skifte i indstillingerne.
+
+Julebygerne: fra 19. december sner det på tagene i 14 dage. Hent en julegave hver dag, klar dagens udfordring og dyrk en hvid julerose i drivhuset.
+
+Game Center: 22 præstationer og tre ranglister, blandt andet den hurtigste Dagens byge.
+
+Del spillet med en ven direkte fra spillet, plus ny grafik og ny musik i hele byen.
+```
+
+**Keywords**
+```
+vand,regn,puslespil,fysik,rør,tagrende,have,drivhus,planter,pixel,hyggeligt,afslappende,dagligt
+```

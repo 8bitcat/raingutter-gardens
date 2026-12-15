@@ -43,17 +43,58 @@ const TEXT = {
   tillbaka: {
     sv: 'Det regnar i Drizzlewick! Wren har ett nytt tak åt dig. 🌧️',
     en: 'It is raining in Drizzlewick! Wren has a new roof for you. 🌧️',
+    da: 'Det regner i Drizzlewick! Wren har et nyt tag til dig. 🌧️',
+    de: 'Es regnet in Drizzlewick! Wren hat ein neues Dach für dich. 🌧️',
+    es: '¡Llueve en Drizzlewick! Wren tiene un tejado nuevo para ti. 🌧️',
+    fr: 'Il pleut à Drizzlewick ! Wren a un nouveau toit pour toi. 🌧️',
+    id: 'Hujan turun di Drizzlewick! Wren punya atap baru untukmu. 🌧️',
+    it: 'Piove a Drizzlewick! Wren ha un tetto nuovo per te. 🌧️',
+    nb: 'Det regner i Drizzlewick! Wren har et nytt tak til deg. 🌧️',
+    nl: 'Het regent in Drizzlewick! Wren heeft een nieuw dak voor je. 🌧️',
+    pl: 'W Drizzlewick pada! Wren ma dla ciebie nowy dach. 🌧️',
+    pt: 'Está chovendo em Drizzlewick! Wren tem um telhado novo para você. 🌧️',
+    tr: 'Drizzlewick\'te yağmur yağıyor! Wren\'in sana yeni bir çatısı var. 🌧️',
+    vi: 'Trời đang mưa ở Drizzlewick! Wren có một mái nhà mới cho bạn. 🌧️',
+    ar: 'إنها تمطر في دريزلويك! لدى رين سطح جديد لك. 🌧️',
   },
   nyvan: {
     sv: (namn) => `${namn} lade till dig som vän i Raingutter Gardens. 🌱`,
     en: (namn) => `${namn} added you as a friend in Raingutter Gardens. 🌱`,
+    da: (namn) => `${namn} tilføjede dig som ven i Raingutter Gardens. 🌱`,
+    de: (namn) => `${namn} hat dich in Raingutter Gardens als Freund hinzugefügt. 🌱`,
+    es: (namn) => `${namn} te ha añadido como amigo en Raingutter Gardens. 🌱`,
+    fr: (namn) => `${namn} t'a ajouté comme ami dans Raingutter Gardens. 🌱`,
+    id: (namn) => `${namn} menambahkanmu sebagai teman di Raingutter Gardens. 🌱`,
+    it: (namn) => `${namn} ti ha aggiunto come amico in Raingutter Gardens. 🌱`,
+    nb: (namn) => `${namn} la deg til som venn i Raingutter Gardens. 🌱`,
+    nl: (namn) => `${namn} heeft je toegevoegd als vriend in Raingutter Gardens. 🌱`,
+    pl: (namn) => `${namn} dodaje cię do znajomych w Raingutter Gardens. 🌱`,
+    pt: (namn) => `${namn} adicionou você como amigo no Raingutter Gardens. 🌱`,
+    tr: (namn) => `${namn} seni Raingutter Gardens'ta arkadaş olarak ekledi. 🌱`,
+    vi: (namn) => `${namn} đã thêm bạn làm bạn bè trong Raingutter Gardens. 🌱`,
+    ar: (namn) => `أضافك ${namn} صديقًا في Raingutter Gardens. 🌱`,
   },
   dagens: {
     sv: (namn, tid) => `${namn} klarade dagens skur på ${tid}. Kan du slå det?`,
     en: (namn, tid) => `${namn} solved today's shower in ${tid}. Can you beat that?`,
+    da: (namn, tid) => `${namn} klarede dagens byge på ${tid}. Kan du slå det?`,
+    de: (namn, tid) => `${namn} hat den Tagesschauer in ${tid} geschafft. Schaffst du das schneller?`,
+    es: (namn, tid) => `${namn} superó el chaparrón diario en ${tid}. ¿Puedes mejorarlo?`,
+    fr: (namn, tid) => `${namn} a réussi l'averse du jour en ${tid}. Tu peux faire mieux ?`,
+    id: (namn, tid) => `${namn} menyelesaikan Hujan Harian dalam ${tid}. Bisa kalahkan?`,
+    it: (namn, tid) => `${namn} ha risolto la pioggia del giorno in ${tid}. Riesci a batterlo?`,
+    nb: (namn, tid) => `${namn} klarte dagens byge på ${tid}. Klarer du å slå det?`,
+    nl: (namn, tid) => `${namn} haalde de dagelijkse bui in ${tid}. Kun jij dat verbeteren?`,
+    pl: (namn, tid) => `${namn} ukończył(a) ulewę dnia w ${tid}. Pobijesz ten wynik?`,
+    pt: (namn, tid) => `${namn} resolveu a chuva do dia em ${tid}. Consegue bater?`,
+    tr: (namn, tid) => `${namn} günün sağanağını ${tid} sürede bitirdi. Geçebilir misin?`,
+    vi: (namn, tid) => `${namn} đã giải Mưa mỗi ngày trong ${tid}. Bạn có vượt qua được không?`,
+    ar: (namn, tid) => `أنهى ${namn} زخة اليوم في ${tid}. هل يمكنك التفوق عليه؟`,
   },
 };
-const sprak = (l) => (l === 'sv' ? 'sv' : 'en');
+// spelets 15 språk; okänt språk → engelska
+const SPRAKEN = ['sv', 'en', 'da', 'de', 'es', 'fr', 'id', 'it', 'nb', 'nl', 'pl', 'pt', 'tr', 'vi', 'ar'];
+const sprak = (l) => (SPRAKEN.includes(l) ? l : 'en');
 const mss = (t) => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
 // telefonens lokala timme och lokala dagnummer: tz = Date.getTimezoneOffset() (minuter, UTC − lokal)
 const lokalTimme = (nu, tz) => new Date(nu - (tz || 0) * 60000).getUTCHours();

@@ -6,7 +6,7 @@
 // rättas för sig). Nycklarna samlas av tools/i18n-lista.mjs (t('…') + datatabellerna + sakerna i rummen).
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { EN } from '../js/i18n-en.js';
 import { collectKeys, manifestEn, jsFiles } from './i18n-lista.mjs';
 
@@ -83,6 +83,32 @@ for (const [sv, en] of diff) console.log(`  ${JSON.stringify(sv)}: EN ${JSON.str
 const long = list.filter((k) => typeof EN[k] === 'string' && k.length <= 24 && EN[k].length > k.length + 4);
 head(`Korta texter där engelskan är mer än 4 tecken längre (titta på knapparna): ${long.length}`);
 for (const k of long) console.log(`  ${JSON.stringify(k)} (${k.length}) → ${JSON.stringify(EN[k])} (${EN[k].length})`);
+
+// ---------- de övriga 13 språken (js/i18n-<id>.js: TX, ADJ, VAXT, MAN) ----------
+// Arabiska ritas med systemets typsnitt (ui.js) och glyfkollas inte; övriga ska gå att rita med pixeltypsnitten.
+// Saknas ett tecken: kör «node tools/i18n-tecken.mjs» och bygg om typsnitten (python tools/pix/c/build.py).
+const SPRAK = ['da', 'de', 'es', 'fr', 'id', 'it', 'nb', 'nl', 'pl', 'pt', 'tr', 'vi', 'ar'];
+const allGl = Object.values(fonts).map(glyphSet);
+const missAll = (s) => [...new Set([...s].filter((ch) => ch !== '\n' && allGl.some((G) => !G.has(ch))))];
+for (const id of SPRAK) {
+  const f = path.join(ROOT, `js/i18n-${id}.js`);
+  if (!fs.existsSync(f)) { head(`${id}: FIL SAKNAS`); fel++; continue; }
+  const M = await import(pathToFileURL(f).href);
+  const TX = M.TX || {}, rtl = id === 'ar';
+  const miss2 = list.filter((k) => typeof TX[k] !== 'string' || !TX[k]);
+  const ph2 = list.filter((k) => typeof TX[k] === 'string' && ph(k) !== ph(TX[k]));
+  const gl2 = rtl ? [] : [...list.map((k) => TX[k]), ...(M.ADJ || []), ...(M.VAXT || []), ...(M.MAN || [])].filter((v) => typeof v === 'string' && missAll(v).length);
+  const bad2 = Object.values(TX).filter((v) => /[“”„‘’·—  ]/.test(v));
+  const ark = (M.ADJ?.length === 16 && M.VAXT?.length === 7 && M.MAN?.length === 12) ? 0 : 1;
+  const n = miss2.length + ph2.length + gl2.length + bad2.length + ark;
+  head(`${id}: ${list.length - miss2.length}/${list.length} texter${n ? `, ${n} fel` : ', allt på plats'}`);
+  for (const k of miss2) console.log(`  saknas ${JSON.stringify(k)}`);
+  for (const k of ph2) console.log(`  platshållare ${JSON.stringify(k)} → ${JSON.stringify(TX[k])}`);
+  for (const v of gl2) console.log(`  tecken ${show(missAll(v))} i ${JSON.stringify(v)}`);
+  for (const v of bad2) console.log(`  förbjudet tecken i ${JSON.stringify(v)}`);
+  if (ark) console.log('  ADJ (16), VAXT (7) eller MAN (12) har fel längd');
+  fel += n;
+}
 
 console.log(fel ? `\nFEL: ${fel} sak(er) att rätta.` : '\nAllt på plats: alla nycklar har engelska och de engelska texterna går att rita.');
 process.exit(fel ? 1 : 0);

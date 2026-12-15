@@ -60,4 +60,6 @@ done
 
 mkdir -p "$UT/res"
 rsync -a "$IOS/public" "$IOS/capacitor.config.json" "$IOS/config.xml" "$UT/res/"
+# 15 språk (dec 2026): en <l>.lproj per språk, så att App Store listar språken
+for l in en sv es de fr pl it pt nl nb da id tr vi ar; do rsync -a "$IOS/$l.lproj" "$UT/res/"; done
 echo "klart: $UT ($NAMN, $BUNDLE, version $VERSION, bygge $BUILD)"

@@ -13,7 +13,7 @@ const OUT = path.join(ROOT, 'shots');
 fs.mkdirSync(OUT, { recursive: true });
 const PORT = 8982;
 const arg = (n) => (process.argv.includes('--' + n) ? process.argv[process.argv.indexOf('--' + n) + 1] : null);
-let only = arg('only'); const lang = process.argv.includes('--en') ? 'en' : 'sv';
+let only = arg('only'); const lang = arg('lang') || (process.argv.includes('--en') ? 'en' : 'sv');   // --lang de m.fl. (15 språk)
 const SIZES = {
   iphone: { viewport: { width: 402, height: 874 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true },
   mini: { viewport: { width: 375, height: 812 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true },
@@ -88,7 +88,7 @@ for (const sz of sizes) {
   for (const [name, f] of Object.entries(SCENES)) {
     if (only && !only.split(',').includes(name)) continue;
     await f(page);
-    await page.screenshot({ path: path.join(OUT, `${sz}-${name}${lang === 'en' ? '-en' : ''}.png`) });
+    await page.screenshot({ path: path.join(OUT, `${sz}-${name}${lang === 'sv' ? '' : '-' + lang}.png`) });
     console.log('✓', sz, name);
   }
   await ctx.close();

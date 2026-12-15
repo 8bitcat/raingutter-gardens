@@ -16,6 +16,10 @@ from cutil import new, col, px
 
 CHARSET = (' !"#%&\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_'
            'abcdefghijklmnopqrstuvwxyz{|}~ÅÄÖåäöÉéÜü«»…–•×°★♥→←↑↓✓')
+BASE_CHARSET = CHARSET
+# fler språk (fontext.py): bokstäverna i extra.txt läggs sist i remsan, så att de gamla positionerna står kvar
+from fontext import extra_chars as _extra
+CHARSET = CHARSET + ''.join(ch for ch in _extra() if ch not in CHARSET)
 
 # tecken som görs som spegelbilder (vågrätt) eller vändas (lodrätt) om de inte är ritade
 MIRROR = {')': '(', ']': '[', '}': '{', '>': '<', '»': '«', '←': '→', '\\': '/'}

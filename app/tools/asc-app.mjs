@@ -67,9 +67,12 @@ function lasTexter(fil) {
   };
 }
 const SPRAK = { 'en-US': lasTexter('appstore-en.md'), sv: lasTexter('appstore.md') };
+// de övriga 13 språken (15 språk, dec 2026): app/appstore-<locale>.md, om filen finns
+const LOKALER = { da: 'da', 'de-DE': 'de', 'es-ES': 'es', 'fr-FR': 'fr', id: 'id', it: 'it', no: 'nb', 'nl-NL': 'nl', pl: 'pl', 'pt-BR': 'pt', tr: 'tr', vi: 'vi', 'ar-SA': 'ar' };
+for (const loc of Object.keys(LOKALER)) if (fs.existsSync(path.join(APP, `appstore-${loc}.md`))) SPRAK[loc] = lasTexter(`appstore-${loc}.md`);
 for (const T of Object.values(SPRAK)) { T.support ||= SPRAK['en-US'].support; T.marknad ||= SPRAK['en-US'].marknad; }
 // spelets språk per App Store-språk: skärmbilderna i app/store/skarmbilder/<en|sv>/
-const SPELSPRAK = { sv: 'sv', 'en-US': 'en' };
+const SPELSPRAK = { sv: 'sv', 'en-US': 'en', ...LOKALER };
 const TEXT = { integritet: 'https://8bitcat.github.io/raingutter-gardens/privacy.html', copyright: SPRAK['en-US'].copyright || '2026 8bitcat', noter: SPRAK['en-US'].noter };
 const granser = [['namn', 30], ['undertitel', 30], ['promo', 170], ['beskrivning', 4000], ['nyckelord', 100], ['noter', 4000], ['nytt', 4000]];
 for (const [loc, T] of Object.entries(SPRAK)) for (const [k, max] of granser) if (T[k] && T[k].length > max) throw new Error(`${loc} ${k} är ${T[k].length} tecken (högst ${max})`);
@@ -212,8 +215,9 @@ async function bilder() {
     const under = SPELSPRAK[loc] ?? 'en';
     const l = lokal(lok, loc);
     if (!l) { console.log(`✗ ingen lokalisering ${loc} – kör version först`); continue; }
-    const mapp = path.join(APP, 'store', 'skarmbilder', under);
-    if (!fs.existsSync(mapp)) { console.log(`✗ ${mapp} saknas – kör node tools/storebilder.mjs ${under}`); continue; }
+    let mapp = path.join(APP, 'store', 'skarmbilder', under);
+    // utan egna bilder på språket: de engelska (App Store visar annars huvudspråkets bilder ändå)
+    if (!fs.existsSync(mapp)) { console.log(`- ${loc}: inga egna bilder (${under}), tar de engelska`); mapp = path.join(APP, 'store', 'skarmbilder', 'en'); }
     console.log(`${loc}:`);
     await bilderFor(l, mapp);
   }

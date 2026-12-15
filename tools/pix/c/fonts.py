@@ -3,7 +3,8 @@
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fontlib import *  # noqa: F401,F403
-from fontlib import parse, pen, compose, finish, Font, CHARSET
+from fontlib import parse, pen, compose, finish, Font, CHARSET, BASE_CHARSET
+import fontext
 from cutil import new, col, save, PREV, Image
 import font_small_data, font_med_data, font_big_data
 
@@ -13,13 +14,19 @@ MODS = {'font_small': font_small_data, 'font_med': font_med_data, 'font_big': fo
 
 def glyphs_of(mod):
     g = parse(mod.DATA)
+    top = mod.BASE - mod.CAP; max_row = mod.H - top - 1
+    new = [ch for ch in CHARSET if ch not in BASE_CHARSET]
     if mod is font_big_data:
+        # fler språk: byggs i skelettet (pennan lägger en rad nedåt, så luften och golvet räknas en rad snålare)
+        fontext.extend(g, new, -top, max_row - 1, 2)
         g = {ch: (dy, pen(rows)) for ch, (dy, rows) in g.items()}
         for ch, v in parse(mod.FINAL).items():
             if ch in g:
                 raise ValueError('dubbelt tecken ' + ch)
             g[ch] = v
     mod.accents(g, compose)
+    if mod is not font_big_data:
+        fontext.extend(g, new, -top, max_row, 1, small=mod is font_small_data)
     finish(g)
     return g
 

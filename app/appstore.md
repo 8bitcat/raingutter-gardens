@@ -45,13 +45,15 @@ Ibland händer något särskilt i Drizzlewick, med gåvor varje dag, egna utmani
 GJORT FÖR LUGNT SPELANDE
 Ingen klocka, inga liv och ingen reklam. Börja om ett tak så ofta du vill. Fastnat? Ett tips visar en bit som står fel.
 
-Inget konto behövs. Köpen är frivilliga: alla tak i grundspelet och Dagens skur är gratis. Svenska och engelska.
+Inget konto behövs. Köpen är frivilliga: alla tak i grundspelet och Dagens skur är gratis. Finns på 15 språk.
 
 Gjort av 8bitcat.
 ```
 
 **What's New**
 ```
+Nu på 15 språk: spelet följer telefonens språk, och du kan byta i inställningarna.
+
 Julskurarna: från 19 december snöar det på taken i 14 dagar. Hämta en julgåva varje dag, klara dagens utmaning och odla en vit julros i växthuset.
 
 Game Center: 22 prestationer och tre topplistor, bland annat snabbaste tiden på dagens skur.
