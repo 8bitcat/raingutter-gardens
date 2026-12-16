@@ -72,3 +72,14 @@
 - **Servern:** pushtexterna och namnen finns på alla 15 språk. Okänt språk ger engelska.
 - **Butiken:** beskrivningen säger «finns på 15 språk», och What's New börjar med språken. Skärmbilder tas på varje
   språk med `node tools/shot.mjs --butik --lang <id>`. Saknas de används de engelska.
+
+## 16 dec 2026 – ljudet på iPhone (superprio, LJUDFIX-16-DEC.md)
+- **Självuppdatering 1.0.5 «Ljudet spelas nu på iPhone»** (71004c2, tag v1.0.5, sha256 b1e2746f…, kollad mot Pages). Den
+  har rättningen 77d0ae6 (sound.js godtar status 0) och når både 1.0 och 1.1 vid nästa start, utan nytt bygge. Bygge
+  1.2 (job-000172) tar webbkoden från HEAD och får rättningen ändå. **Valt:** ingen tillbakadragning av 1.1.
+- Alla `fetch` i js/ genomgångna: bara sound.js hämtar lokala ljudfiler. assets.js läser manifesten lokalt via samma
+  filserver och godtar nu också status 0. appupdate, handelse, vänner, stats och flerspel går mot riktiga servrar.
+- Prov: `node tools/ljud0-prov.mjs` (nytt) låtsas vara iPhone (status 0, ok = false) och kräver att samma 7 ljudfiler
+  laddas. Det underkänner den gamla raden och godkänner den nya. rok, sprak-prov och handelse-prov: alla gröna.
+  `tools/prov.mjs` är en kvarleva från appskalet (importerar js/puzzle.js som inte finns) och används inte.
+- Ljudeffekterna från job-000082 släpps nu som 1.0.6, inte 1.0.5.

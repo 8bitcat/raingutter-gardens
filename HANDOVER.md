@@ -5,6 +5,9 @@ Två spår har gått parallellt i den här mappen:
 - **15 språk** – självuppdatering 1.0.4 och App Store-version 1.2. Sessionen var «Spelbalans och regnkontroll».
 
 ## Läget nu
+- **16 dec: självuppdatering 1.0.5 «Ljudet spelas nu på iPhone» är ute** (71004c2, tag v1.0.5, sha256 b1e2746f…
+  kollad mot Pages). Ljudet laddas nu på iPhone (status 0 från Capacitors filserver). Prov: `node tools/ljud0-prov.mjs`.
+  Carl hör ljudet efter nästa start + en omstart av appen; ingen har lyssnat på telefonen än.
 - **App Store:**
   - 1.0 (bygge 2) är ute. App-id 6846880020, bundle `io.eightbitcat.raingutter`.
   - Köpen floor, raincoat och storm är APPROVED.
@@ -57,7 +60,7 @@ Två spår har gått parallellt i den här mappen:
    det 409 vid inskicket (APPLE-FEL, Hollowmere). Bilderna ligger i app/store/gamecenter/<id>.png, och samma bild fungerar för alla språk.
    Rör inte js/handelse.js, js/prestationer.js eller handelse.json (6e:s).
 6. Spår 1.1 (6e): när 1.1 är READY_FOR_SALE: `asc-ppo.mjs skicka 1.1`, och när den är godkänd `asc-ppo.mjs starta 1.1`.
-7. job-000082 (de 22 ljudeffekterna, gpu-kön) är fortfarande inte klart. Ljudet släpps som nästa självuppdatering (1.0.5) med `tools/slapp.mjs`.
+7. job-000082 (de 22 ljudeffekterna, gpu-kön) är fortfarande inte klart. Ljudet släpps som nästa självuppdatering (1.0.6) med `tools/slapp.mjs`.
 8. Flytten: raingutter-gardens står i `D:\GamesProjects\_lock\flytta-till-nvme-paus.txt`. Ta bort raden när
    job-000172 och 1.1-inskicket är klara (eller säg till sessionen «Flytt av iPhone-appar till NVMe-disken»).
 
