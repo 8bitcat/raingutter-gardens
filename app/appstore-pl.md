@@ -4,12 +4,12 @@ Read by `node app/tools/asc-app.mjs info|version|granskning` (the code blocks un
 
 **Name**
 ```
-Raingutter Gardens
+Let It Rain: Pipe Puzzle
 ```
 
 **Subtitle**
 ```
-Poprowadź deszcz na dachy
+Spokojna gra z wodą i ogrodem
 ```
 
 **Promotional Text**
@@ -19,7 +19,7 @@ Obracaj miedziane rynny, rozkładaj liście i otwieraj klapy, by każda kropla t
 
 **Description**
 ```
-Raingutter Gardens to spokojna łamigłówka z wodą w stylu pixel art. W deszczowym mieście Drizzlewick sąsiedzi uprawiają małe ogródki na każdym dachu, ale deszcz zawsze płynie w złą stronę. Jesteś Wren, dachowym hydraulikiem w żółtej pelerynie. Dotykaj, by obracać rynny, składać liście i otwierać klapy, a potem puść deszcz i patrz, jak każda kropla toczy się wytyczoną przez ciebie drogą.
+Let It Rain to spokojna łamigłówka z wodą w stylu pixel art. W deszczowym mieście Drizzlewick sąsiedzi uprawiają małe ogródki na każdym dachu, ale deszcz zawsze płynie w złą stronę. Jesteś Wren, dachowym hydraulikiem w żółtej pelerynie. Dotykaj, by obracać rynny, składać liście i otwierać klapy, a potem puść deszcz i patrz, jak każda kropla toczy się wytyczoną przez ciebie drogą.
 
 USTAW DROGĘ I NIECH PADA
 Każdy dach to mała łamigłówka. Sprawdź, gdzie stoją doniczki, obróć elementy i naciśnij Niech pada. Woda płynie naprawdę: krople spływają rynnami, odbijają się od liści i napełniają doniczki jedna po drugiej. Gdy wszystkie są pełne, dach rozkwita.

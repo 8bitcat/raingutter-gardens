@@ -4,12 +4,12 @@ Read by `node app/tools/asc-app.mjs info|version|granskning` (the code blocks un
 
 **Name**
 ```
-Raingutter Gardens
+Let It Rain: Pipe Puzzle
 ```
 
 **Subtitle**
 ```
-Guide the rain to the roofs
+Cozy water flow garden game
 ```
 
 **Promotional Text**
@@ -19,7 +19,7 @@ Turn copper gutters, fold out big leaves and open hatches so every raindrop find
 
 **Description**
 ```
-Raingutter Gardens is a calm water puzzle in pixel art. In the rainy city of Drizzlewick the neighbours grow little gardens on every roof, but the rain always runs the wrong way. You are Wren, the rooftop plumber in a yellow raincoat. Tap to turn gutters, fold leaves and open hatches, then let the rain fall and watch every drop roll along the path you built.
+Let It Rain is a calm water puzzle in pixel art. In the rainy city of Drizzlewick the neighbours grow little gardens on every roof, but the rain always runs the wrong way. You are Wren, the rooftop plumber in a yellow raincoat. Tap to turn gutters, fold leaves and open hatches, then let the rain fall and watch every drop roll along the path you built.
 
 SET THE PATH, THEN LET IT RAIN
 Each roof is a small puzzle. Read where the pots stand, turn the pieces and press Let it rain. The water really flows: drops roll down the gutters, splash off the leaves and fill the pots one by one. When every pot is full, the roof bursts into bloom.
@@ -95,11 +95,11 @@ https://8bitcat.github.io/raingutter-gardens/
 
 6) Friends: optional and without accounts. Opening the friends list creates a random friend code and a made-up name from two fixed word lists. Players cannot type names or messages, so there is no user generated content. Friends who have exchanged codes see each other's Daily Shower result (time, hints, stars) and streak. Stored on our own server raingutter.8bitcat.io and deleted after eight weeks without use.
 
-7) Notifications: the game asks for permission only after the second solved roof, with its own explanation first. Local reminders (today's gift, the Daily Shower, ripe plants in the greenhouse, a streak about to break) at most twice a day, never between 21:00 and 08:00. If allowed, the push token, language and time zone are sent to raingutter.8bitcat.io, which sends one reminder after several days without play; the token is deleted after four weeks or when reminders are turned off in the settings.
+7) Notifications: the game asks for permission only after the second solved roof, with its own explanation first. Local reminders (gift, Daily Shower, ripe plants, streak) at most twice a day, never between 21:00 and 08:00. If allowed, the push token, language and time zone are sent to raingutter.8bitcat.io, which sends one reminder after several days without play; the token is deleted after four weeks or when reminders are turned off in the settings.
 
-8) Data: we do not track. No ATT, IDFA or ad/analytics SDK. Anonymous usage statistics (a random install id not linked to the user, app version and a few game events) go to our own server stats.8bitcat.io; declared in App Privacy as Product Interaction and Device ID (Analytics) plus Device ID and Gameplay Content (App Functionality: the push token and the Daily Shower result friends can see), not linked, not used for tracking. Game updates (HTML/JS only) come from https://8bitcat.github.io/raingutter-gardens/. Apple's rating prompt may appear after a roof saved with three stars, never from a button; "Rate the game" in the settings opens the App Store page. MORE GAMES lists only our own apps.
+8) Data: we do not track. No ATT, IDFA or ad/analytics SDK. Anonymous statistics (random install id, app version, a few game events) go to our own server stats.8bitcat.io; App Privacy: Product Interaction and Device ID (Analytics), Device ID and Gameplay Content (App Functionality: push token, Daily Shower result), not linked, no tracking. Game updates (HTML/JS only) come from https://8bitcat.github.io/raingutter-gardens/. Apple's rating prompt may appear after a roof saved with three stars, never from a button; "Rate the game" in the settings opens the App Store page. MORE GAMES lists only our own apps.
 
-9) Regional differences: none. 15 languages (English, Swedish, Danish, German, Spanish, French, Indonesian, Italian, Norwegian, Dutch, Polish, Portuguese, Turkish, Vietnamese, Arabic), following the device language; Settings > Language changes it. Not offered in China mainland.
+9) Regional differences: none. 15 languages (en, sv, da, de, es, fr, id, it, nb, nl, pl, pt, tr, vi, ar), following the device language; Settings > Language changes it. Not offered in China mainland.
 
 10) Third-party content: none. All art, characters, names, levels, music and code are original (8bitcat).
 
@@ -107,5 +107,5 @@ https://8bitcat.github.io/raingutter-gardens/
 
 12) Video: this game in our browser test harness. No purchase is made.
 
-13) New in 1.1: Game Center (silent sign-in, never a prompt at start; Settings > Game Center). Holiday Showers event Dec 19 to Jan 1 (sign on the title screen); raingutter://handelse opens it.
+13) New in 1.2: 15 languages, and the app is now called Let It Rain: Pipe Puzzle (home screen: Let It Rain). The title screen still shows the original name, Raingutter Gardens. Game Center and the Holiday Showers event (Dec 19 to Jan 1, raingutter://handelse) came in 1.1.
 ```

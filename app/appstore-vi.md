@@ -4,12 +4,12 @@ Read by `node app/tools/asc-app.mjs info|version|granskning` (the code blocks un
 
 **Name**
 ```
-Raingutter Gardens
+Let It Rain: Pipe Puzzle
 ```
 
 **Subtitle**
 ```
-Dẫn mưa về những mái nhà
+Game vườn tưới nước thư giãn
 ```
 
 **Promotional Text**
@@ -19,7 +19,7 @@ Xoay máng đồng, xòe lá to và mở cửa sập để từng giọt mưa t�
 
 **Description**
 ```
-Raingutter Gardens là trò chơi giải đố dòng nước nhẹ nhàng theo phong cách pixel. Ở thành phố mưa Drizzlewick, hàng xóm trồng những khu vườn nhỏ trên từng mái nhà, nhưng nước mưa lúc nào cũng chảy sai hướng. Bạn là Wren, thợ sửa mái nhà mặc áo mưa vàng. Chạm để xoay máng xối, gập lá và mở cửa sập, rồi cho mưa rơi và ngắm từng giọt nước lăn theo con đường bạn đã dựng.
+Let It Rain là trò chơi giải đố dòng nước nhẹ nhàng theo phong cách pixel. Ở thành phố mưa Drizzlewick, hàng xóm trồng những khu vườn nhỏ trên từng mái nhà, nhưng nước mưa lúc nào cũng chảy sai hướng. Bạn là Wren, thợ sửa mái nhà mặc áo mưa vàng. Chạm để xoay máng xối, gập lá và mở cửa sập, rồi cho mưa rơi và ngắm từng giọt nước lăn theo con đường bạn đã dựng.
 
 DỰNG ĐƯỜNG NƯỚC, RỒI CHO MƯA RƠI
 Mỗi mái nhà là một câu đố nhỏ. Xem chậu cây nằm ở đâu, xoay các mảnh rồi nhấn Cho mưa rơi. Nước chảy thật sự: giọt nước lăn xuống máng, bắn khỏi lá và lần lượt làm đầy từng chậu. Khi mọi chậu đều đầy, cả mái nhà bừng nở hoa.

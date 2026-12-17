@@ -4,12 +4,12 @@ Read by `node app/tools/asc-app.mjs info|version|granskning` (the code blocks un
 
 **Name**
 ```
-Raingutter Gardens
+Let It Rain: Pipe Puzzle
 ```
 
 **Subtitle**
 ```
-Leid de regen naar de daken
+Gezellig water- en tuinspel
 ```
 
 **Promotional Text**
@@ -19,7 +19,7 @@ Draai koperen goten, klap grote bladeren uit en open luiken, zodat elke regendru
 
 **Description**
 ```
-Raingutter Gardens is een rustige waterpuzzel in pixelart. In de regenachtige stad Drizzlewick kweken de buren kleine tuintjes op elk dak, maar de regen loopt altijd de verkeerde kant op. Jij bent Wren, de dakloodgieter in een gele regenjas. Tik om goten te draaien, bladeren te klappen en luiken te openen, laat het dan regenen en kijk hoe elke druppel over het pad rolt dat jij hebt gebouwd.
+Let It Rain is een rustige waterpuzzel in pixelart. In de regenachtige stad Drizzlewick kweken de buren kleine tuintjes op elk dak, maar de regen loopt altijd de verkeerde kant op. Jij bent Wren, de dakloodgieter in een gele regenjas. Tik om goten te draaien, bladeren te klappen en luiken te openen, laat het dan regenen en kijk hoe elke druppel over het pad rolt dat jij hebt gebouwd.
 
 LEG HET PAD, LAAT HET DAN REGENEN
 Elk dak is een kleine puzzel. Kijk waar de potten staan, draai de stukken en tik op Laat het regenen. Het water stroomt echt: druppels rollen door de goten, spatten van de bladeren en vullen de potten één voor één. Als alle potten vol zijn, barst het dak in bloei uit.

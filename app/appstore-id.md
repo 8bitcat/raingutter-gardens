@@ -4,12 +4,12 @@ Read by `node app/tools/asc-app.mjs info|version|granskning` (the code blocks un
 
 **Name**
 ```
-Raingutter Gardens
+Let It Rain: Pipe Puzzle
 ```
 
 **Subtitle**
 ```
-Arahkan hujan ke taman atap
+Game taman air yang santai
 ```
 
 **Promotional Text**
@@ -19,7 +19,7 @@ Putar talang tembaga, buka daun besar, dan atur katup agar setiap tetes hujan sa
 
 **Description**
 ```
-Raingutter Gardens adalah puzzle air yang santai dengan gaya pixel art. Di kota Drizzlewick yang sering hujan, para tetangga menanam kebun kecil di setiap atap, tapi air hujan selalu mengalir ke arah yang salah. Kamu adalah Wren, tukang ledeng atap berjas hujan kuning. Ketuk untuk memutar talang, melipat daun, dan membuka katup, lalu turunkan hujan dan lihat setiap tetes bergulir di jalur yang kamu buat.
+Let It Rain adalah puzzle air yang santai dengan gaya pixel art. Di kota Drizzlewick yang sering hujan, para tetangga menanam kebun kecil di setiap atap, tapi air hujan selalu mengalir ke arah yang salah. Kamu adalah Wren, tukang ledeng atap berjas hujan kuning. Ketuk untuk memutar talang, melipat daun, dan membuka katup, lalu turunkan hujan dan lihat setiap tetes bergulir di jalur yang kamu buat.
 
 ATUR JALURNYA, LALU TURUNKAN HUJAN
 Setiap atap adalah puzzle kecil. Lihat di mana pot-potnya berada, putar kepingnya, lalu tekan Turunkan hujan. Airnya benar-benar mengalir: tetesan meluncur di talang, memercik dari daun, dan mengisi pot satu per satu. Saat semua pot penuh, atap pun berbunga.

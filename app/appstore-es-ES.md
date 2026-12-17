@@ -4,12 +4,12 @@ Read by `node app/tools/asc-app.mjs info|version|granskning` (the code blocks un
 
 **Name**
 ```
-Raingutter Gardens
+Let It Rain: Pipe Puzzle
 ```
 
 **Subtitle**
 ```
-Guía la lluvia a los tejados
+Cálido juego de agua y jardín
 ```
 
 **Promotional Text**
@@ -19,7 +19,7 @@ Gira canalones de cobre, abre hojas grandes y trampillas para que cada gota lleg
 
 **Description**
 ```
-Raingutter Gardens es un tranquilo puzle de agua en pixel art. En la lluviosa ciudad de Drizzlewick, los vecinos cultivan pequeños jardines en cada tejado, pero la lluvia siempre va por mal camino. Eres Wren, con chubasquero amarillo, y arreglas los canalones de los tejados. Toca para girar canalones, plegar hojas y abrir trampillas; después haz que llueva y mira cómo cada gota recorre el camino que has construido.
+Let It Rain es un tranquilo puzle de agua en pixel art. En la lluviosa ciudad de Drizzlewick, los vecinos cultivan pequeños jardines en cada tejado, pero la lluvia siempre va por mal camino. Eres Wren, con chubasquero amarillo, y arreglas los canalones de los tejados. Toca para girar canalones, plegar hojas y abrir trampillas; después haz que llueva y mira cómo cada gota recorre el camino que has construido.
 
 PREPARA EL CAMINO Y QUE LLUEVA
 Cada tejado es un pequeño puzle. Fíjate en dónde están las macetas, gira las piezas y pulsa Que llueva. El agua fluye de verdad: las gotas bajan por los canalones, rebotan en las hojas y llenan las macetas una a una. Cuando todas las macetas están llenas, el tejado se llena de flores.

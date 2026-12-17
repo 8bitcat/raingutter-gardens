@@ -4,12 +4,12 @@ Read by `node app/tools/asc-app.mjs info|version|granskning` (the code blocks un
 
 **Name**
 ```
-Raingutter Gardens
+Let It Rain: Pipe Puzzle
 ```
 
 **Subtitle**
 ```
-Leve a chuva até os telhados
+Jardim aconchegante com água
 ```
 
 **Promotional Text**
@@ -19,7 +19,7 @@ Gire calhas de cobre, abra folhas grandes e alçapões para que cada gota chegue
 
 **Description**
 ```
-Raingutter Gardens é um quebra-cabeça de água tranquilo em pixel art. Na chuvosa cidade de Drizzlewick, os vizinhos cultivam pequenos jardins em cada telhado, mas a chuva sempre escorre para o lado errado. Você é Wren, de capa de chuva amarela, e conserta as calhas dos telhados. Toque para girar calhas, dobrar folhas e abrir alçapões, depois faça chover e veja cada gota seguir o caminho que você construiu.
+Let It Rain é um quebra-cabeça de água tranquilo em pixel art. Na chuvosa cidade de Drizzlewick, os vizinhos cultivam pequenos jardins em cada telhado, mas a chuva sempre escorre para o lado errado. Você é Wren, de capa de chuva amarela, e conserta as calhas dos telhados. Toque para girar calhas, dobrar folhas e abrir alçapões, depois faça chover e veja cada gota seguir o caminho que você construiu.
 
 MONTE O CAMINHO E FAÇA CHOVER
 Cada telhado é um pequeno quebra-cabeça. Veja onde estão os vasos, gire as peças e toque em Faça chover. A água escorre de verdade: as gotas descem pelas calhas, quicam nas folhas e enchem os vasos um por um. Quando todos os vasos estão cheios, o telhado floresce.

@@ -4,12 +4,12 @@ Read by `node app/tools/asc-app.mjs info|version|granskning` (the code blocks un
 
 **Name**
 ```
-Raingutter Gardens
+Let It Rain: Pipe Puzzle
 ```
 
 **Subtitle**
 ```
-Yağmuru çatılara yönlendir
+Rahatlatıcı su ve bahçe oyunu
 ```
 
 **Promotional Text**
@@ -19,7 +19,7 @@ Bakır olukları çevir, büyük yaprakları aç ve kapakları kaldır ki her ya
 
 **Description**
 ```
-Raingutter Gardens, piksel sanatıyla hazırlanmış sakin bir su bulmacası. Yağmurlu Drizzlewick şehrinde komşular her çatıda küçük bahçeler yetiştiriyor, ama yağmur hep yanlış yere akıyor. Sen sarı yağmurluklu çatı tesisatçısı Wren'sin. Olukları çevirmek, yaprakları açıp kapamak ve kapakları açmak için dokun, sonra yağmuru yağdır ve her damlanın kurduğun yolda yuvarlanışını izle.
+Let It Rain, piksel sanatıyla hazırlanmış sakin bir su bulmacası. Yağmurlu Drizzlewick şehrinde komşular her çatıda küçük bahçeler yetiştiriyor, ama yağmur hep yanlış yere akıyor. Sen sarı yağmurluklu çatı tesisatçısı Wren'sin. Olukları çevirmek, yaprakları açıp kapamak ve kapakları açmak için dokun, sonra yağmuru yağdır ve her damlanın kurduğun yolda yuvarlanışını izle.
 
 YOLU KUR, SONRA YAĞMUR YAĞSIN
 Her çatı küçük bir bulmaca. Saksıların nerede durduğuna bak, parçaları çevir ve Yağmur yağsın'a bas. Su gerçekten akar: damlalar oluklardan aşağı yuvarlanır, yapraklara çarpar ve saksıları tek tek doldurur. Bütün saksılar dolunca çatı çiçek açar.

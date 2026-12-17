@@ -4,12 +4,12 @@ Read by `node app/tools/asc-app.mjs info|version|granskning` (the code blocks un
 
 **Name**
 ```
-Raingutter Gardens
+Let It Rain: Pipe Puzzle
 ```
 
 **Subtitle**
 ```
-Guida la pioggia sui tetti
+Giardino d'acqua rilassante
 ```
 
 **Promotional Text**
@@ -19,7 +19,7 @@ Gira le grondaie di rame, apri le foglie grandi e le botole perché ogni goccia 
 
 **Description**
 ```
-Raingutter Gardens è un rilassante puzzle d'acqua in pixel art. Nella piovosa città di Drizzlewick i vicini coltivano piccoli giardini su ogni tetto, ma la pioggia scorre sempre dalla parte sbagliata. Tu sei Wren, con l'impermeabile giallo, e sistemi le grondaie dei tetti. Tocca per girare le grondaie, piegare le foglie e aprire le botole, poi fai piovere e guarda ogni goccia seguire il percorso che hai costruito.
+Let It Rain è un rilassante puzzle d'acqua in pixel art. Nella piovosa città di Drizzlewick i vicini coltivano piccoli giardini su ogni tetto, ma la pioggia scorre sempre dalla parte sbagliata. Tu sei Wren, con l'impermeabile giallo, e sistemi le grondaie dei tetti. Tocca per girare le grondaie, piegare le foglie e aprire le botole, poi fai piovere e guarda ogni goccia seguire il percorso che hai costruito.
 
 PREPARA IL PERCORSO, POI FAI PIOVERE
 Ogni tetto è un piccolo rompicapo. Guarda dove sono i vasi, gira i pezzi e tocca Fai piovere. L'acqua scorre davvero: le gocce rotolano nelle grondaie, rimbalzano sulle foglie e riempiono i vasi uno alla volta. Quando tutti i vasi sono pieni, il tetto si riempie di fiori.

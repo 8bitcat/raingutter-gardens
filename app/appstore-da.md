@@ -4,12 +4,12 @@ Read by `node app/tools/asc-app.mjs info|version|granskning` (the code blocks un
 
 **Name**
 ```
-Raingutter Gardens
+Let It Rain: Pipe Puzzle
 ```
 
 **Subtitle**
 ```
-Led regnen til tagene
+Hyggeligt havespil med vand
 ```
 
 **Promotional Text**
@@ -19,7 +19,7 @@ Drej kobberrender, fold store blade ud og åbn luger, så hver regndråbe finder
 
 **Description**
 ```
-Raingutter Gardens er et roligt vandpuslespil i pixelstil. I den regnfulde by Drizzlewick dyrker naboerne små haver på hvert tag, men regnen løber altid den forkerte vej. Du er Wren, tagblikkenslageren i gul regnfrakke. Tryk for at dreje render, folde blade og åbne luger, lad det så regne og se hver dråbe trille langs den vej, du har bygget.
+Let It Rain er et roligt vandpuslespil i pixelstil. I den regnfulde by Drizzlewick dyrker naboerne små haver på hvert tag, men regnen løber altid den forkerte vej. Du er Wren, tagblikkenslageren i gul regnfrakke. Tryk for at dreje render, folde blade og åbne luger, lad det så regne og se hver dråbe trille langs den vej, du har bygget.
 
 BYG VEJEN, LAD DET SÅ REGNE
 Hvert tag er et lille puslespil. Se, hvor krukkerne står, drej brikkerne og tryk på Lad det regne. Vandet løber for alvor: dråberne triller ned ad renderne, plasker mod bladene og fylder krukkerne én efter én. Når alle krukker er fulde, blomstrer taget.

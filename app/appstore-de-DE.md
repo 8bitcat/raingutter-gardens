@@ -4,12 +4,12 @@ Read by `node app/tools/asc-app.mjs info|version|granskning` (the code blocks un
 
 **Name**
 ```
-Raingutter Gardens
+Let It Rain: Pipe Puzzle
 ```
 
 **Subtitle**
 ```
-Leite den Regen aufs Dach
+Gemütliches Wasser-Gartenspiel
 ```
 
 **Promotional Text**
@@ -19,7 +19,7 @@ Dreh Kupferrinnen, klapp große Blätter auf und öffne Luken, damit jeder Regen
 
 **Description**
 ```
-Raingutter Gardens ist ein entspanntes Wasserrätsel in Pixelgrafik. In der verregneten Stadt Drizzlewick ziehen die Nachbarn kleine Gärten auf jedem Dach, doch der Regen läuft immer in die falsche Richtung. Du bist Wren und kümmerst dich im gelben Regenmantel um die Dachrinnen der Stadt. Tippe, um Rinnen zu drehen, Blätter zu klappen und Luken zu öffnen, dann lass es regnen und sieh zu, wie jeder Tropfen den Weg entlangrollt, den du gebaut hast.
+Let It Rain ist ein entspanntes Wasserrätsel in Pixelgrafik. In der verregneten Stadt Drizzlewick ziehen die Nachbarn kleine Gärten auf jedem Dach, doch der Regen läuft immer in die falsche Richtung. Du bist Wren und kümmerst dich im gelben Regenmantel um die Dachrinnen der Stadt. Tippe, um Rinnen zu drehen, Blätter zu klappen und Luken zu öffnen, dann lass es regnen und sieh zu, wie jeder Tropfen den Weg entlangrollt, den du gebaut hast.
 
 WEG BAUEN, DANN REGNEN LASSEN
 Jedes Dach ist ein kleines Rätsel. Schau, wo die Töpfe stehen, dreh die Teile und tippe auf Lass es regnen. Das Wasser fließt wirklich: Tropfen rollen die Rinnen hinab, prallen von den Blättern ab und füllen die Töpfe einen nach dem anderen. Sind alle Töpfe voll, erblüht das Dach.

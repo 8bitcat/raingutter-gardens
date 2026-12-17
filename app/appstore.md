@@ -4,12 +4,12 @@ Läses av `node app/tools/asc-app.mjs info|version` (kodblocken under de feta ru
 
 **Name**
 ```
-Raingutter Gardens
+Let It Rain: Pipe Puzzle
 ```
 
 **Subtitle**
 ```
-Led regnet till takträdgården
+Mysigt vattenpussel för växter
 ```
 
 **Promotional Text**
@@ -19,7 +19,7 @@ Vrid kopparrännor, fäll ut stora blad och öppna luckor så att varje regndrop
 
 **Description**
 ```
-Raingutter Gardens är ett lugnt vattenpussel i pixelstil. I den regniga staden Drizzlewick odlar grannarna små trädgårdar på varje tak, men regnet rinner alltid åt fel håll. Du är Wren, takrörmokaren i gul regnrock. Tryck för att vrida rännor, fälla blad och öppna luckor, släpp sedan regnet och se varje droppe rulla längs vägen du byggt.
+Let It Rain är ett lugnt vattenpussel i pixelstil. I den regniga staden Drizzlewick odlar grannarna små trädgårdar på varje tak, men regnet rinner alltid åt fel håll. Du är Wren, takrörmokaren i gul regnrock. Tryck för att vrida rännor, fälla blad och öppna luckor, släpp sedan regnet och se varje droppe rulla längs vägen du byggt.
 
 BYGG VÄGEN, SLÄPP SEDAN REGNET
 Varje tak är ett litet pussel. Se var krukorna står, vrid bitarna och tryck på Släpp regnet. Vattnet rinner på riktigt: dropparna rullar längs rännorna, studsar mot bladen och fyller krukorna en efter en. När alla krukor är fulla blommar taket.

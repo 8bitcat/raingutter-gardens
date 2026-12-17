@@ -83,3 +83,19 @@
   laddas. Det underkänner den gamla raden och godkänner den nya. rok, sprak-prov och handelse-prov: alla gröna.
   `tools/prov.mjs` är en kvarleva från appskalet (importerar js/puzzle.js som inte finns) och används inte.
 - Ljudeffekterna från job-000082 släpps nu som 1.0.6, inte 1.0.5.
+
+## 17 dec 2026 – 1.1 inskickad, 1.2 med namnvalet (raingutter-gardens-35, tornets väckning)
+- **1.1 skickades aldrig in** (reviewSubmission 34f59354 stod READY_FOR_REVIEW sedan 15 dec). Kollat: posterna var versionen
+  1.1 och 20 Game Center-poster, och köpen hade inget nytt. Inskickat 17 dec 09:11 UTC med `asc-app skicka` (bygge 3,
+  AFTER_APPROVAL), nu WAITING_FOR_REVIEW. **Valt:** 1.1 först och inte direkt 1.2. 1.1 var klar, och självuppdatering
+  1.0.4/1.0.5 ger den 15 språk och ljudet ändå.
+- `asc-app.mjs` stoppade på att anteckningen till granskningen (en-US) var 4112 tecken (gränsen är 4000). Den texten var
+  redan skriven för 1.2. Den är nu kortad till 3977 tecken, och punkt 13 beskriver 1.2.
+- **Namnvalet (NAMNVAL.md: «ja (byt)»):** i 1.2 heter appen i butiken «Let It Rain: Pipe Puzzle» på alla 15 språk.
+  Undertiteln är «Cozy water flow garden game», översatt per språk (högst 30 tecken). Beskrivningarna börjar med «Let It
+  Rain». Hemskärmen heter «Let It Rain» (CFBundleDisplayName i alla 15 lproj och i variant.sh), eftersom hela namnet
+  skulle kapas under ikonen. **Valt:** logotypen på startskärmen («Raingutter Gardens») behålls i 1.2. Den är ritad
+  pixelgrafik och kan bytas med en självuppdatering (1.0.6) utan nytt bygge. Anteckningen till granskningen förklarar det.
+  Bundle-id och SKU är oförändrade.
+- Flytten till NVMe gav Windows-radslut (CRLF) i ios-linux/forbered.sh, xtool.yml och Info.plist, trots eol=lf i
+  .gitattributes. Bygget stoppade på «set: pipefail: invalid option name». Filerna är utcheckade på nytt med LF.
