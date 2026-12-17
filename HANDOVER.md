@@ -29,3 +29,15 @@
 ## Fallgrop
 - Flytten till NVMe gav CRLF i ios-linux-filer, trots eol=lf. Kolla med `git ls-files --eol ios-linux/ | grep w/crlf`
   före bygget. «set: pipefail: invalid option name» betyder CRLF.
+
+## Väntar på
+- Apple: granskningen av 1.1 (34f59354). Tornet väcker sessionen när läget ändras. Det finns inga egna vakter, loopar
+  eller köjobb kvar i sessionen. job-000172 är klart, och byggkön är fri från Raingutter.
+
+## Öppna frågor
+- Inga till Carl. Valen står i BESLUT.md (17 dec).
+
+## Bevis
+- Inskicket: `asc-app.mjs inskick` visar 34f59354 WAITING_FOR_REVIEW 2026-12-17T09:11:14Z.
+- Bygget: «KLART: Let It Rain 1.2 (4) är VALID i TestFlight», `asc-testflight.mjs`: IN_BETA_TESTING ✓ och Carl INSTALLED ✓.
+- Commits: 6b21451 (hemskärmsnamnet), b4cfe5e (butikstexterna och anteckningen), 374623b (butiksbilderna).
