@@ -3,7 +3,7 @@
 // På breda skärmar (dator, liggande) ritas spelet i en mittkolumn.
 // Scenerna: start → stadskartan → taket (pusslet), och växthuset. Ovanpå ligger rutorna i menus.js.
 import { ui, C, text, tw, nine } from './ui.js';
-import { loadAssets } from './assets.js';
+import { loadAssets, draw, wrenRock } from './assets.js';
 import { unlockAudio, play, loop } from './sound.js';
 import { t, LANG } from './i18n.js';
 import { save, persist, KVARTER, levelCount, levelStars, levelOpen, nextLevel, dayNo, totalStars, totalSolved, roomSolved } from './state.js';
@@ -19,9 +19,9 @@ import { startNotify, canAsk } from './notify.js';
 import { sendDaily, V, nameText } from './vanner.js';
 import { MORE, BUNDLE, reserv } from './more.js';
 import { fmtTime } from './ui.js';
-import { owns } from './kop.js';
+import { owns, roomOwned } from './kop.js';
 import { gcLogin } from './gamecenter.js';
-import { gcKolla, gcDagens } from './prestationer.js';
+import { gcKolla, gcDagens, gcVecka } from './prestationer.js';
 import { hamtaHandelse, eventWin } from './handelse.js';
 
 startaAppuppdatering();   // tidigt: Capgo vill ha notifyAppReady inom 15 s
@@ -58,6 +58,31 @@ function resize() {
 }
 setInterval(() => { const [a, b] = safe(); if (a + '/' + b !== lastSafe) resize(); }, 500);
 
+// Taket ett steg större (rapporten 19 dec, u1): spelscenen ritas i skala S+1 när taket och knapparna får plats
+// (390 → 6, 430 → 7, SE → 4). Menyerna, kartan och växthuset behåller skalan S. Scenens tryckytor räknas om till
+// S-koordinater (ui.xf), så att menyerna och provverktygen fungerar som förut.
+let SP = null;
+function sceneScale() {
+  const sc = G.scene;
+  if (G.sceneName !== 'play' || !sc?.P) return null;
+  const S2 = S + 1, cw = canvas.width, ch = canvas.height;
+  const W2 = Math.min(Math.floor(cw / S2), 264), H2 = Math.ceil(ch / S2);
+  const [st, sb] = safe();
+  const sT = Math.ceil(st * dpr / S2), sB = Math.ceil(sb * dpr / S2);
+  const BW = sc.P.w * 16, BH = sc.P.h * 16;
+  if (W2 < BW + 8 || H2 - sB - 52 - (sT + 30) - BH - 16 < 12) return null;
+  const OX2 = Math.floor((cw - W2 * S2) / 2);
+  return { S: S2, W: W2, H: H2, safeT: sT, safeB: sB, OX: OX2, k: S2 / S, dx: (OX2 - OX) / S };
+}
+const BASE = ['S', 'W', 'H', 'safeT', 'safeB'];
+// kör fn med scenens mått i ui (rita, tryck), och lägg tillbaka grundmåtten efteråt
+function inScene(fn) {
+  if (!SP) return fn();
+  const keep = BASE.map((k) => ui[k]);
+  BASE.forEach((k) => { ui[k] = SP[k]; }); ui.xf = { k: SP.k, dx: SP.dx };
+  try { return fn(); } finally { BASE.forEach((k, i) => { ui[k] = keep[i]; }); ui.xf = null; }
+}
+
 const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
 const G = {
   scene: null, menus: null, sceneName: null, moreIcons: {},
@@ -65,6 +90,8 @@ const G = {
   // statistikhändelser som bara ska räknas en gång per installation
   st8Once(h) { const f = (save.sent ||= {}); if (f[h]) return; f[h] = 1; persist(); st8(h); },
   goto(name, arg) {
+    if (G.sceneName) G.fadeT = 0.2;   // scenbytet tonas in från mörkt (rapporten a3)
+    G.seedChip = null;
     if (G.menus?.open !== 'reward') G.menus?.hide();   // en belöningsruta (nytt rum, köp) följer med till nästa scen
     G.sceneName = name;
     if (name === 'play') G.scene = makePlay(G, arg);
@@ -80,22 +107,33 @@ const G = {
   },
   playNext() { const s = G.nextSpec(); if (s) G.goto('play', s); else G.goto('map'); },
   nextAfter(spec) {
-    if (!spec || spec.daily !== undefined) return null;
+    if (!spec || spec.daily !== undefined || spec.vecka !== undefined) return null;
     for (let i = spec.index + 1; i < levelCount(spec.room); i++) if (!levelStars(spec.room, i) && levelOpen(spec.room, i)) return { room: spec.room, index: i };
     return G.nextSpec();
   },
   pendingItems,
+  // frön som flyger i en båge (rapporten a4). add > 0: räknaren på startskärmen räknar upp medan de landar
+  flyers: [],
+  fly(x0, y0, x1, y1, n, add = 0) {
+    if (add) G.seedShow = (G.seedShow ?? save.seeds - add);
+    for (let i = 0; i < n; i++) G.flyers.push({ x0: x0 + (i - n / 2) * 3, y0, x1, y1, t: -i * 0.07, add: add / n });
+  },
   onWin(r) {
     eventWin();   // dagens utmaning i Julskurarna (räknar bara medan händelsen pågår)
-    gcKolla(); if (r.daily) gcDagens(r.secs, r.stars);
+    gcKolla(); if (r.vecka) gcVecka(r.secs, r.stars); else if (r.daily) gcDagens(r.secs, r.stars);
     if (save.wins === 1) st8('forsta_vinst');
     if (save.wins === 5) G.st8Once('fem_tak');
-    if (r.daily) { G.st8Once('dagens_klar'); sendDaily(r.spec.daily, r.secs, 0, r.stars).then((x) => { if (x?.ok && x.plats) r.plats = x.plats; }); }
+    if (r.vecka) st8('veckans_klar');
+    else if (r.daily) { G.st8Once('dagens_klar'); sendDaily(r.spec.daily, r.secs, 0, r.stars).then((x) => { if (x?.ok && x.plats) r.plats = x.plats; }); }
     // nya kvarter som öppnades av stjärnorna
     const opened = (save.opened ||= { k1: 1 });
     for (const kv of KVARTER) if (!kv.paid && kvOpen(kv) && !opened[kv.id]) { opened[kv.id] = 1; persist(); play('room', { delay: 1.2 }); G.menus.reward({ icon: 'city', title: t('Nytt kvarter: {0}', t(kv.name)), text: t('Nytt där: {0}.', t(kv.partName)), go: () => G.goto('map', kv.id) }); G.st8Once('kvarter_' + kv.id); }
     // Stormkvarteret erbjuds när Luckhusen (kvarter 3) är klart, och tidigast efter tio klarade tak
-    if (!r.daily && r.spec.room === 'k3' && roomSolved('k3') >= levelCount('k3') && !owns('storm') && !save.offered.storm && totalSolved() >= 10) { save.offered.storm = 1; persist(); G.menus.reward({ icon: 'storm', title: t('Stormkvarteret'), text: t('Hela Luckhusen räddat! Det finns 30 extra svåra tak i åskvädret.'), go: () => G.menus.show('shop', 'storm') }); }
+    if (!r.daily && r.spec.room === 'k3' && roomSolved('k3') >= levelCount('k3') && !owns('storm') && !save.offered.storm && totalSolved() >= 10) { save.offered.storm = 1; persist(); G.st8Once('erbjudande_visat:storm_luckhusen'); G.menus.reward({ icon: 'storm', title: t('Stormkvarteret'), text: t('Hela Luckhusen räddat! Det finns 30 extra svåra tak i åskvädret.'), go: () => G.menus.show('shop', 'storm') }); }
+    // Stormkvarteret efter en vinst med tre stjärnor i Luckhusen, en gång, med det första taket gratis (rapporten p5)
+    else if (!r.daily && r.spec.room === 'k3' && r.stars === 3 && roomSolved('k3') >= 5 && !owns('storm') && !save.offered.storm && !save.offered.stormProv) { save.offered.stormProv = 1; persist(); G.st8Once('erbjudande_visat:storm_vinst'); G.menus.reward({ icon: 'storm', title: t('Gillar du svåra tak?'), text: t('Stormkvarteret har 30 till. Prova det första gratis!'), goLabel: t('Prova gratis'), later: true, go: () => { G.st8Once('storm_prov'); G.goto('play', { room: 'storm', index: 0 }); } }); }
+    // efter provtaket: vägen till butiken
+    if (!r.daily && r.spec.room === 'storm' && !owns('storm')) { G.st8Once('erbjudande_visat:storm_provtak'); G.menus.reward({ icon: 'storm', title: t('Stormkvarteret'), text: t('30 extra svåra tak i åskvädret, med eget tema.'), goLabel: t('Öppna i butiken'), later: true, go: () => G.menus.show('shop', 'storm') }); }
     G.menus.show('win', r);
   },
   // efter «Taket räddat!»: först frågan om notiser (efter andra klarade taket), sedan betygsfrågan i ett glatt ögonblick
@@ -105,16 +143,18 @@ const G = {
     if (save.wins >= 2 && canAsk()) { G.menus.show('notis'); return; }
     if (r.stars === 3 && (save.wins === 8 || save.wins % 25 === 0 || r.daily)) happyMoment(r.daily ? 'dagens' : 'tak', save.days.length);
   },
+  setRock(v) { wrenRock(roomOwned('coats') ? v || '' : ''); },
   onBought(k) {
     if (k === 'storm') G.menus.reward({ icon: 'storm', title: t('Tack!'), text: t('Stormkvarteret är öppet: 30 nya tak.'), go: () => G.goto('map', 'storm') });
     else if (k === 'floor') G.menus.reward({ icon: 'floor', title: t('Tack!'), text: t('Växthuset har en våning till, och allt växer dubbelt så fort.'), go: () => G.goto('house') });
     else if (k === 'raincoat') G.menus.reward({ icon: 'raincoat', title: t('Regnrocken är på'), text: t('Du fick 10 tips och 300 frön.') });
+    else if (k === 'coats') { save.rock = 'rod'; persist(); G.setRock('rod'); G.menus.reward({ icon: 'icon_coats', title: t('Tack!'), text: t('Wren har tre nya regnrockar. Byt rock i butiken.'), go: () => G.menus.show('shop', 'coats') }); }
   },
   // delningsbilden för dagens skur: stjärnor och tid, och taket i emoji (rännor och krukor, inte lösningen)
   shareDaily(r) {
     const L = r.L || null; let grid = '';
     if (L) for (const row of L.m.slice(1)) { let l = ''; for (const ch of row) l += ch === '.' ? '⬛' : '#^='.includes(ch) ? '🟫' : '1234'.includes(ch) ? '🌷' : ch === 'C' ? '🏆' : '🟧'; grid += l + '\n'; }
-    const s = `Raingutter Gardens – ${t('Dagens skur')} #${r.spec.daily + 1}\n${'⭐'.repeat(r.stars)} ${fmtTime(r.secs)}\n${grid}`;
+    const s = `Raingutter Gardens – ${r.vecka ? t('Veckans storm') + ' #' + (r.spec.vecka + 1) : t('Dagens skur') + ' #' + (r.spec.daily + 1)}\n${'⭐'.repeat(r.stars)} ${fmtTime(r.secs)}\n${grid}`;
     G.share(s); G.st8Once('dagens_delad');
   },
   shareInvite() { G.share(t('Klara dagens skur med mig i Raingutter Gardens! Min vänkod: {0}', V.kod)); G.st8Once('van_inbjudan'); },
@@ -132,7 +172,7 @@ const G = {
     return lista;
   },
   deepLink(o) {
-    if (o === 'gava') { G.goto('start'); G.menus.show('gift'); } else if (o === 'handelse') { G.goto('start'); G.menus.show('event'); } else if (o === 'vanner') { G.goto('start'); G.menus.show('friends'); } else if (o === 'vaxthus') G.goto('house'); else G.goto('play', { daily: dayNo() });
+    if (o === 'gava') { G.goto('start'); G.menus.show('gift'); } else if (o === 'handelse') { G.goto('start'); G.menus.show('event'); } else if (o === 'vanner') { G.goto('start'); G.menus.show('friends'); } else if (o === 'vaxthus') G.goto('house'); else if (o === 'vecka') { G.goto('start'); G.menus.show('vecka'); } else G.goto('play', { daily: dayNo() });
   },
 };
 window.__gh = { G, scene: null, save, ui };
@@ -148,18 +188,36 @@ function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = '#1e1416'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ui.ctx = ctx; ui.begin(); ui.markScrolls();
+  SP = sceneScale();
+  ctx.imageSmoothingEnabled = false;
+  if (SP) {
+    ctx.setTransform(SP.S, 0, 0, SP.S, SP.OX, 0);
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, SP.W, SP.H); ctx.clip();
+    inScene(() => G.scene?.draw(ctx, dt));
+    ctx.restore();
+  }
   ctx.setTransform(S, 0, 0, S, OX, 0);
   ctx.imageSmoothingEnabled = false;
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, ui.W, ui.H); ctx.clip();
-  ui.ctx = ctx; ui.begin(); ui.markScrolls();
-  G.scene?.draw(ctx, dt);
+  if (!SP) G.scene?.draw(ctx, dt);
   G.menus.draw(ctx, dt);
+  // flygande frön
+  for (const f of G.flyers) {
+    f.t += dt; if (f.t < 0) continue;
+    const q = Math.min(1, f.t / 0.6), x = f.x0 + (f.x1 - f.x0) * q, y = f.y0 + (f.y1 - f.y0) * q - Math.sin(q * Math.PI) * 30;
+    draw(ctx, 'seed_fx', Math.round(x) - 2, Math.round(y) - 2, Math.floor(f.t * 10)) || (ctx.fillStyle = C.sun, ctx.fillRect(Math.round(x), Math.round(y), 3, 3));
+    if (q >= 1 && !f.done) { f.done = 1; if (f.add && G.seedShow !== undefined) G.seedShow += f.add; play('drop'); }
+  }
+  G.flyers = G.flyers.filter((f) => !f.done);
+  if (!G.flyers.length && G.seedShow !== undefined) G.seedShow = undefined;
   if (G.flash) {
     G.flash.life -= dt;
     if (G.flash.life <= 0) G.flash = null;
     else { const w0 = tw(G.flash.s) + 16; nine(ctx, 'panel_dark', (ui.W - w0) >> 1, ui.H - ui.safeB - 26, w0, 17); text(ctx, G.flash.s, ui.W >> 1, ui.H - ui.safeB - 21, { align: 'center', color: C.cream }); }
   }
   ctx.restore();
+  if (G.fadeT > 0) { G.fadeT -= dt; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(30,20,22,${Math.max(0, G.fadeT / 0.2) * 0.85})`; ctx.fillRect(0, 0, canvas.width, canvas.height); }
   // stadens småljud: en droppe då och då
   ambT -= dt; if (ambT <= 0) { ambT = 9 + Math.random() * 14; play('drip'); }
   requestAnimationFrame(frame);
@@ -179,13 +237,15 @@ canvas.addEventListener('pointerdown', (e) => {
   p.ui = !!r;
   p.scroll = ui.scrollAt(x, y);
   if (p.scroll) p.sy0 = p.scroll.y;
-  if (!r && !G.menus.open) G.scene?.pointerDown?.(x, y);
+  if (!r && !G.menus.open) toScene(e, (sx, sy) => G.scene?.pointerDown?.(sx, sy));
 });
+// scenens egna tryck (bitarna på taket) i scenens koordinater
+const toScene = (e, fn) => { if (!SP) { const [x, y] = toUi(e); return fn(x, y); } return inScene(() => fn(Math.floor((e.clientX * dpr - SP.OX) / SP.S), Math.floor(e.clientY * dpr / SP.S))); };
 canvas.addEventListener('pointermove', (e) => {
   const p = pts.get(e.pointerId); if (!p) return;
   const [x, y] = toUi(e); p.x = x; p.y = y;
   if (p.scroll) { if (Math.abs(y - p.sy) > 3) p.scrolled = true; if (p.scrolled) p.scroll.y = Math.max(0, Math.min(p.scroll.max, p.sy0 - (y - p.sy))); return; }
-  if (!p.ui && !G.menus.open) G.scene?.pointerMove?.(x, y);
+  if (!p.ui && !G.menus.open) toScene(e, (sx, sy) => G.scene?.pointerMove?.(sx, sy));
 });
 function up(e) {
   const p = pts.get(e.pointerId); if (!p) return;
@@ -194,7 +254,7 @@ function up(e) {
   const moved = Math.abs(x - p.sx) + Math.abs(y - p.sy) > 6;
   if (p.scroll && p.scrolled) { ui.pointerDown(-1, -1); return; }
   if (p.ui) { if (!moved) ui.tap(p.sx, p.sy); ui.pointerDown(-1, -1); return; }
-  if (!G.menus.open) G.scene?.pointerUp?.(x, y);
+  if (!G.menus.open) toScene(e, (sx, sy) => G.scene?.pointerUp?.(sx, sy));
   ui.pointerDown(-1, -1);
 }
 canvas.addEventListener('pointerup', up);
@@ -225,6 +285,7 @@ for (const m of MORE) { const im = new Image(); im.onload = () => { if (!G.moreI
 G.moreList = reserv(LANG); G.loadMore().catch(() => { /* reservlistan står kvar */ });
 
 loadAssets().then(() => {
+  G.setRock(save.rock);
   // första starten går rakt in i spelet (ingen meny, ingen fråga): tak 1 med Wrens genomgång
   if (!save.wins && (!save.cur || save.cur.key === 'k1:0')) G.goto('play', { room: 'k1', index: 0 }); else G.goto('start');
   if (G.vantandeLank && save.wins) { G.deepLink(G.vantandeLank); G.vantandeLank = null; }

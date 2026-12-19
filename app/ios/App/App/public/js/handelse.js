@@ -13,8 +13,30 @@ import { dayKey } from './gavor.js';
 import { WEB } from './config.js';
 
 export const STANDARD = { id: 'jul26', start: '2026-12-19', dagar: 14 };
+// Händelsens tema (rapporten s2, Vårskurarna): namn, texter, egen sort och effekten på startskärmen.
+// handelse.json kan ha «tema» och en «lista» med kommande händelser; den som pågår eller kommer härnäst gäller.
+// Texterna är svenska nycklar i i18n-filerna.
+export const TEMAN = {
+  jul: { namn: 'Julskurarna', gava: 'Dagens julgåva', sort: 'christmasrose', ikon: 'snow', fx: 'snow',
+    snart: 'Julskurarna börjar {0}. I {1} dagar finns en julgåva varje dag, en utmaning om dagen och en julros till växthuset.',
+    over: 'Julskurarna är över. Tack för att du var med!', ny: 'Julrosen växer nu i ditt växthus. Den finns kvar efter julen.',
+    har: 'Julrosen växer i ditt växthus!', mal: 'Julrosen: klara {0} utmaningar', sortNamn: 'Julros',
+    notisMorgon: 'Dagens julgåva väntar i Julskurarna. Det snöar på taken!', notisStart: 'Julskurarna har börjat! En julgåva varje dag och en julros till växthuset.' },
+  var: { namn: 'Vårskurarna', gava: 'Dagens vårgåva', sort: 'tulip', ikon: 'icon_g_tulip', fx: 'petals',
+    snart: 'Vårskurarna börjar {0}. I {1} dagar finns en vårgåva varje dag, en utmaning om dagen och en tulpan till växthuset.',
+    over: 'Vårskurarna är över. Tack för att du var med!', ny: 'Tulpanen växer nu i ditt växthus. Den finns kvar efter våren.',
+    har: 'Tulpanen växer i ditt växthus!', mal: 'Tulpanen: klara {0} utmaningar', sortNamn: 'Tulpan',
+    notisMorgon: 'Dagens vårgåva väntar i Vårskurarna. Det blommar på taken!', notisStart: 'Vårskurarna har börjat! En vårgåva varje dag och en tulpan till växthuset.' },
+};
 const KEY = 'raingutter.handelse';
-const giltig = (h) => h && typeof h.id === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(h.start || '') && h.dagar > 0 && h.dagar <= 31;
+const giltig = (h) => h && typeof h.id === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(h.start || '') && h.dagar > 0 && h.dagar <= 31 && (!h.tema || !!TEMAN[h.tema]);
+export const tema = () => TEMAN[H.tema] || (/^var/.test(H.id) ? TEMAN.var : TEMAN.jul);
+// i en lista: den som pågår, annars den som börjar först (slut = start + dagar)
+function valj(j) {
+  const lista = [j, ...(Array.isArray(j.lista) ? j.lista : [])].filter(giltig), idag = Date.parse(dayKey() + 'T12:00:00');
+  const kvar = lista.filter((h) => Date.parse(h.start + 'T12:00:00') + h.dagar * 864e5 > idag).sort((a, b) => a.start.localeCompare(b.start));
+  return kvar[0] || (giltig(j) ? j : null);
+}
 let H = (() => { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); return giltig(s) ? s : STANDARD; } catch { return STANDARD; } })();
 export const handelse = () => H;
 
@@ -27,7 +49,8 @@ export async function hamtaHandelse() {
     clearTimeout(tm);
     if (!r.ok) return;
     const j = await r.json();
-    if (giltig(j)) { H = { id: j.id, start: j.start, dagar: j.dagar | 0 }; try { localStorage.setItem(KEY, JSON.stringify(H)); } catch { /* ok */ } }
+    const v = valj(j);
+    if (v) { H = { id: v.id, start: v.start, dagar: v.dagar | 0, tema: v.tema || null }; try { localStorage.setItem(KEY, JSON.stringify(H)); } catch { /* ok */ } }
   } catch { /* inget nät */ }
 }
 
@@ -67,7 +90,7 @@ export function challenge(now = Date.now()) {
   return { n: Math.min(n, GOAL), mal: GOAL, klar: n >= GOAL, tagen: !!e.utm[d] };
 }
 export const challengesDone = () => Object.keys(ev().utm).length;
-export const roseOwned = () => save.unlocked.includes('christmasrose');
+export const roseOwned = () => save.unlocked.includes(tema().sort);   // händelsens sort (julrosen, tulpanen)
 // ett klarat tak (anropas från G.onWin)
 export function eventWin(now = Date.now()) {
   if (!eventActive(now)) return;
@@ -80,7 +103,7 @@ export function claimChallenge(now = Date.now()) {
   const e = ev(); e.utm[eventDayNo(now)] = 1;
   save.seeds += PRIZE.seeds; save.hints += PRIZE.tips;
   let ros = false;
-  if (challengesDone() >= ROSE_AT && !roseOwned()) { save.unlocked.push('christmasrose'); e.ros = true; ros = true; }
+  if (challengesDone() >= ROSE_AT && !roseOwned()) { save.unlocked.push(tema().sort); e.ros = true; ros = true; }
   persist();
   return { ...PRIZE, ros };
 }

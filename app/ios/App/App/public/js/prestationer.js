@@ -55,4 +55,5 @@ export function gcKolla() {
 }
 // dagens skur: tid i hundradelar (bara med tre stjärnor, så att topplistan visar riktiga lösningar)
 export function gcDagens(secs, stars) { if (stars >= 3 && secs > 0) gcScore('dagens', Math.round(secs * 100)); }
+export function gcVecka(secs, stars) { if (stars >= 3 && secs > 0) gcScore('veckans', Math.round(secs * 100)); }
 export const _prest = { FRIA, KVARTER };

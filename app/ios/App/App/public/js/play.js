@@ -1,12 +1,12 @@
 // Pusslet: ett tak i Drizzlewick. Spelaren trycker på rännor, blad, luckor och stuprör, släpper regnet och ser
 // vattnet rinna (js/sim.js). Alla krukor fulla = taket räddat (en stjärna), guldkannan halvfull = två, full = tre.
 // Bitarna går att trycka på även medan det regnar. Tipset ställer en bit som står fel rätt (och låser den).
-import { ui, C, text, tw, nine, button, roundButton, icon, para, paraH, stars as drawStars, fit } from './ui.js';
+import { ui, C, text, tw, nine, button, roundButton, icon, para, paraH, stars as drawStars, fit, box } from './ui.js';
 import { assets, draw, drawFoot, spr, animFrame } from './assets.js';
 import { play, music, loop } from './sound.js';
 import { t } from './i18n.js';
 import { parse, makeSim, strStates, CPT, CELL } from './sim.js';
-import { save, persist, KVARTER, getLevel, getDaily, recordWin, addTry, levelCount, dayNo } from './state.js';
+import { save, persist, KVARTER, getLevel, getDaily, getVecka, recordWin, addTry, levelCount, dayNo } from './state.js';
 
 const TS = 16;
 const PIECE_SOUND = { gutter: 'turn', leafL: 'leaf', leafR: 'leaf', hatch: 'hatch', spout: 'spin' };
@@ -20,9 +20,11 @@ const FIRST = {
 };
 
 export function makePlay(G, spec) {
-  const daily = spec.daily !== undefined;
-  const L = daily ? getDaily(spec.daily) : getLevel(spec.room, spec.index);
-  const key = daily ? 'daily' : spec.room + ':' + spec.index;
+  // veckans storm (rapporten s6) går samma väg som dagens skur (tillbaka till start, ingen karta)
+  const vecka = spec.vecka !== undefined;
+  const daily = spec.daily !== undefined || vecka;
+  const L = vecka ? getVecka(spec.vecka) : daily ? getDaily(spec.daily) : getLevel(spec.room, spec.index);
+  const key = vecka ? 'vecka' : daily ? 'daily' : spec.room + ':' + spec.index;
   const P = parse(L);
   const sol = L.sol ? strStates(P, L.sol) : null;
   let states = P.pieces.map((p) => p.s0);
@@ -31,7 +33,7 @@ export function makePlay(G, spec) {
   let sim = null, phase = 'setup', time = 0, acc = 0, phaseT = 0, hintsUsed = 0, secs = 0, result = null;
   const fx = [], petals = [];
   const fullT = [];
-  let lastSnd = {}, tapRing = null, hintRing = null, lastAct = 0;
+  let lastSnd = {}, tapRing = null, hintRing = null, lastAct = 0, lastLo = null, lastXf = null, loose = null;
   const kv = daily ? null : KVARTER.find((k) => k.id === spec.room);
   const seed = 777;   // samma frö som bangeneratorn bevisade lösningen med (tools/banor.mjs)
   // Wrens pratbubbla
@@ -42,13 +44,15 @@ export function makePlay(G, spec) {
     tutQ.push({ s: 'Bra! Nu leder rännan vattnet rätt. Tryck på Släpp regnet.', at: 'rain', until: 'rain' });
     tutQ.push({ s: 'Titta hur vattnet rinner! När krukan är full blommar taket.', at: 'pots', until: 'tap', small: true });
   } else {
-    for (const ty of ['leafL', 'hatch', 'spout']) if (P.pieces.some((p) => p.t === ty || (ty === 'leafL' && p.t === 'leafR')) && !save.tut[ty]) { tutQ.push({ s: FIRST[ty], at: 'piece:' + ty, until: 'tap', flag: ty }); break; }
+    // en ny sorts bit lärs ut genom att spelaren trycker på den (rapporten m4, grundregel 1c): guiden går vidare
+    // först när en bit av just den sorten vrids
+    for (const ty of ['leafL', 'hatch', 'spout']) if (P.pieces.some((p) => p.t === ty || (ty === 'leafL' && p.t === 'leafR')) && !save.tut[ty]) { tutQ.push({ s: FIRST[ty], s2: 'Prova: tryck på den som blinkar.', at: 'piece:' + ty, until: 'toggle', ty, flag: ty }); break; }
     if (P.can && !save.tut.can) tutQ.push({ s: FIRST.can, at: 'can', until: 'tap', flag: 'can' });
     if (!daily && spec.room === 'storm' && !save.tut.storm) tutQ.push({ s: FIRST.storm, at: null, until: 'tap', flag: 'storm' });
   }
   const nextTut = () => { tut = tutQ.shift() || null; if (tut) { tut.t0 = time; if (tut.flag) { save.tut[tut.flag] = 1; persist(); } } else if (key === 'k1:0' && !save.tut.guide) { save.tut.guide = 1; persist(); G.st8Once?.('intro_klar'); } };
   nextTut();
-  const tutDone = (ev) => { if (tut && tut.until === ev) nextTut(); };
+  const tutDone = (ev, ty) => { if (tut && tut.until === ev && (!tut.ty || tut.ty === ty || (tut.ty === 'leafL' && ty === 'leafR'))) nextTut(); };
 
   music('tak');
   if (!daily) save.cur = { key }; persist();
@@ -70,7 +74,7 @@ export function makePlay(G, spec) {
     lastAct = time;
     if (sim) sim.toggle(i);
     if (!silent) { play(PIECE_SOUND[P.pieces[i].t] || 'turn'); const p = P.pieces[i]; tapRing = { x: p.x, y: p.y, t0: time }; }
-    tutDone('toggle');
+    tutDone('toggle', P.pieces[i].t);
   }
   function release() {
     if (phase !== 'setup') return;
@@ -82,7 +86,7 @@ export function makePlay(G, spec) {
     tutDone('rain');
   }
   function restart(keep = true) {
-    sim = null; phase = 'setup'; result = null; fx.length = 0; petals.length = 0; fullT.length = 0;
+    sim = null; loose = null; phase = 'setup'; result = null; fx.length = 0; petals.length = 0; fullT.length = 0;
     if (!keep) { states = P.pieces.map((p, i) => (locked.has(i) ? states[i] : p.s0)); }
     loop('flow', 0);
     G.menus.hide();
@@ -106,14 +110,18 @@ export function makePlay(G, spec) {
     if (r.win) {
       phase = 'bloom'; phaseT = time;
       play('solved');
-      const rec = recordWin(daily ? 'daily' : spec.room, daily ? spec.daily : spec.index, r.stars, secs);
-      result = { ...r, ...rec, spec, daily, secs, hints: hintsUsed, key, L };
+      // dropparna som är kvar faller färdigt och tonas bort (rapporten a2: de hängde stilla under regnbågen)
+      const Lo = lay();
+      loose = sim.drops.map((d) => ({ x: Lo.bx + d.x * CELL, y: Lo.by + d.y * CELL, vy: Math.max(60, (d.vy || 0) * 40) }));
+      const rec = recordWin(vecka ? 'vecka' : daily ? 'daily' : spec.room, vecka ? spec.vecka : daily ? spec.daily : spec.index, r.stars, secs);
+      result = { ...r, ...rec, spec, daily, vecka, secs, hints: hintsUsed, key, L };
       for (let k = 0; k < 40; k++) petals.push({ x: Math.random() * ui.W, y: -10 - Math.random() * 120, vx: (Math.random() - 0.5) * 20, vy: 20 + Math.random() * 30, s: Math.random() < 0.5 ? 'petal_p' : 'petal_y', ph: Math.random() * 6 });
     } else {
       phase = 'fail'; phaseT = time;
       const tries = addTry(key);
       play('fel');
-      result = { ...r, tries, key, spec, daily };
+      const pt = sim.targets.filter((g) => !g.can);
+      result = { ...r, tries, key, spec, daily, vecka, need: pt.map((g) => g.need), kinds: pt.map((g) => g.kind) };
     }
   }
 
@@ -161,6 +169,7 @@ export function makePlay(G, spec) {
     draw(c, dt) {
       time += dt;
       const Lo = lay(), { W, H, bx, by } = Lo;
+      lastLo = Lo; lastXf = ui.xf ? { ...ui.xf } : null;
       drawBg(c, Lo);
       // simuleringen: 60 steg i sekunden
       if (phase === 'rain' && sim) {
@@ -189,7 +198,12 @@ export function makePlay(G, spec) {
       P.pieces.forEach((p, i) => {
         const x = bx + p.x * TS, y = by + p.y * TS;
         if (!drawPiece(c, p, i, x, y)) fallbackTile(c, p.t, states[i], x, y);
-        if (locked.has(i)) { c.fillStyle = C.sun; c.fillRect(x + 7, y + 7, 2, 2); }
+        if (locked.has(i)) {
+          // tipset har ställt biten rätt: guldram och ett litet lås i hörnet (rapporten m7: förut en prick på 2×2)
+          c.fillStyle = '#f6d050'; c.fillRect(x - 1, y - 1, 18, 1); c.fillRect(x - 1, y + 16, 18, 1); c.fillRect(x - 1, y, 1, 16); c.fillRect(x + 16, y, 1, 16);
+          c.fillStyle = C.ink; c.fillRect(x + 11, y + 10, 6, 6); c.fillRect(x + 12, y + 7, 4, 1); c.fillRect(x + 12, y + 8, 1, 2); c.fillRect(x + 15, y + 8, 1, 2);
+          c.fillStyle = '#f6d050'; c.fillRect(x + 12, y + 11, 4, 4); c.fillStyle = '#a87020'; c.fillRect(x + 13, y + 12, 2, 2);
+        }
         else if (phase === 'setup' && Math.floor(time * 1.5 + i * 0.7) % 3 === 0) draw(c, 'tap_mark', x + 10, y, Math.floor(time * 4));
       });
       // krukorna och kannan
@@ -207,20 +221,33 @@ export function makePlay(G, spec) {
           else if (g.n > 0) fr = 1 + Math.min(2, Math.floor(f * 3));
           if (!draw(c, nm, x, y - TS, fr)) { c.fillStyle = '#c8503e'; c.fillRect(x + 1, y + 4, 14, 12); c.fillStyle = full ? C.sun : g.n ? C.green : '#a46a3a'; c.fillRect(x + 5, y - 8, 6, 12); }
         }
+        if ((phase === 'fail' || phase === 'failed') && !full && !g.can && Math.floor(time * 4) % 2) { c.fillStyle = '#e8604c'; c.fillRect(x - 2, y - TS - 2, 20, 1); c.fillRect(x - 2, y + TS + 1, 20, 1); c.fillRect(x - 2, y - TS - 2, 1, TS * 2 + 4); c.fillRect(x + 17, y - TS - 2, 1, TS * 2 + 4); }
         // vatten kvar att ge
-        const s = full ? '✓' : `${g.n}/${g.need}`;
-        text(c, s, x + 8, Lo.roofY + 5, { font: 'small', align: 'center', color: full ? C.leaf : C.paper, outline: C.ink });
+        // räknaren på en ljus platta (rapporten 19 dec, u1: syntes knappt mot taket)
+        const s = full ? '✓' : `${g.n}/${g.need}`, pw = tw(s, 'small') + 6;
+        box(c, x + 8 - (pw >> 1), Lo.roofY + 3, pw, 11, full ? '#e8f4d0' : C.cream, C.ink);
+        text(c, s, x + 8, Lo.roofY + 5, { font: 'small', align: 'center', color: full ? '#386c2e' : C.ink });
       });
       // molnet
       if (P.cloud) {
         const x0 = bx + P.cloud.x0 * TS - 8, x1 = bx + P.cloud.x1 * TS + 8, cy = by - 6 + Math.round(Math.sin(time * 1.5) * 1), fr = Math.floor(time * 2) % 2;
         if (spr('cloud_m')) { draw(c, 'cloud_l', x0, cy, fr); for (let x = x0 + 16; x < x1; x += 16) draw(c, 'cloud_m', x, cy, fr); draw(c, 'cloud_r', x1, cy, fr); }
         else { c.fillStyle = '#a8d4e0'; c.fillRect(x0, cy + 4, x1 - x0 + 16, 12); }
-        const face = phase === 'setup' ? 0 : phase === 'rain' ? 1 : phase === 'bloom' ? 2 : 3;
+        // ansiktet: väntar, regnar, glatt när taket är räddat, ledset bara när skuren misslyckats (rapporten a1:
+        // läget won fick förut det ledsna ansiktet bakom rutan «Taket räddat!»)
+        const face = phase === 'setup' ? 0 : phase === 'rain' ? 1 : phase === 'bloom' || phase === 'won' ? 2 : 3;
         draw(c, 'cloud_face', Math.round((x0 + x1 + 16) / 2) - 8, cy + 5, face);
       }
       // dropparna
-      if (sim) {
+      if (loose) {
+        const el = time - phaseT;
+        if (el > 0.8) loose = null;
+        else {
+          c.globalAlpha = Math.max(0, 1 - el / 0.8);
+          for (const d of loose) { d.vy += 420 * dt; d.y += d.vy * dt; const x = Math.round(d.x), y = Math.round(d.y); c.fillStyle = '#2a70b0'; c.fillRect(x, y - 3, 2, 6); c.fillRect(x - 1, y, 4, 2); c.fillStyle = '#6cc4e4'; c.fillRect(x, y - 2, 2, 3); }
+          c.globalAlpha = 1;
+        }
+      } else if (sim && phase !== 'bloom' && phase !== 'won') {
         // varje droppe ritas som en klump på 4×4 med ett kort blekt spår, så att vattnet syns som en ström
         // (simuleringen räknar i celler på 2×2; bara utseendet är större)
         c.globalAlpha = 0.4; c.fillStyle = '#6cc4e4';
@@ -247,10 +274,13 @@ export function makePlay(G, spec) {
       if (tapRing) { const el = time - tapRing.t0; if (el > 0.3) tapRing = null; else draw(c, 'tap_ring', bx + tapRing.x * TS - 2, by + tapRing.y * TS - 2, Math.floor(el / 0.3 * 4)); }
       if (hintRing) { const el = time - hintRing.t0, p = P.pieces[hintRing.i]; if (el > 2.4) hintRing = null; else draw(c, 'hint_ring', bx + p.x * TS - 2, by + p.y * TS - 2, Math.floor(time * 6)) || (c.strokeStyle = C.sun, c.strokeRect(bx + p.x * TS - 1.5, by + p.y * TS - 1.5, 19, 19)); }
       // Wren på taket
-      const wx = Math.max(10, bx - 12), wy = Lo.roofY + 3;
-      const wm = phase === 'bloom' ? 'cheer' : phase === 'rain' ? 'umbrella' : 'idle';
+      const wx = Math.max(16, bx - 12), wy = Lo.roofY + 3;   // en bit in från skärmkanten (rapporten u5)
+      // när skuren misslyckas tittar Wren sig omkring, med en svettdroppe (rapporten a5)
+      const sad = (phase === 'fail' || phase === 'failed') && time - phaseT < 2.2;
+      const wm = phase === 'bloom' ? 'cheer' : phase === 'rain' ? 'umbrella' : sad ? 'turn' : 'idle';
       skugga(c, wx, wy - 1, 6, 2);
       drawFoot(c, 'wren', wx, wy, animFrame('wren', wm, time));
+      if (sad) { const sy = wy - 34 + Math.round((time - phaseT) * 6) % 4; c.fillStyle = C.ink; c.fillRect(wx + 7, sy, 3, 4); c.fillRect(wx + 8, sy - 1, 1, 1); c.fillStyle = '#6cc4e4'; c.fillRect(wx + 8, sy + 1, 1, 2); }
       // regnet över allt
       // (före skuren bara ett tunt duggregn, så att det syns att knappen släpper det riktiga regnet)
       const rn = spr('rain_fx');
@@ -260,25 +290,34 @@ export function makePlay(G, spec) {
         const el = time - phaseT;
         const rb = spr('rainbow'); if (rb) { c.globalAlpha = Math.min(1, el * 2); draw(c, 'rainbow', W / 2 - rb.w / 2, by + 10); c.globalAlpha = 1; }
         for (const p of petals) { p.y += p.vy * dt; p.x += (p.vx + Math.sin(time * 2 + p.ph) * 12) * dt; draw(c, p.s, p.x, p.y, Math.floor(time * 6 + p.ph)) || (c.fillStyle = p.s === 'petal_p' ? '#ffb8cc' : C.sun, c.fillRect(p.x, p.y, 2, 2)); }
-        if (el > 1.8 && result) { phase = 'won'; G.onWin(result); }
+        if (el > 1.8 && result) {
+          // guiden räknas klar när skuren är slut, även om spelaren inte tryckte på bubblan (m1: intro_klar räknades för lågt)
+          if (tut?.at === 'pots') { tutQ.length = 0; nextTut(); }
+          phase = 'won'; G.onWin(result);
+        }
       }
-      if (phase === 'fail' && time - phaseT > 0.9 && !G.menus.open) { phase = 'failed'; G.menus.show('lose', result); }
+      // krukorna som fick för lite blinkar en stund innan «Nästan!» (rapporten m6)
+      if (phase === 'fail' && time - phaseT > 1.6 && !G.menus.open) { phase = 'failed'; G.menus.show('lose', result); }
 
       // ---------- överst: tillbaka, rubrik, stjärnor, tips ----------
       const y0 = ui.safeT + 3;
       roundButton(c, 4, y0, 'pause', () => G.menus.show('pause'), { sound: 'open' });
-      const title = daily ? t('Dagens skur') : t(kv.name), sub = daily ? `#${spec.daily + 1}` : t('Tak {0}', spec.index + 1);
+      const title = vecka ? t('Veckans storm') : daily ? t('Dagens skur') : t(kv.name), sub = vecka ? `#${spec.vecka + 1}` : daily ? `#${spec.daily + 1}` : t('Tak {0}', spec.index + 1);
       const wT = Math.max(tw(title, 'med'), tw(sub, 'small')) + 18;
       nine(c, 'panel_wood', (W - wT) >> 1, y0, wT, 24, (cc, X, Y, W2, H2) => { cc.fillStyle = '#d87a40'; cc.fillRect(X, Y, W2, H2); });
       text(c, title, W / 2, y0 + 4, { align: 'center', color: C.paper, shadow: C.warm });
       text(c, sub, W / 2, y0 + 15, { font: 'small', align: 'center', color: C.cream2 });
-      roundButton(c, W - 28, y0, 'hint', () => hint(), { badge: save.hints, sound: false });
+      // med 0 tips visar knappen «+» och öppnar «Tipsen är slut» (rapporten p4)
+      roundButton(c, W - 28, y0, 'hint', () => hint(), { badge: save.hints > 0 ? save.hints : '+', badgeColor: save.hints > 0 ? undefined : C.terra, sound: false });
+      text(c, t('Tips'), W - 14, y0 + 30, { font: 'small', align: 'center', color: C.paper, outline: C.ink });
       // ---------- nedtill: droppar, krukor, knappar ----------
       const yb = Lo.barY;
       const potsFull = tg.filter((g) => !g.can && g.n >= g.need).length, pots = tg.filter((g) => !g.can).length;
       const left = sim ? P.n - sim.emitted : P.n;
-      icon(c, 's_drop', 8, yb + 1); text(c, t('Droppar {0}', left), 21, yb + 3, { font: 'small', color: C.paper, outline: C.ink });
-      text(c, t('Vattnat {0}/{1}', potsFull, pots), W - 8, yb + 3, { font: 'small', align: 'right', color: C.paper, outline: C.ink });
+      const dS = t('Droppar {0}', left), vS = t('Vattnat {0}/{1}', potsFull, pots);
+      c.fillStyle = 'rgba(42,28,30,0.55)'; c.fillRect(5, yb - 1, tw(dS, 'small') + 21, 13); c.fillRect(W - 11 - tw(vS, 'small'), yb - 1, tw(vS, 'small') + 6, 13);
+      icon(c, 's_drop', 8, yb + 1); text(c, dS, 21, yb + 3, { font: 'small', color: C.paper, outline: C.ink });
+      text(c, vS, W - 8, yb + 3, { font: 'small', align: 'right', color: C.paper, outline: C.ink });
       const st = sim ? sim.result().stars : 0;
       for (let k = 0; k < 3; k++) { c.globalAlpha = k < st ? 1 : 0.35; draw(c, 's_star', W / 2 - 16 + k * 11, yb) || (c.fillStyle = C.sun, c.fillRect(W / 2 - 14 + k * 11, yb + 2, 6, 6)); } c.globalAlpha = 1;
       const by2 = yb + 14;
@@ -292,14 +331,18 @@ export function makePlay(G, spec) {
 
       // ---------- Wrens pratbubbla ----------
       if (tut && !G.menus.open) {
-        const bw = W - 16, th = paraH(t(tut.s), bw - 56) + 22, bxx = 8, byy = Math.max(ui.safeT + 30, by - 4 - (tut.at === 'rain' || tut.at === 'pots' ? 0 : 0));
-        let yy = tut.at === 'rain' || tut.at === 'pots' || tut.at === 'can' ? by + 30 : yb - th - 6;
+        const msg = t(tut.s) + (tut.s2 ? ' ' + t(tut.s2) : '');
+        const bw = W - 16, th = paraH(msg, bw - 56) + 22, bxx = 8, byy = Math.max(ui.safeT + 30, by - 4 - (tut.at === 'rain' || tut.at === 'pots' ? 0 : 0));
+        let yy = tut.at === 'rain' || tut.at === 'can' ? by + 30 : yb - th - 6;
         yy = Math.max(ui.safeT + 30, Math.min(yy, yb - th - 4));
+        // steg 3 (titta på vattnet): bubblan över knappraden, som inte behövs medan det regnar, så att rännan och
+        // vattnet syns (rapporten 19 dec, m1: bubblan låg över rännan)
+        if (tut.at === 'pots' || tut.ty) yy = H - ui.safeB - th - 2;
         nine(c, 'bubble', bxx, yy, bw, th, (cc, X, Y, W2, H2) => { cc.fillStyle = C.cream; cc.fillRect(X, Y, W2, H2); });
         draw(c, 'wren_face_happy', bxx + 5, yy + 5) || (c.fillStyle = C.sun, c.fillRect(bxx + 6, yy + 6, 36, 36));
-        para(c, t(tut.s), bxx + 48, yy + 6, bw - 56, { color: C.ink });
+        para(c, msg, bxx + 48, yy + 6, bw - 56, { color: C.ink });
         if (tut.until === 'tap') { text(c, t('Tryck för att fortsätta'), bxx + bw - 6, yy + th - 9, { font: 'small', align: 'right', color: C.grey }); ui.hit(0, 0, W, H, () => nextTut(), { sound: 'click' }); }
-        else { text(c, t('Hoppa över'), bxx + bw - 6, yy + th - 9, { font: 'small', align: 'right', color: C.grey }); ui.hit(bxx + bw - 60, yy + th - 12, 60, 12, () => { tutQ.length = 0; nextTut(); }, { sound: 'click' }); }
+        else { text(c, t('Hoppa över'), bxx + bw - 6, yy + th - 9, { font: 'small', align: 'right', color: C.grey }); ui.hit(bxx + bw - 72, yy + th - 22, 76, 26, () => { tutQ.length = 0; nextTut(); }, { sound: 'click' }); }
         // pekaren: en blinkande ring där det händer
         let px = null, py = null;
         if (tut.at === 'piece' || (tut.at || '').startsWith('piece:')) { const ty = (tut.at || '').split(':')[1]; const p = P.pieces.find((q) => !ty || q.t === ty || (ty === 'leafL' && q.t === 'leafR')); if (p) { px = bx + p.x * TS - 2; py = by + p.y * TS - 2; } }
@@ -321,7 +364,8 @@ export function makePlay(G, spec) {
     // testkrok (skärmbilder, granskningsfilm): ställ bitarna som lösningen utan tips
     solve() { if (sol) sol.forEach((v, i) => { if (states[i] !== v && !locked.has(i)) toggle(i, true); }); },
     // testkrok: var bitarna står (mitten i spelpixlar) och vilka som står fel
-    _test() { const Lo = lay(); return { phase, tut: !!tut, tutAt: tut?.at || null, wrong: sol ? sol.map((v, i) => (states[i] !== v ? i : -1)).filter((i) => i >= 0) : [], xy: P.pieces.map((p) => [Lo.bx + p.x * TS + 8, Lo.by + p.y * TS + 8]) }; },
+    // (i grundskalans koordinater även när scenen ritas större, se main.js)
+    _test() { const Lo = lastLo || lay(), f = lastXf || { k: 1, dx: 0 }; return { phase, tut: !!tut, tutAt: tut?.at || null, wrong: sol ? sol.map((v, i) => (states[i] !== v ? i : -1)).filter((i) => i >= 0) : [], xy: P.pieces.map((p) => [(Lo.bx + p.x * TS + 8) * f.k + f.dx, (Lo.by + p.y * TS + 8) * f.k]) }; },
   };
 }
 

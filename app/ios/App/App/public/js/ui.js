@@ -142,9 +142,11 @@ export const ui = {
   hit(x, y, w, h, f, opt = {}) {
     const cl = clipStack[clipStack.length - 1];
     if (cl) { const x0 = Math.max(x, cl[0]), y0 = Math.max(y, cl[1]), x1 = Math.min(x + w, cl[0] + cl[2]), y1 = Math.min(y + h, cl[1] + cl[3]); if (x1 <= x0 || y1 <= y0) return; x = x0; y = y0; w = x1 - x0; h = y1 - y0; }
-    regions.push({ x, y, w, h, f, opt });
+    regions.push(ui.xf ? xfR(x, y, w, h, f, opt) : { x, y, w, h, f, opt });
   },
-  block(x = 0, y = 0, w = ui.W, h = ui.H, f = null) { regions.push({ x, y, w, h, f: f || (() => {}), opt: { sound: false, block: true } }); },
+  block(x = 0, y = 0, w = ui.W, h = ui.H, f = null) { const o = { sound: false, block: true }; regions.push(ui.xf ? xfR(x, y, w, h, f || (() => {}), o) : { x, y, w, h, f: f || (() => {}), opt: o }); },
+  // scenen ritas i större skala (main.js): tryckytan räknas om till grundskalan, och src minns scenens mått
+  xf: null,
   find(px, py) { for (let i = regions.length - 1; i >= 0; i--) { const r = regions[i]; if (px >= r.x && px < r.x + r.w && py >= r.y && py < r.y + r.h) return r; } return null; },
   pointerDown(px, py) { down = ui.find(px, py); return down; },
   tap(px, py) {
@@ -167,7 +169,8 @@ export const ui = {
   clip(ctx, x, y, w, h) { ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); clipStack.push([x, y, w, h]); },
   unclip(ctx) { ctx.restore(); clipStack.pop(); },
 };
-const isDownAt = (x, y, w, h) => !!(down && down.x === x && down.y === y && down.w === w && down.h === h);
+function xfR(x, y, w, h, f, opt) { const { k, dx, dy = 0 } = ui.xf; return { x: x * k + dx, y: y * k + dy, w: w * k, h: h * k, f, opt, src: { x, y, w, h } }; }
+const isDownAt = (x, y, w, h) => { const d = down?.src || down; return !!(d && d.x === x && d.y === y && d.w === w && d.h === h); };
 
 // ---------- knappar ----------
 const TXT = { green: C.ink, terra: C.cream, yellow: C.ink, cream: C.ink, blue: C.cream };
@@ -216,7 +219,8 @@ export function panel(ctx, x, y, w, h, title, onClose, kind = 'panel_paper') {
     text(ctx, title, x + (w >> 1), y - 3, { font: 'big', align: 'center', color: C.paper, shadow: C.warm });
     top = y + 20;
   }
-  if (onClose) roundButton(ctx, x + w - 19, y - 9, 'close', onClose, { sound: 'close' });
+  // ✕ alltid minst 2 bildpunkter innanför skärmkanten (rapporten u5: vid 430 låg den kant i kant)
+  if (onClose) roundButton(ctx, Math.min(x + w - 19, ui.W - 30), y - 9, 'close', onClose, { sound: 'close' });
   return { x: x + 9, y: top, w: w - 18, h: y + h - top - 9 };
 }
 export function bar(ctx, x, y, w, v, h = 8) {
@@ -229,5 +233,5 @@ export function stars(ctx, x, y, n, big = false) {
   const sz = big ? 24 : 16;
   for (let i = 0; i < 3; i++) icon(ctx, (big ? 'star_big' : 'star') + (i < n ? '' : '_empty'), x + i * (sz + 1), y);
 }
-export const dim = (ctx, a = 0.5) => { ctx.fillStyle = `rgba(42,28,30,${a})`; ctx.fillRect(0, 0, ui.W, ui.H); };
+export const dim = (ctx, a = 0.5) => { ctx.fillStyle = `rgba(42,28,30,${a})`; ctx.fillRect(0, -40, ui.W, ui.H + 80); };   // lite utanför: rutan kan glida (menus.js)
 export const fmtTime = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
