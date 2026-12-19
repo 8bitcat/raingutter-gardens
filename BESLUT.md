@@ -99,3 +99,9 @@
   Bundle-id och SKU är oförändrade.
 - Flytten till NVMe gav Windows-radslut (CRLF) i ios-linux/forbered.sh, xtool.yml och Info.plist, trots eol=lf i
   .gitattributes. Bygget stoppade på «set: pipefail: invalid option name». Filerna är utcheckade på nytt med LF.
+
+## 19 dec 2026 – apprapporten (tornets väckning, rules/rapport.md)
+- Rapporten med fem flikar ligger i tornet: https://kingensdator.taildec823.ts.net/rapport/raingutter-gardens/ (31 förslag:
+  u1–u5, m1–m7, a1–a6, s1–s7, p1–p6). Verktygen ligger i `kontrolltorn/app/rapporter/_verktyg/raingutter/`. **Valt:** alla
+  förslag byggs utan att vänta på kryss (startfilen: «genomför allt»), i ordningen a1 → a2 → m1 → u1 … som självuppdatering.
+  Nya köp (p6) och 1.2/PPO (p1–p2) väntar på att 1.1 godkänns. Inga Apple Ads, och inga priser ändras.
