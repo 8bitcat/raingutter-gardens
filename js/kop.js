@@ -11,8 +11,11 @@ export const PRODUCTS = {
   storm: { once: true, usd: '$7.99', name: 'Stormkvarteret', desc: '30 extra svåra tak i ett åskväderskvarter, med eget tema', icon: 'storm' },
   floor: { once: true, usd: '$4.99', name: 'Växthusvåning', desc: 'En våning till i växthuset med sex nya lådor, och allt växer dubbelt så fort', icon: 'floor' },
   raincoat: { usd: '$2.99', hints: 10, seeds: 300, name: 'Regnrock', desc: '10 tips som visar en bit som står fel, och 300 frön', icon: 'raincoat' },
+  // Wrens garderob (rapporten p6): bara utseende. Visas i appen först när App Store har svarat med ett pris (ny produkt).
+  coats: { once: true, usd: '$1.99', name: 'Wrens garderob', desc: 'Tre regnrockar och stövlar till Wren', icon: 'icon_coats', ny: true },
 };
-export const ORDER = ['storm', 'floor', 'raincoat'];
+export const ORDER = ['storm', 'floor', 'raincoat', 'coats'];
+export const ROCKAR = ['', 'rod', 'bla', 'gron'];      // '' = den gula
 
 function read() { try { const k = JSON.parse(localStorage.getItem(KOP_KEY) || '{}'); return { own: k.own || {}, tx: k.tx || [] }; } catch { return { own: {}, tx: [] }; } }
 export const kop = read();

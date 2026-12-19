@@ -3,7 +3,7 @@
 // På breda skärmar (dator, liggande) ritas spelet i en mittkolumn.
 // Scenerna: start → stadskartan → taket (pusslet), och växthuset. Ovanpå ligger rutorna i menus.js.
 import { ui, C, text, tw, nine } from './ui.js';
-import { loadAssets, draw } from './assets.js';
+import { loadAssets, draw, wrenRock } from './assets.js';
 import { unlockAudio, play, loop } from './sound.js';
 import { t, LANG } from './i18n.js';
 import { save, persist, KVARTER, levelCount, levelStars, levelOpen, nextLevel, dayNo, totalStars, totalSolved, roomSolved } from './state.js';
@@ -19,7 +19,7 @@ import { startNotify, canAsk } from './notify.js';
 import { sendDaily, V, nameText } from './vanner.js';
 import { MORE, BUNDLE, reserv } from './more.js';
 import { fmtTime } from './ui.js';
-import { owns } from './kop.js';
+import { owns, roomOwned } from './kop.js';
 import { gcLogin } from './gamecenter.js';
 import { gcKolla, gcDagens, gcVecka } from './prestationer.js';
 import { hamtaHandelse, eventWin } from './handelse.js';
@@ -143,10 +143,12 @@ const G = {
     if (save.wins >= 2 && canAsk()) { G.menus.show('notis'); return; }
     if (r.stars === 3 && (save.wins === 8 || save.wins % 25 === 0 || r.daily)) happyMoment(r.daily ? 'dagens' : 'tak', save.days.length);
   },
+  setRock(v) { wrenRock(roomOwned('coats') ? v || '' : ''); },
   onBought(k) {
     if (k === 'storm') G.menus.reward({ icon: 'storm', title: t('Tack!'), text: t('Stormkvarteret är öppet: 30 nya tak.'), go: () => G.goto('map', 'storm') });
     else if (k === 'floor') G.menus.reward({ icon: 'floor', title: t('Tack!'), text: t('Växthuset har en våning till, och allt växer dubbelt så fort.'), go: () => G.goto('house') });
     else if (k === 'raincoat') G.menus.reward({ icon: 'raincoat', title: t('Regnrocken är på'), text: t('Du fick 10 tips och 300 frön.') });
+    else if (k === 'coats') { save.rock = 'rod'; persist(); G.setRock('rod'); G.menus.reward({ icon: 'icon_coats', title: t('Tack!'), text: t('Wren har tre nya regnrockar. Byt rock i butiken.'), go: () => G.menus.show('shop', 'coats') }); }
   },
   // delningsbilden för dagens skur: stjärnor och tid, och taket i emoji (rännor och krukor, inte lösningen)
   shareDaily(r) {
@@ -283,6 +285,7 @@ for (const m of MORE) { const im = new Image(); im.onload = () => { if (!G.moreI
 G.moreList = reserv(LANG); G.loadMore().catch(() => { /* reservlistan står kvar */ });
 
 loadAssets().then(() => {
+  G.setRock(save.rock);
   // första starten går rakt in i spelet (ingen meny, ingen fråga): tak 1 med Wrens genomgång
   if (!save.wins && (!save.cur || save.cur.key === 'k1:0')) G.goto('play', { room: 'k1', index: 0 }); else G.goto('start');
   if (G.vantandeLank && save.wins) { G.deepLink(G.vantandeLank); G.vantandeLank = null; }

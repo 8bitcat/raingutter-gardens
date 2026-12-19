@@ -252,6 +252,9 @@ export const TX = {
   "Nästa granne kommer med en beställning om {0}.": "Người hàng xóm tiếp theo sẽ đến đặt hàng sau {0}.",
   "Beställningen är klar! Lämna över den nedanför.": "Đơn hàng đã xong! Giao ở bên dưới.",
   "+{0} frön, och en till beställningen": "+{0} hạt, và một cho đơn hàng",
+  "Wrens garderob": "Tủ đồ của Wren",
+  "Tre regnrockar och stövlar till Wren": "Ba áo mưa và ủng cho Wren",
+  "Wren har tre nya regnrockar. Byt rock i butiken.": "Wren có ba áo mưa mới. Thay áo trong cửa hàng.",
 };
 export const ADJ = ["Vui Vẻ", "Rạng Rỡ", "Buồn Ngủ", "Chăm Chỉ", "Dũng Cảm", "Thông Thái", "Tinh Nghịch", "Tốt Bụng", "Tươi Tắn", "Điềm Tĩnh", "Tò Mò", "Tự Hào", "Hiền Lành", "Nhanh Nhẹn", "Nhút Nhát", "May Mắn"];
 export const VAXT = ["Hoa Hướng Dương", "Dương Xỉ", "Cây Nấm", "Hoa Súng", "Hoa Lan", "Xương Rồng", "Hoa Tulip"];

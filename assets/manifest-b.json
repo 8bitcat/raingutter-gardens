@@ -283,6 +283,11 @@
     ]
    }
   },
+  "icon_coats": {
+   "file": "ui/icon_coats.png",
+   "w": 16,
+   "h": 16
+  },
   "icon_g_christmasrose": {
    "file": "gplants/icon_g_christmasrose.png",
    "w": 16,
@@ -576,8 +581,57 @@
     ]
    }
   },
+  "wren_bla": {
+   "file": "chars/wren_bla.png",
+   "w": 24,
+   "h": 32,
+   "frames": 22,
+   "fps": 8,
+   "anims": {
+    "idle": [
+     0,
+     4,
+     4
+    ],
+    "walk": [
+     4,
+     6,
+     10
+    ],
+    "turn": [
+     10,
+     4,
+     8
+    ],
+    "cheer": [
+     14,
+     4,
+     8
+    ],
+    "umbrella": [
+     18,
+     4,
+     4
+    ]
+   }
+  },
   "wren_face_happy": {
    "file": "chars/wren_face_happy.png",
+   "w": 40,
+   "h": 40
+  },
+  "wren_face_happy_bla": {
+   "file": "chars/wren_face_happy_bla.png",
+   "w": 40,
+   "h": 40
+  },
+  "wren_face_happy_gron": {
+   "file": "chars/wren_face_happy_gron.png",
+   "w": 40,
+   "h": 40
+  },
+  "wren_face_happy_rod": {
+   "file": "chars/wren_face_happy_rod.png",
    "w": 40,
    "h": 40
   },
@@ -586,8 +640,38 @@
    "w": 40,
    "h": 40
   },
+  "wren_face_neutral_bla": {
+   "file": "chars/wren_face_neutral_bla.png",
+   "w": 40,
+   "h": 40
+  },
+  "wren_face_neutral_gron": {
+   "file": "chars/wren_face_neutral_gron.png",
+   "w": 40,
+   "h": 40
+  },
+  "wren_face_neutral_rod": {
+   "file": "chars/wren_face_neutral_rod.png",
+   "w": 40,
+   "h": 40
+  },
   "wren_face_think": {
    "file": "chars/wren_face_think.png",
+   "w": 40,
+   "h": 40
+  },
+  "wren_face_think_bla": {
+   "file": "chars/wren_face_think_bla.png",
+   "w": 40,
+   "h": 40
+  },
+  "wren_face_think_gron": {
+   "file": "chars/wren_face_think_gron.png",
+   "w": 40,
+   "h": 40
+  },
+  "wren_face_think_rod": {
+   "file": "chars/wren_face_think_rod.png",
    "w": 40,
    "h": 40
   },
@@ -595,6 +679,89 @@
    "file": "chars/wren_face_wow.png",
    "w": 40,
    "h": 40
+  },
+  "wren_face_wow_bla": {
+   "file": "chars/wren_face_wow_bla.png",
+   "w": 40,
+   "h": 40
+  },
+  "wren_face_wow_gron": {
+   "file": "chars/wren_face_wow_gron.png",
+   "w": 40,
+   "h": 40
+  },
+  "wren_face_wow_rod": {
+   "file": "chars/wren_face_wow_rod.png",
+   "w": 40,
+   "h": 40
+  },
+  "wren_gron": {
+   "file": "chars/wren_gron.png",
+   "w": 24,
+   "h": 32,
+   "frames": 22,
+   "fps": 8,
+   "anims": {
+    "idle": [
+     0,
+     4,
+     4
+    ],
+    "walk": [
+     4,
+     6,
+     10
+    ],
+    "turn": [
+     10,
+     4,
+     8
+    ],
+    "cheer": [
+     14,
+     4,
+     8
+    ],
+    "umbrella": [
+     18,
+     4,
+     4
+    ]
+   }
+  },
+  "wren_rod": {
+   "file": "chars/wren_rod.png",
+   "w": 24,
+   "h": 32,
+   "frames": 22,
+   "fps": 8,
+   "anims": {
+    "idle": [
+     0,
+     4,
+     4
+    ],
+    "walk": [
+     4,
+     6,
+     10
+    ],
+    "turn": [
+     10,
+     4,
+     8
+    ],
+    "cheer": [
+     14,
+     4,
+     8
+    ],
+    "umbrella": [
+     18,
+     4,
+     4
+    ]
+   }
   }
  }
 }

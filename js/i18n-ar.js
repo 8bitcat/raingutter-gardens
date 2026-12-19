@@ -252,6 +252,9 @@ export const TX = {
   "Nästa granne kommer med en beställning om {0}.": "يأتي الجار التالي بطلب بعد {0}.",
   "Beställningen är klar! Lämna över den nedanför.": "الطلب جاهز! سلّمه في الأسفل.",
   "+{0} frön, och en till beställningen": "+{0} بذرة، وواحدة للطلب",
+  "Wrens garderob": "خزانة رين",
+  "Tre regnrockar och stövlar till Wren": "ثلاثة معاطف مطر وأحذية لرين",
+  "Wren har tre nya regnrockar. Byt rock i butiken.": "لدى رين ثلاثة معاطف مطر جديدة. بدّل المعطف في المتجر.",
 };
 export const ADJ = ["السعيد", "المشمس", "النعسان", "المجتهد", "الشجاع", "الحكيم", "المشاكس", "اللطيف", "النشيط", "الهادئ", "الفضولي", "الفخور", "الرقيق", "السريع", "الخجول", "المحظوظ"];
 export const VAXT = ["عباد الشمس", "السرخس", "الفطر", "زنبق الماء", "الأوركيد", "الصبار", "التوليب"];

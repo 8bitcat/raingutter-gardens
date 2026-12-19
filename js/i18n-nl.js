@@ -252,6 +252,9 @@ export const TX = {
   "Nästa granne kommer med en beställning om {0}.": "De volgende buur komt over {0} met een bestelling.",
   "Beställningen är klar! Lämna över den nedanför.": "De bestelling is klaar! Geef hem hieronder af.",
   "+{0} frön, och en till beställningen": "+{0} zaden, en een voor de bestelling",
+  "Wrens garderob": "Wrens kledingkast",
+  "Tre regnrockar och stövlar till Wren": "Drie regenjassen en laarzen voor Wren",
+  "Wren har tre nya regnrockar. Byt rock i butiken.": "Wren heeft drie nieuwe regenjassen. Wissel van jas in de winkel.",
 };
 export const ADJ = ["Blije", "Zonnige", "Slaperige", "IJverige", "Dappere", "Wijze", "Brutale", "Lieve", "Vrolijke", "Kalme", "Nieuwsgierige", "Trotse", "Zachte", "Snelle", "Verlegen", "Gelukkige"];
 export const VAXT = ["Zonnebloem", "Varen", "Paddenstoel", "Waterlelie", "Orchidee", "Cactus", "Tulp"];

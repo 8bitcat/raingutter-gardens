@@ -263,4 +263,7 @@ export const EN = {
   "Nästa granne kommer med en beställning om {0}.": "The next neighbour comes with an order in {0}.",
   "Beställningen är klar! Lämna över den nedanför.": "The order is ready! Hand it over below.",
   "+{0} frön, och en till beställningen": "+{0} seeds, and one for the order",
+  "Wrens garderob": "Wren's Wardrobe",
+  "Tre regnrockar och stövlar till Wren": "Three raincoats and boots for Wren",
+  "Wren har tre nya regnrockar. Byt rock i butiken.": "Wren has three new raincoats. Change coats in the shop.",
 };

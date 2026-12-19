@@ -378,6 +378,30 @@ PROV.s3 = async (browser) => {
     await ctx.close();
   }
 };
+// p6: Wrens garderob – tre rockar i butiken, byte av rock, Wren i växthuset med den nya rocken
+PROV.p6 = async (browser) => {
+  const sv = JSON.parse(JSON.stringify(MITT)); sv.tut.vaxthus = 1;
+  const { page, ctx } = await oppna(browser, 's390', sv, '&lang=sv');
+  await page.evaluate(() => { window.__gh.G.goto('start'); window.__gh.G.menus.show('shop', 'coats'); });
+  await vanta(page, 700);
+  await bild(page, 'p6-butik');
+  // köpet gjort (samma modul som spelet använder)
+  await page.evaluate(async () => { (await import('./js/kop.js')).kop.own.coats = true; });
+  await vanta(page, 400);
+  await bild(page, 'p6-butik-kopt');
+  const n = await page.evaluate(() => window.__hits.filter((h) => h.sw === 26 && h.sh === 34).length);
+  ok(n === 4, `garderoben visar fyra rockar att välja på (webben har allt öppet): ${n}`);
+  const hs = await page.evaluate(() => window.__hits.filter((h) => h.sw === 26 && h.sh === 34));
+  if (hs[2]) await tryck(page, hs[2].x + hs[2].w / 2, hs[2].y + hs[2].h / 2);
+  await vanta(page, 300);
+  const r = await page.evaluate(() => ({ rock: window.__gh.save.rock }));
+  ok(r.rock === 'bla', `tryck på den tredje väljer blå rock (${r.rock})`);
+  await bild(page, 'p6-bla-vald');
+  await page.evaluate(() => { window.__gh.G.menus.hide(); window.__gh.G.goto('house'); });
+  await vanta(page, 1200);
+  await bild(page, 'p6-vaxthus-bla');
+  await ctx.close();
+};
 PROV.anim = async (browser) => {
   const sv = JSON.parse(JSON.stringify(MITT)); sv.plots = [];
   const { page, ctx } = await oppna(browser, 's390', sv);

@@ -22,6 +22,16 @@ export async function loadAssets() {
   return A;
 }
 export const assets = A;
+// Wrens rock (köpet «coats», rapporten p6): byter bilderna under samma namn, så att all ritkod fungerar som förut
+const WREN = ['wren', 'wren_face_happy', 'wren_face_neutral', 'wren_face_think', 'wren_face_wow'], ORIG = {};
+export function wrenRock(v) {
+  for (const n of WREN) {
+    if (!ORIG[n]) ORIG[n] = A.sprites[n];
+    const alt = v ? A.sprites[n + '_' + v] : null;
+    A.sprites[n] = alt && alt.img ? alt : ORIG[n];
+  }
+}
+export const wrenBild = (n, v) => (v ? A.sprites[n + '_' + v] : ORIG[n] || A.sprites[n]);
 export const spr = (name) => { const s = A.sprites[name]; return s && s.img ? s : null; };
 
 // rita en bildruta ur en remsa. x,y = övre vänstra hörnet. → true om bilden fanns

@@ -252,6 +252,9 @@ export const TX = {
   "Nästa granne kommer med en beställning om {0}.": "Następny sąsiad przyjdzie z zamówieniem za {0}.",
   "Beställningen är klar! Lämna över den nedanför.": "Zamówienie gotowe! Oddaj je poniżej.",
   "+{0} frön, och en till beställningen": "+{0} nasion i jedna do zamówienia",
+  "Wrens garderob": "Szafa Wren",
+  "Tre regnrockar och stövlar till Wren": "Trzy płaszcze i kalosze dla Wren",
+  "Wren har tre nya regnrockar. Byt rock i butiken.": "Wren ma trzy nowe płaszcze. Zmień płaszcz w sklepie.",
 };
 export const ADJ = ['Wesoły', 'Słoneczny', 'Śpiący', 'Pracowity', 'Dzielny', 'Mądry', 'Psotny', 'Miły', 'Żwawy', 'Spokojny', 'Ciekawski', 'Dumny', 'Łagodny', 'Szybki', 'Nieśmiały', 'Szczęśliwy'];
 export const VAXT = ['Słonecznik', 'Paprotnik', 'Grzybek', 'Nenufar', 'Storczyk', 'Kaktus', 'Tulipan'];

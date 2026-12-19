@@ -151,6 +151,10 @@ BOOT = [
     'ddddd',
 ]
 BOOT_LEG = {'a': 'r2', 'b': 'r3', 'c': 'r4', 'd': 'r5'}
+# rocken (y1–y5 byts) och stövlarna (a–d) för garderobens tre rockar
+ROCKAR = [('rod', ('r1', 'r2', 'r3', 'r4', 'r5'), ('w3', 'w4', 'w5', 'n7')),
+          ('bla', ('w1', 'w2', 'w3', 'w4', 'w5'), ('y2', 'y3', 'y4', 'y5')),
+          ('gron', ('g1', 'g2', 'g3', 'g4', 'g5'), ('e2', 'e3', 'e4', 'e5'))]
 
 
 def legs(fa=(0, 0), fb=(0, 0), hips=(10, 14), ytop=24):
@@ -168,7 +172,7 @@ def legs(fa=(0, 0), fb=(0, 0), hips=(10, 14), ytop=24):
         g = BOOT
         leg = dict(BOOT_LEG)
         if dark:
-            leg.update({'a': 'r3', 'b': 'r4', 'c': 'r4'})
+            leg.update({'a': BOOT_LEG['b'], 'b': BOOT_LEG['c'], 'c': BOOT_LEG['c']})   # bakre foten en ton mörkare
         grid(lay_, fx - 2, by, g, leg)
         px(lay_, fx - 2, by, 'r1' if not dark else 'r2')
     out = new(FW, FH)
@@ -542,6 +546,29 @@ def build(put):
     for m in ('neutral', 'happy', 'think', 'wow'):
         put('wren_face_' + m, 'chars/wren_face_%s.png' % m, portrait(m))
     preview('b_wren_faces', [portrait(m) for m in ('neutral', 'happy', 'think', 'wow')], scale=6, cols=4)
+    # Wrens garderob (köpet «coats», rapporten p6): samma ritning med andra ramper för rocken och stövlarna
+    import common
+    gul = {k: common.C[k] for k in ('y1', 'y2', 'y3', 'y4', 'y5')}
+    boot0 = dict(BOOT_LEG)
+    prev = []
+    for v, ramp, boot in ROCKAR:
+        for k, c in zip(('y1', 'y2', 'y3', 'y4', 'y5'), ramp):
+            common.C[k] = common.C[c]
+        BOOT_LEG.clear(); BOOT_LEG.update({k: gul.get(c, common.C[c]) for k, c in zip('abcd', boot)})   # färgerna före bytet
+        try:
+            fr = []
+            for name, f, fps in [('idle', anim_idle(), 4), ('walk', anim_walk(), 10), ('turn', anim_turn(), 8),
+                                 ('cheer', anim_cheer(), 8), ('umbrella', anim_umbrella(), 4)]:
+                fr += f
+            put('wren_' + v, 'chars/wren_%s.png' % v, fr, fps=8, anims=anims)
+            for m in ('neutral', 'happy', 'think', 'wow'):
+                put('wren_face_%s_%s' % (m, v), 'chars/wren_face_%s_%s.png' % (m, v), portrait(m))
+            prev += [fr[0], fr[4 + 2], portrait('happy')]
+            if v == 'rod':   # butikens ikon för garderoben: Wren i röd huva
+                put('icon_coats', 'ui/icon_coats.png', fr[0].crop((4, 1, 20, 17)))
+        finally:
+            common.C.update(gul); BOOT_LEG.clear(); BOOT_LEG.update(boot0)
+    preview('b_wren_rockar', prev, scale=6, cols=3)
     # läsbarhet i verklig storlek (x1, x3) mot himmel och tak
     sheet = new(24 * 6 + 10, 40, h('#3f5d78'))
     for i, f in enumerate([allf[0], allf[4], allf[6], allf[11], allf[15], allf[18]]):

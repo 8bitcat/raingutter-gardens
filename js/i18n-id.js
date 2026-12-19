@@ -252,6 +252,9 @@ export const TX = {
   "Nästa granne kommer med en beställning om {0}.": "Tetangga berikutnya datang dengan pesanan dalam {0}.",
   "Beställningen är klar! Lämna över den nedanför.": "Pesanan siap! Serahkan di bawah.",
   "+{0} frön, och en till beställningen": "+{0} benih, dan satu untuk pesanan",
+  "Wrens garderob": "Lemari Wren",
+  "Tre regnrockar och stövlar till Wren": "Tiga jas hujan dan sepatu bot untuk Wren",
+  "Wren har tre nya regnrockar. Byt rock i butiken.": "Wren punya tiga jas hujan baru. Ganti jas di toko.",
 };
 export const ADJ = ['Ceria', 'Cerah', 'Mengantuk', 'Rajin', 'Berani', 'Bijak', 'Usil', 'Baik', 'Lincah', 'Tenang', 'Penasaran', 'Bangga', 'Lembut', 'Gesit', 'Pemalu', 'Beruntung'];
 export const VAXT = ['Bunga Matahari', 'Pakis', 'Jamur', 'Teratai', 'Anggrek', 'Kaktus', 'Tulip'];

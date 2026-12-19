@@ -252,6 +252,9 @@ export const TX = {
   "Nästa granne kommer med en beställning om {0}.": "Sonraki komşu {0} sonra bir siparişle gelecek.",
   "Beställningen är klar! Lämna över den nedanför.": "Sipariş hazır! Aşağıdan teslim et.",
   "+{0} frön, och en till beställningen": "+{0} tohum, biri de sipariş için",
+  "Wrens garderob": "Wren'in Gardırobu",
+  "Tre regnrockar och stövlar till Wren": "Wren için üç yağmurluk ve çizme",
+  "Wren har tre nya regnrockar. Byt rock i butiken.": "Wren'in üç yeni yağmurluğu var. Mağazadan değiştir.",
 };
 export const ADJ = ['Neşeli', 'Güneşli', 'Uykulu', 'Çalışkan', 'Cesur', 'Bilge', 'Yaramaz', 'Sevecen', 'Canlı', 'Sakin', 'Meraklı', 'Gururlu', 'Nazik', 'Hızlı', 'Utangaç', 'Şanslı'];
 export const VAXT = ['Ayçiçeği', 'Eğrelti', 'Mantar', 'Nilüfer', 'Orkide', 'Kaktüs', 'Lale'];

@@ -1,12 +1,12 @@
 // Rutorna som ligger ovanpå scenerna: paus, löst!, regelboken, butiken, dagens belöning, vänner, inställningar,
 // fler spel, frågan om notiser och belöningsrutan. Allt ritat i Drizzlewicks eget formspråk (ui.js).
 import { ui, C, text, tw, nine, button, roundButton, panel, bar, stars, dim, para, paraH, wrap, lineH, icon, fmtTime, fit } from './ui.js';
-import { draw, animFrame, spr } from './assets.js';
+import { draw, animFrame, spr, wrenBild } from './assets.js';
 import { play, isMuted, setMuted, isMusicOff, setMusicOff } from './sound.js';
 import { t, LANG, setLang, SPRAK, MOD } from './i18n.js';
 import { save, persist, resetSave, KVARTER, totalStars, totalSolved, dayNo, dailyDone, weekNo, veckaDone, VECKA_FRON } from './state.js';
-import { PRODUCTS, ORDER, owns } from './kop.js';
-import { buy, restore, priceText, canBuy } from './shop.js';
+import { PRODUCTS, ORDER, owns, roomOwned, ROCKAR } from './kop.js';
+import { buy, restore, priceText, canBuy, synlig } from './shop.js';
 import { CARDS, MILESTONES, gv, giftReady, streakNow, claim, freezes, nextMilestone } from './gavor.js';
 import { askOnce, declineAsk, notisOn, setNotis, notisAvailable } from './notify.js';
 import { V, nameText, addFriend, removeFriend, loadFriends, hello } from './vanner.js';
@@ -142,9 +142,9 @@ export function makeMenus(G) {
 
     shop(c) {
       dim(c);
-      const w = PW(), RH = (k) => (k === 'storm' ? 64 : 54), h = 58 + ORDER.reduce((a, k) => a + RH(k), 0) + 44, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Butiken'), close, 'panel_seed');
+      const LIST = ORDER.filter(synlig), w = PW(), RH = (k) => (k === 'storm' ? 64 : k === 'coats' ? 74 : 54), h = 58 + LIST.reduce((a, k) => a + RH(k), 0) + 44, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Butiken'), close, 'panel_seed');
       let yy = p.y + 2;
-      for (const k of ORDER) {
+      for (const k of LIST) {
         const pr = PRODUCTS[k], own = pr.once && owns(k), big = k === 'storm', hl = arg === k, rowH = RH(k);
         nine(c, big ? 'panel_wood' : 'panel_paper', p.x, yy, p.w, rowH - 4, (cc, X, Y, W2, H2) => { cc.fillStyle = big ? '#e0c890' : C.paper; cc.fillRect(X, Y, W2, H2); });
         if (hl && Math.floor(time * 3) % 2) { c.strokeStyle = C.sun; c.lineWidth = 1; c.strokeRect(p.x + 0.5, yy + 0.5, p.w - 1, rowH - 5); }
@@ -152,6 +152,16 @@ export function makeMenus(G) {
         text(c, t(pr.name), p.x + 26, yy + 6, { color: big ? C.paper : C.ink, shadow: big ? C.warm : null });
         para(c, t(pr.desc), p.x + 26, yy + 18, p.w - 90, { font: 'small', color: big ? C.cream : C.green3, lh: 8 });
         const bw = 54;
+        // garderoben: Wren i rockarna. Köpt: tryck på en för att byta (den gula finns alltid kvar)
+        if (k === 'coats') {
+          const har = roomOwned('coats'), vis = har ? ROCKAR : ROCKAR.slice(1), cur = har ? save.rock || '' : null;
+          vis.forEach((v, i) => {
+            const wx = p.x + 26 + i * 27, wy = yy + 36, sp = wrenBild('wren', v);
+            if (v === cur) { c.fillStyle = C.sun; c.fillRect(wx - 1, wy - 1, 26, 34); }
+            if (sp?.img) c.drawImage(sp.img, 0, 0, sp.w, sp.h, wx, wy, sp.w, sp.h);
+            if (har) ui.hit(wx - 1, wy - 1, 26, 34, () => { save.rock = v; persist(); G.setRock(v); play('click'); G.st8Once?.('rock_bytt'); });
+          });
+        }
         if (own) { icon(c, 'check', p.x + p.w - 36, yy + rowH - 30); }
         else button(c, p.x + p.w - bw - 5, yy + rowH - 33, bw, 22, canBuy() ? (priceText(k) || t('Köp')) : t('I appen'), async () => {
           if (busy) return; busy = true; const r = await buy(k); busy = false;
