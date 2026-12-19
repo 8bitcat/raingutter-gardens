@@ -97,6 +97,31 @@ PROV.m1 = async (browser) => {
   }
 };
 
+// spelare som kommit en bit (guiden klar), för prov på senare tak
+const MITT = { v: 1, stars: { 'k1:0': 3, 'k1:1': 3 }, tries: {}, hints: 3, seeds: 120, plots: [], unlocked: ['sunflower'], daily: {}, days: [], tut: { guide: 1, regn: 8, leafL: 1, hatch: 1, spout: 1, can: 1 }, wins: 2, cur: null, offered: {}, sent: {} };
+// a1 + a2 + m7: molnet efter vinsten, dropparna i blomningen, låst bit efter tipset
+PROV.a1 = async (browser) => {
+  const { page, ctx } = await oppna(browser, 's390', MITT);
+  await page.evaluate(() => window.__gh.G.goto('play', { room: 'k2', index: 2 }));
+  await vanta(page, 500);
+  await tryckHit(page, 'r.sw === 28 && r.x > 150', 'Tips');
+  await vanta(page, 2800);
+  await bild(page, 'm7-last');
+  const lockt = await page.evaluate(() => window.__gh.save.hints);
+  ok(lockt === 2, `tipset användes (tips kvar ${lockt})`);
+  await page.evaluate(() => window.__gh.G.scene.solve());
+  await tryckHit(page, 'r.sh === 28 && r.sw > 100', 'Släpp regnet');
+  // vänta tills blomningen börjar
+  for (let i = 0; i < 80; i++) { const p = (await test(page)).phase; if (p === 'bloom') break; await vanta(page, 100); }
+  await vanta(page, 150); await bild(page, 'a2-bloom-1');
+  await vanta(page, 400); await bild(page, 'a2-bloom-2');
+  await vanta(page, 2000);
+  const sc = await scen(page);
+  ok(sc.menu === 'win', `vinstrutan (${sc.menu})`);
+  await bild(page, 'a1-vinst');
+  await ctx.close();
+};
+
 const srv = await startServer(PORT);
 const browser = await chromium.launch({ args: ['--use-angle=d3d11'] });
 const valda = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(PROV);

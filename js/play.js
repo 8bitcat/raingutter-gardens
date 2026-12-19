@@ -31,7 +31,7 @@ export function makePlay(G, spec) {
   let sim = null, phase = 'setup', time = 0, acc = 0, phaseT = 0, hintsUsed = 0, secs = 0, result = null;
   const fx = [], petals = [];
   const fullT = [];
-  let lastSnd = {}, tapRing = null, hintRing = null, lastAct = 0, lastLo = null, lastXf = null;
+  let lastSnd = {}, tapRing = null, hintRing = null, lastAct = 0, lastLo = null, lastXf = null, loose = null;
   const kv = daily ? null : KVARTER.find((k) => k.id === spec.room);
   const seed = 777;   // samma frö som bangeneratorn bevisade lösningen med (tools/banor.mjs)
   // Wrens pratbubbla
@@ -82,7 +82,7 @@ export function makePlay(G, spec) {
     tutDone('rain');
   }
   function restart(keep = true) {
-    sim = null; phase = 'setup'; result = null; fx.length = 0; petals.length = 0; fullT.length = 0;
+    sim = null; loose = null; phase = 'setup'; result = null; fx.length = 0; petals.length = 0; fullT.length = 0;
     if (!keep) { states = P.pieces.map((p, i) => (locked.has(i) ? states[i] : p.s0)); }
     loop('flow', 0);
     G.menus.hide();
@@ -106,6 +106,9 @@ export function makePlay(G, spec) {
     if (r.win) {
       phase = 'bloom'; phaseT = time;
       play('solved');
+      // dropparna som är kvar faller färdigt och tonas bort (rapporten a2: de hängde stilla under regnbågen)
+      const Lo = lay();
+      loose = sim.drops.map((d) => ({ x: Lo.bx + d.x * CELL, y: Lo.by + d.y * CELL, vy: Math.max(60, (d.vy || 0) * 40) }));
       const rec = recordWin(daily ? 'daily' : spec.room, daily ? spec.daily : spec.index, r.stars, secs);
       result = { ...r, ...rec, spec, daily, secs, hints: hintsUsed, key, L };
       for (let k = 0; k < 40; k++) petals.push({ x: Math.random() * ui.W, y: -10 - Math.random() * 120, vx: (Math.random() - 0.5) * 20, vy: 20 + Math.random() * 30, s: Math.random() < 0.5 ? 'petal_p' : 'petal_y', ph: Math.random() * 6 });
@@ -190,7 +193,12 @@ export function makePlay(G, spec) {
       P.pieces.forEach((p, i) => {
         const x = bx + p.x * TS, y = by + p.y * TS;
         if (!drawPiece(c, p, i, x, y)) fallbackTile(c, p.t, states[i], x, y);
-        if (locked.has(i)) { c.fillStyle = C.sun; c.fillRect(x + 7, y + 7, 2, 2); }
+        if (locked.has(i)) {
+          // tipset har ställt biten rätt: guldram och ett litet lås i hörnet (rapporten m7: förut en prick på 2×2)
+          c.fillStyle = '#f6d050'; c.fillRect(x - 1, y - 1, 18, 1); c.fillRect(x - 1, y + 16, 18, 1); c.fillRect(x - 1, y, 1, 16); c.fillRect(x + 16, y, 1, 16);
+          c.fillStyle = C.ink; c.fillRect(x + 11, y + 10, 6, 6); c.fillRect(x + 12, y + 7, 4, 1); c.fillRect(x + 12, y + 8, 1, 2); c.fillRect(x + 15, y + 8, 1, 2);
+          c.fillStyle = '#f6d050'; c.fillRect(x + 12, y + 11, 4, 4); c.fillStyle = '#a87020'; c.fillRect(x + 13, y + 12, 2, 2);
+        }
         else if (phase === 'setup' && Math.floor(time * 1.5 + i * 0.7) % 3 === 0) draw(c, 'tap_mark', x + 10, y, Math.floor(time * 4));
       });
       // krukorna och kannan
@@ -219,11 +227,21 @@ export function makePlay(G, spec) {
         const x0 = bx + P.cloud.x0 * TS - 8, x1 = bx + P.cloud.x1 * TS + 8, cy = by - 6 + Math.round(Math.sin(time * 1.5) * 1), fr = Math.floor(time * 2) % 2;
         if (spr('cloud_m')) { draw(c, 'cloud_l', x0, cy, fr); for (let x = x0 + 16; x < x1; x += 16) draw(c, 'cloud_m', x, cy, fr); draw(c, 'cloud_r', x1, cy, fr); }
         else { c.fillStyle = '#a8d4e0'; c.fillRect(x0, cy + 4, x1 - x0 + 16, 12); }
-        const face = phase === 'setup' ? 0 : phase === 'rain' ? 1 : phase === 'bloom' ? 2 : 3;
+        // ansiktet: väntar, regnar, glatt när taket är räddat, ledset bara när skuren misslyckats (rapporten a1:
+        // läget won fick förut det ledsna ansiktet bakom rutan «Taket räddat!»)
+        const face = phase === 'setup' ? 0 : phase === 'rain' ? 1 : phase === 'bloom' || phase === 'won' ? 2 : 3;
         draw(c, 'cloud_face', Math.round((x0 + x1 + 16) / 2) - 8, cy + 5, face);
       }
       // dropparna
-      if (sim) {
+      if (loose) {
+        const el = time - phaseT;
+        if (el > 0.8) loose = null;
+        else {
+          c.globalAlpha = Math.max(0, 1 - el / 0.8);
+          for (const d of loose) { d.vy += 420 * dt; d.y += d.vy * dt; const x = Math.round(d.x), y = Math.round(d.y); c.fillStyle = '#2a70b0'; c.fillRect(x, y - 3, 2, 6); c.fillRect(x - 1, y, 4, 2); c.fillStyle = '#6cc4e4'; c.fillRect(x, y - 2, 2, 3); }
+          c.globalAlpha = 1;
+        }
+      } else if (sim && phase !== 'bloom' && phase !== 'won') {
         // varje droppe ritas som en klump på 4×4 med ett kort blekt spår, så att vattnet syns som en ström
         // (simuleringen räknar i celler på 2×2; bara utseendet är större)
         c.globalAlpha = 0.4; c.fillStyle = '#6cc4e4';
