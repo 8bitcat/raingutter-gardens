@@ -25,6 +25,7 @@ function tinted(f, color) {
 export function tw(s, font = 'med') {
   const f = assets.fonts[FONT[font]]; s = String(s);
   if (!f) return s.length * (font === 'big' ? 9 : font === 'small' ? 4 : 6);
+  if (isRtl(s)) return rtlW(s, f);
   let w = 0;
   for (const ch of fix(s)) { const g = f.glyphs[ch]; w += (ch === ' ' ? f.space : g ? g[1] : sysW(ch, f)) + 1; }
   return Math.max(0, w - 1);
@@ -33,6 +34,16 @@ export function tw(s, font = 'med') {
 const fix = (s) => (s.includes('·') ? s.replaceAll('·', '•') : s);
 const sysFont = (f) => `bold ${f.cap + 2}px -apple-system, 'Segoe UI', sans-serif`;
 const sysCache = new Map(); let sysCtx = null;
+// Arabiska (och annan höger-till-vänster-skrift) ritas som hel rad med systemets typsnitt, så att bokstäverna
+// binds ihop och ordningen blir rätt. Pixeltypsnitten har inga sådana tecken.
+const RTL_RE = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]/;
+export const isRtl = (s) => RTL_RE.test(s);
+const rtlFont = (f) => `${f.cap + 2}px -apple-system, 'Geeza Pro', 'Segoe UI', sans-serif`;
+function rtlW(s, f) {
+  const k = 'r' + f.cap + s; let w = sysCache.get(k);
+  if (w === undefined) { try { sysCtx ||= document.createElement('canvas').getContext('2d'); sysCtx.font = rtlFont(f); w = Math.ceil(sysCtx.measureText(s).width); } catch { w = s.length * 5; } if (sysCache.size > 4000) sysCache.clear(); sysCache.set(k, w); }
+  return w;
+}
 function sysW(ch, f) {
   const k = f.cap + ch; let w = sysCache.get(k);
   if (w === undefined) { try { sysCtx ||= document.createElement('canvas').getContext('2d'); sysCtx.font = sysFont(f); w = Math.max(2, Math.ceil(sysCtx.measureText(ch).width)); } catch { w = f.space; } sysCache.set(k, w); }
@@ -46,6 +57,13 @@ export function text(ctx, s, x, y, o = {}) {
   const y0 = Math.round(y);
   if (!f || !f.img) { ctx.fillStyle = o.color || C.ink; ctx.font = (font === 'big' ? 12 : font === 'small' ? 6 : 8) + 'px monospace'; ctx.textBaseline = 'top'; ctx.fillText(s, x0, y0); return w; }
   const top = y0 - (f.base - f.cap);
+  if (isRtl(s)) {
+    const pr = (color, dx, dy) => { ctx.save(); ctx.fillStyle = color; ctx.font = rtlFont(f); ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic'; ctx.fillText(s, x0 + w + dx, y0 + dy + f.cap + 1); ctx.restore(); };
+    if (o.outline) for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1], [0, 2], [-1, 2], [1, 2]]) pr(o.outline, dx, dy);
+    else if (o.shadow) pr(o.shadow, 0, 1);
+    pr(o.color || C.ink, 0, 0);
+    return w;
+  }
   const pass = (color, dx, dy) => {
     const im = tinted(f, color); let xx = x0 + dx;
     for (const ch of s) { const g = f.glyphs[ch]; if (ch === ' ') { xx += f.space + 1; continue; } if (!g) { ctx.fillStyle = color; ctx.font = sysFont(f); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.fillText(ch, xx, y0 + dy + f.cap); xx += sysW(ch, f) + 1; continue; } ctx.drawImage(im, g[0], 0, g[1], f.h, xx, top + dy, g[1], f.h); xx += g[1] + 1; }
@@ -78,7 +96,8 @@ export function fit(s, maxW, font = 'med') {
 // stycke med radbrytning → höjden
 export function para(ctx, s, x, y, maxW, o = {}) {
   const font = o.font || 'med', lines = wrap(s, maxW, font), lh = o.lh || lineH(font);
-  lines.forEach((l, i) => text(ctx, l, o.align === 'center' ? x + maxW / 2 : x, y + i * lh, o));
+  if (!o.align && isRtl(String(s))) o = { ...o, align: 'right' };   // arabiska stycken står mot högerkanten
+  lines.forEach((l, i) => text(ctx, l, o.align === 'center' ? x + maxW / 2 : o.align === 'right' ? x + maxW : x, y + i * lh, o));
   return lines.length * lh;
 }
 export const paraH = (s, maxW, font = 'med', lh = 0) => wrap(s, maxW, font).length * (lh || lineH(font));

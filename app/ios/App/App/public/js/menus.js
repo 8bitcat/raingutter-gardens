@@ -3,7 +3,7 @@
 import { ui, C, text, tw, nine, button, roundButton, panel, bar, stars, dim, para, paraH, wrap, lineH, icon, fmtTime, fit } from './ui.js';
 import { draw, animFrame, spr } from './assets.js';
 import { play, isMuted, setMuted, isMusicOff, setMusicOff } from './sound.js';
-import { t, LANG, setLang } from './i18n.js';
+import { t, LANG, setLang, SPRAK, MOD } from './i18n.js';
 import { save, persist, resetSave, KVARTER, totalStars, totalSolved, dayNo, dailyDone } from './state.js';
 import { PRODUCTS, ORDER, owns } from './kop.js';
 import { buy, restore, priceText, canBuy } from './shop.js';
@@ -19,7 +19,7 @@ import { handelse, eventActive, eventSoon, eventDayNo, daysLeft, daysUntil, gift
 
 const MAN = { sv: ['jan', 'feb', 'mars', 'april', 'maj', 'juni', 'juli', 'aug', 'sep', 'okt', 'nov', 'dec'], en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] };
 // «19 dec» / «Dec 19»
-export const datumText = (iso) => { const [, m, d] = iso.split('-').map(Number); return LANG === 'en' ? `${MAN.en[m - 1]} ${d}` : `${d} ${MAN.sv[m - 1]}`; };
+export const datumText = (iso) => { const [, m, d] = iso.split('-').map(Number); return LANG === 'en' ? `${MAN.en[m - 1]} ${d}` : `${d} ${(MOD?.MAN || MAN[LANG] || MAN.en)[m - 1]}`; };
 
 const openUrl = (u) => { try { window.open(u, '_blank'); } catch { /* ok */ } };
 
@@ -197,7 +197,7 @@ export function makeMenus(G) {
         yy += 24;
       }
       const b = (label, f, o = {}) => { button(c, p.x + 4, yy, p.w - 8, 20, label, f, { color: 'cream', font: 'med', ...o }); yy += 24; };
-      b(LANG === 'sv' ? 'English' : 'Svenska', () => setLang(LANG === 'sv' ? 'en' : 'sv'), { icon: 'globe' });
+      b((SPRAK.find(([i]) => i === LANG) || SPRAK[0])[1], () => M.show('sprak'), { icon: 'globe' });
       if (gc) b('Game Center', () => { gcKolla(); gcShow('dashboard'); }, { icon: 'trophy' });
       b(t('Fler spel från 8bitcat'), () => { G.loadMore?.().catch(() => {}); M.show('more'); }, { icon: 'more' });
       b(t('Visa guiden igen'), () => { save.tut = {}; persist(); M.hide(); G.goto('play', { room: 'k1', index: 0 }); }, { icon: 'book' });
@@ -215,6 +215,25 @@ export function makeMenus(G) {
       para(c, t('Alla stjärnor, frön och hela växthuset försvinner. Köp och sviten finns kvar.'), p.x, p.y + 2, p.w, { align: 'center', color: C.ink });
       button(c, p.x, p.y + p.h - 24, (p.w - 4) >> 1, 22, t('Nej'), close, {});
       button(c, p.x + ((p.w + 4) >> 1), p.y + p.h - 24, (p.w - 4) >> 1, 22, t('Börja om'), () => { resetSave(); M.hide(); G.goto('start'); }, { color: 'terra' });
+    },
+
+    // språkväljaren: alla 15 språk, det valda markerat; ett tryck byter och laddar om
+    sprak(c) {
+      dim(c);
+      const w = PW(), rowH = 22, vis = Math.min(SPRAK.length, Math.floor((ui.H - ui.safeT - ui.safeB - 70) / rowH)), h = 36 + vis * rowH, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Språk'), close);
+      const sc = ui.scroll('sprak', p.x, p.y, p.w, vis * rowH, SPRAK.length * rowH);
+      ui.clip(c, p.x, p.y, p.w, vis * rowH);
+      SPRAK.forEach(([id, namn], i) => {
+        const yy = p.y + i * rowH - Math.round(sc.y);
+        if (yy < p.y - rowH || yy > p.y + vis * rowH) return;
+        const valt = id === LANG;
+        if (valt) { c.fillStyle = C.cream2; c.fillRect(p.x + 2, yy + 1, p.w - 4, rowH - 2); }
+        text(c, namn, p.x + 10, yy + 7, { color: C.ink });
+        if (valt) text(c, '✓', p.x + p.w - 16, yy + 7, { color: C.green3 });
+        c.fillStyle = C.cream2; c.fillRect(p.x + 6, yy + rowH - 1, p.w - 12, 1);
+        ui.hit(p.x, yy, p.w, rowH, () => { if (!valt) setLang(id); else M.hide(); });
+      });
+      ui.unclip(c);
     },
 
     more(c) {

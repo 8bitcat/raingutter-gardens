@@ -2,6 +2,7 @@
 // platshållarna {0} {1} ska vara desamma och bara tecken som pixeltypsnittet har får användas
 // (inga typografiska citattecken, inget ·, inget långt tankstreck, inget $).
 export const EN = {
+  "Språk": "Language",
   // ---------- house.js ----------
   " och {0} tips": " and {0} hints",
   "{0} kostar {1} frön att låsa upp.": "{0} costs {1} seeds to unlock.",

@@ -2,7 +2,7 @@
 // Saknas en bild ritas en enkel reserv, så att spelet alltid går att köra.
 const A = { sprites: {}, fonts: {}, rooms: {}, kvarter: {}, greenhouse: null, ready: false };
 const img = (src) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
-async function json(src) { try { const r = await fetch(src, { cache: 'no-cache' }); return r.ok ? await r.json() : null; } catch { return null; } }
+async function json(src) { try { const r = await fetch(src, { cache: 'no-cache' }); return (r.ok || r.status === 0) ? await r.json() : null; } catch { return null; } }
 
 const RENAME = [{ rain: 'rain_fx' }, { can: 'gcan', seed: 'seed_fx' }, {}];
 export async function loadAssets() {
