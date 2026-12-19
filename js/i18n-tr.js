@@ -204,6 +204,8 @@ export const TX = {
   "Återställ köp": "Alımları geri yükle",
   "Öppna i butiken": "Mağazayı aç",
   "Öppnas vid {0} stjärnor. Du har {1}.": "{0} yıldızda açılır. Sende {1} var.",
+  "Prova: tryck på den som blinkar.": "Dene: yanıp sönene dokun.",
+  "{0} av {1} droppar": "{1} damladan {0}",
 };
 export const ADJ = ['Neşeli', 'Güneşli', 'Uykulu', 'Çalışkan', 'Cesur', 'Bilge', 'Yaramaz', 'Sevecen', 'Canlı', 'Sakin', 'Meraklı', 'Gururlu', 'Nazik', 'Hızlı', 'Utangaç', 'Şanslı'];
 export const VAXT = ['Ayçiçeği', 'Eğrelti', 'Mantar', 'Nilüfer', 'Orkide', 'Kaktüs', 'Lale'];

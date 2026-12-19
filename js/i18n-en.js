@@ -215,4 +215,6 @@ export const EN = {
   "Om {0} dagar": "In {0} days",
   "Rädda {0} tak i dag": "Save {0} roofs today",
   "sista dagen": "last day",
+  "Prova: tryck på den som blinkar.": "Try it: tap the one that blinks.",
+  "{0} av {1} droppar": "{0} of {1} drops",
 };

@@ -122,6 +122,39 @@ PROV.a1 = async (browser) => {
   await ctx.close();
 };
 
+// m4: bladguiden går vidare först när ett blad vrids; m6: torra krukor och förlustrutan
+PROV.m4 = async (browser) => {
+  const sv = JSON.parse(JSON.stringify(MITT)); delete sv.tut.leafL;
+  const { page, ctx } = await oppna(browser, 's390', sv);
+  await page.evaluate(() => window.__gh.G.goto('play', { room: 'k2', index: 0 }));
+  await vanta(page, 600);
+  await bild(page, 'm4-blad');
+  const t0 = await test(page);
+  ok(t0.tutAt === 'piece:leafL', `bladguiden visas (${t0.tutAt})`);
+  const typer = await page.evaluate(() => window.__gh.G.scene.P.pieces.map((p) => p.t));
+  const iG = typer.findIndex((x) => x === 'gutter'), iL = typer.findIndex((x) => x === 'leafL' || x === 'leafR');
+  await tryck(page, 100, 60);
+  ok((await test(page)).tutAt === 'piece:leafL', 'tryck i himlen går inte vidare');
+  if (iG >= 0) { await tryck(page, t0.xy[iG][0], t0.xy[iG][1]); ok((await test(page)).tutAt === 'piece:leafL', 'tryck på en ränna går inte vidare'); }
+  await tryck(page, t0.xy[iL][0], t0.xy[iL][1]);
+  const t1 = await test(page);
+  ok(!t1.tut || t1.tutAt !== 'piece:leafL', `tryck på bladet går vidare (${t1.tutAt})`);
+  await ctx.close();
+};
+PROV.m6 = async (browser) => {
+  const { page, ctx } = await oppna(browser, 's390', MITT);
+  await page.evaluate(() => window.__gh.G.goto('play', { room: 'k1', index: 3 }));
+  await vanta(page, 500);
+  await tryckHit(page, 'r.sh === 28 && r.sw > 100', 'Släpp regnet');
+  for (let i = 0; i < 120; i++) { const p = (await test(page)).phase; if (p === 'fail' || p === 'bloom') break; await vanta(page, 100); }
+  await vanta(page, 300); await bild(page, 'm6-blink');
+  await vanta(page, 1800);
+  const sc = await scen(page);
+  ok(sc.menu === 'lose', `Nästan! (${sc.menu})`);
+  await bild(page, 'm6-nastan');
+  await ctx.close();
+};
+
 const srv = await startServer(PORT);
 const browser = await chromium.launch({ args: ['--use-angle=d3d11'] });
 const valda = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(PROV);

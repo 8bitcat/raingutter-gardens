@@ -204,6 +204,8 @@ export const TX = {
   "Återställ köp": "Ripristina acquisti",
   "Öppna i butiken": "Apri il negozio",
   "Öppnas vid {0} stjärnor. Du har {1}.": "Si apre a {0} stelle. Ne hai {1}.",
+  "Prova: tryck på den som blinkar.": "Prova: tocca quella che lampeggia.",
+  "{0} av {1} droppar": "{0} su {1} gocce",
 };
 export const ADJ = ["Felice", "Solare", "Dormiente", "Diligente", "Prode", "Sapiente", "Birbante", "Gentile", "Vivace", "Mite", "Ficcanaso", "Nobile", "Dolce", "Veloce", "Umile", "Vincente"];
 export const VAXT = ["Girasole", "Felce", "Fungo", "Ninfea", "Orchidea", "Cactus", "Tulipano"];

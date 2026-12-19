@@ -204,6 +204,8 @@ export const TX = {
   "Återställ köp": "Aankopen herstellen",
   "Öppna i butiken": "Open de winkel",
   "Öppnas vid {0} stjärnor. Du har {1}.": "Gaat open bij {0} sterren. Je hebt er {1}.",
+  "Prova: tryck på den som blinkar.": "Probeer het: tik op degene die knippert.",
+  "{0} av {1} droppar": "{0} van {1} druppels",
 };
 export const ADJ = ["Blije", "Zonnige", "Slaperige", "IJverige", "Dappere", "Wijze", "Brutale", "Lieve", "Vrolijke", "Kalme", "Nieuwsgierige", "Trotse", "Zachte", "Snelle", "Verlegen", "Gelukkige"];
 export const VAXT = ["Zonnebloem", "Varen", "Paddenstoel", "Waterlelie", "Orchidee", "Cactus", "Tulp"];

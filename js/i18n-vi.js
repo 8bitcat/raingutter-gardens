@@ -204,6 +204,8 @@ export const TX = {
   "Återställ köp": "Khôi phục mua hàng",
   "Öppna i butiken": "Mở cửa hàng",
   "Öppnas vid {0} stjärnor. Du har {1}.": "Mở khi có {0} sao. Bạn có {1}.",
+  "Prova: tryck på den som blinkar.": "Thử đi: chạm vào cái đang nhấp nháy.",
+  "{0} av {1} droppar": "{0}/{1} giọt",
 };
 export const ADJ = ["Vui Vẻ", "Rạng Rỡ", "Buồn Ngủ", "Chăm Chỉ", "Dũng Cảm", "Thông Thái", "Tinh Nghịch", "Tốt Bụng", "Tươi Tắn", "Điềm Tĩnh", "Tò Mò", "Tự Hào", "Hiền Lành", "Nhanh Nhẹn", "Nhút Nhát", "May Mắn"];
 export const VAXT = ["Hoa Hướng Dương", "Dương Xỉ", "Cây Nấm", "Hoa Súng", "Hoa Lan", "Xương Rồng", "Hoa Tulip"];

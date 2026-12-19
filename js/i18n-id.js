@@ -204,6 +204,8 @@ export const TX = {
   "Återställ köp": "Pulihkan pembelian",
   "Öppna i butiken": "Buka toko",
   "Öppnas vid {0} stjärnor. Du har {1}.": "Terbuka di {0} bintang. Kamu punya {1}.",
+  "Prova: tryck på den som blinkar.": "Coba: ketuk yang berkedip.",
+  "{0} av {1} droppar": "{0} dari {1} tetes",
 };
 export const ADJ = ['Ceria', 'Cerah', 'Mengantuk', 'Rajin', 'Berani', 'Bijak', 'Usil', 'Baik', 'Lincah', 'Tenang', 'Penasaran', 'Bangga', 'Lembut', 'Gesit', 'Pemalu', 'Beruntung'];
 export const VAXT = ['Bunga Matahari', 'Pakis', 'Jamur', 'Teratai', 'Anggrek', 'Kaktus', 'Tulip'];

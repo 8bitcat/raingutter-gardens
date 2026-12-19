@@ -12,7 +12,7 @@ import { askOnce, declineAsk, notisOn, setNotis, notisAvailable } from './notify
 import { V, nameText, addFriend, removeFriend, loadFriends, hello } from './vanner.js';
 import { MORE, moreUrl } from './more.js';
 import { APP_STORE_ID, VERSION, WEB } from './config.js';
-import { nextUnlock } from './house.js';
+import { nextUnlock, SPECIES } from './house.js';
 import { gcKolla } from './prestationer.js';
 import { gcShow, gcState } from './gamecenter.js';
 import { handelse, eventActive, eventSoon, eventDayNo, daysLeft, daysUntil, giftReadyEv, claimGift, giftFor, challenge, claimChallenge, challengesDone, roseOwned, GOAL, PRIZE, ROSE_AT, markSeen } from './handelse.js';
@@ -98,12 +98,14 @@ export function makeMenus(G) {
 
     lose(c) {
       const r = arg, w = PW(), offer = r.tries >= 4 && totalSolved() >= 10 && !save.offered['rc_' + r.key] && !r.daily;
-      const h = offer ? 168 : 128, [x, y] = center(w, h);
+      // vilka krukor som fick för lite (rapporten m6): «Ros: 3 av 7 droppar»
+      const torra = (r.need || []).map((nd, i) => (r.pots[i] < nd ? `${t(SPECIES.find((s) => s.id === r.kinds[i])?.name || '')}: ${t('{0} av {1} droppar', r.pots[i], nd)}` : null)).filter(Boolean).slice(0, 2);
+      const h = (offer ? 168 : 128) + (torra.length ? 12 : 0), [x, y] = center(w, h);
       dim(c, 0.35);
       const p = panel(c, x, y, w, h, t('Nästan!'), null, 'panel_paper');
-      const left = r.pots.map((n, i) => n).length;
       para(c, t('Plantorna fick inte nog med vatten. Vrid några bitar och försök igen.'), p.x, p.y + 2, p.w, { align: 'center', color: C.ink });
       let yy = p.y + 34;
+      if (torra.length) { text(c, fit(torra.join(', '), p.w, 'small'), p.x + p.w / 2, yy - 2, { font: 'small', align: 'center', color: C.terra2 }); yy += 12; }
       if (offer) {
         nine(c, 'panel_seed', p.x, yy, p.w, 40, (cc, X, Y, W2, H2) => { cc.fillStyle = C.sun; cc.fillRect(X, Y, W2, H2); });
         icon(c, 'raincoat', p.x + 5, yy + 4);

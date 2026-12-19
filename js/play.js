@@ -42,13 +42,15 @@ export function makePlay(G, spec) {
     tutQ.push({ s: 'Bra! Nu leder rännan vattnet rätt. Tryck på Släpp regnet.', at: 'rain', until: 'rain' });
     tutQ.push({ s: 'Titta hur vattnet rinner! När krukan är full blommar taket.', at: 'pots', until: 'tap', small: true });
   } else {
-    for (const ty of ['leafL', 'hatch', 'spout']) if (P.pieces.some((p) => p.t === ty || (ty === 'leafL' && p.t === 'leafR')) && !save.tut[ty]) { tutQ.push({ s: FIRST[ty], at: 'piece:' + ty, until: 'tap', flag: ty }); break; }
+    // en ny sorts bit lärs ut genom att spelaren trycker på den (rapporten m4, grundregel 1c): guiden går vidare
+    // först när en bit av just den sorten vrids
+    for (const ty of ['leafL', 'hatch', 'spout']) if (P.pieces.some((p) => p.t === ty || (ty === 'leafL' && p.t === 'leafR')) && !save.tut[ty]) { tutQ.push({ s: FIRST[ty], s2: 'Prova: tryck på den som blinkar.', at: 'piece:' + ty, until: 'toggle', ty, flag: ty }); break; }
     if (P.can && !save.tut.can) tutQ.push({ s: FIRST.can, at: 'can', until: 'tap', flag: 'can' });
     if (!daily && spec.room === 'storm' && !save.tut.storm) tutQ.push({ s: FIRST.storm, at: null, until: 'tap', flag: 'storm' });
   }
   const nextTut = () => { tut = tutQ.shift() || null; if (tut) { tut.t0 = time; if (tut.flag) { save.tut[tut.flag] = 1; persist(); } } else if (key === 'k1:0' && !save.tut.guide) { save.tut.guide = 1; persist(); G.st8Once?.('intro_klar'); } };
   nextTut();
-  const tutDone = (ev) => { if (tut && tut.until === ev) nextTut(); };
+  const tutDone = (ev, ty) => { if (tut && tut.until === ev && (!tut.ty || tut.ty === ty || (tut.ty === 'leafL' && ty === 'leafR'))) nextTut(); };
 
   music('tak');
   if (!daily) save.cur = { key }; persist();
@@ -70,7 +72,7 @@ export function makePlay(G, spec) {
     lastAct = time;
     if (sim) sim.toggle(i);
     if (!silent) { play(PIECE_SOUND[P.pieces[i].t] || 'turn'); const p = P.pieces[i]; tapRing = { x: p.x, y: p.y, t0: time }; }
-    tutDone('toggle');
+    tutDone('toggle', P.pieces[i].t);
   }
   function release() {
     if (phase !== 'setup') return;
@@ -116,7 +118,8 @@ export function makePlay(G, spec) {
       phase = 'fail'; phaseT = time;
       const tries = addTry(key);
       play('fel');
-      result = { ...r, tries, key, spec, daily };
+      const pt = sim.targets.filter((g) => !g.can);
+      result = { ...r, tries, key, spec, daily, need: pt.map((g) => g.need), kinds: pt.map((g) => g.kind) };
     }
   }
 
@@ -216,6 +219,7 @@ export function makePlay(G, spec) {
           else if (g.n > 0) fr = 1 + Math.min(2, Math.floor(f * 3));
           if (!draw(c, nm, x, y - TS, fr)) { c.fillStyle = '#c8503e'; c.fillRect(x + 1, y + 4, 14, 12); c.fillStyle = full ? C.sun : g.n ? C.green : '#a46a3a'; c.fillRect(x + 5, y - 8, 6, 12); }
         }
+        if ((phase === 'fail' || phase === 'failed') && !full && !g.can && Math.floor(time * 4) % 2) { c.fillStyle = '#e8604c'; c.fillRect(x - 2, y - TS - 2, 20, 1); c.fillRect(x - 2, y + TS + 1, 20, 1); c.fillRect(x - 2, y - TS - 2, 1, TS * 2 + 4); c.fillRect(x + 17, y - TS - 2, 1, TS * 2 + 4); }
         // vatten kvar att ge
         // räknaren på en ljus platta (rapporten 19 dec, u1: syntes knappt mot taket)
         const s = full ? '✓' : `${g.n}/${g.need}`, pw = tw(s, 'small') + 6;
@@ -287,7 +291,8 @@ export function makePlay(G, spec) {
           phase = 'won'; G.onWin(result);
         }
       }
-      if (phase === 'fail' && time - phaseT > 0.9 && !G.menus.open) { phase = 'failed'; G.menus.show('lose', result); }
+      // krukorna som fick för lite blinkar en stund innan «Nästan!» (rapporten m6)
+      if (phase === 'fail' && time - phaseT > 1.6 && !G.menus.open) { phase = 'failed'; G.menus.show('lose', result); }
 
       // ---------- överst: tillbaka, rubrik, stjärnor, tips ----------
       const y0 = ui.safeT + 3;
@@ -320,15 +325,16 @@ export function makePlay(G, spec) {
 
       // ---------- Wrens pratbubbla ----------
       if (tut && !G.menus.open) {
-        const bw = W - 16, th = paraH(t(tut.s), bw - 56) + 22, bxx = 8, byy = Math.max(ui.safeT + 30, by - 4 - (tut.at === 'rain' || tut.at === 'pots' ? 0 : 0));
+        const msg = t(tut.s) + (tut.s2 ? ' ' + t(tut.s2) : '');
+        const bw = W - 16, th = paraH(msg, bw - 56) + 22, bxx = 8, byy = Math.max(ui.safeT + 30, by - 4 - (tut.at === 'rain' || tut.at === 'pots' ? 0 : 0));
         let yy = tut.at === 'rain' || tut.at === 'can' ? by + 30 : yb - th - 6;
         yy = Math.max(ui.safeT + 30, Math.min(yy, yb - th - 4));
         // steg 3 (titta på vattnet): bubblan över knappraden, som inte behövs medan det regnar, så att rännan och
         // vattnet syns (rapporten 19 dec, m1: bubblan låg över rännan)
-        if (tut.at === 'pots') yy = H - ui.safeB - th - 2;
+        if (tut.at === 'pots' || tut.ty) yy = H - ui.safeB - th - 2;
         nine(c, 'bubble', bxx, yy, bw, th, (cc, X, Y, W2, H2) => { cc.fillStyle = C.cream; cc.fillRect(X, Y, W2, H2); });
         draw(c, 'wren_face_happy', bxx + 5, yy + 5) || (c.fillStyle = C.sun, c.fillRect(bxx + 6, yy + 6, 36, 36));
-        para(c, t(tut.s), bxx + 48, yy + 6, bw - 56, { color: C.ink });
+        para(c, msg, bxx + 48, yy + 6, bw - 56, { color: C.ink });
         if (tut.until === 'tap') { text(c, t('Tryck för att fortsätta'), bxx + bw - 6, yy + th - 9, { font: 'small', align: 'right', color: C.grey }); ui.hit(0, 0, W, H, () => nextTut(), { sound: 'click' }); }
         else { text(c, t('Hoppa över'), bxx + bw - 6, yy + th - 9, { font: 'small', align: 'right', color: C.grey }); ui.hit(bxx + bw - 72, yy + th - 22, 76, 26, () => { tutQ.length = 0; nextTut(); }, { sound: 'click' }); }
         // pekaren: en blinkande ring där det händer
