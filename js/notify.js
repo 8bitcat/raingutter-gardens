@@ -8,6 +8,7 @@
 // ruta före Apples, och efter 14 dagar utan appen kommer inget mer lokalt.
 // Läget sparas för sig (raingutter.notis), så att «Börja om» inte frågar om lov igen.
 import { t } from './i18n.js';
+import { NAMN, medNamn } from './appnamn.js';
 import { streakNow, giftReady } from './gavor.js';
 import { dailyDone, totalSolved, dayNo } from './state.js';
 import { ripeAt } from './house.js';
@@ -75,7 +76,7 @@ export function plan(now = Date.now()) {
   // växthuset: när första plantan är mogen
   const r = ripeAt(now);
   if (r) out.push({ id: IDS.ripe, prio: 0, t: r.t + 60000, body: t('Dina {0} i växthuset har blommat, skörda fröna!', t(r.plural)) });
-  for (const x of out) { x.t = allowed(x.t); x.title = 'Raingutter Gardens'; }
+  for (const x of out) { x.t = allowed(x.t); x.title = NAMN(); x.body = medNamn(x.body); }
   const perDay = new Map(), keep = [];
   for (const x of out.sort((a, b) => a.prio - b.prio)) { const d = new Date(x.t).toDateString(), c = perDay.get(d) || 0; if (c < 2) { perDay.set(d, c + 1); keep.push(x); } }
   return keep.filter((x) => x.t > now && x.t < now + 14 * DAY).sort((a, b) => a.t - b.t);

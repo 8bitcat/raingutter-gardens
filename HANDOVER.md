@@ -26,9 +26,9 @@
    - Läs NAMNVAL.md igen precis före inskicket.
    - Följ ASC-pausen (`_lock/asc-paus.json`).
 2. **När 1.1 är READY_FOR_SALE:** `asc-ppo.mjs skicka 1.1`. När PPO är godkänt: `asc-ppo.mjs starta 1.1` (6e:s spår).
-3. **Logotypen på startskärmen** (sprite `logo`, js/scenes.js) säger fortfarande «Raingutter Gardens». Byt den till «Let It
-   Rain» i Drömgården-stilen och släpp med `tools/slapp.mjs` som självuppdatering 1.0.6, gärna ihop med ljuden från
-   job-000082. Uppdatera också titeln i delningstexterna (js/main.js) och notiserna (js/notify.js).
+3. **Logotypen «Let It Rain» är klar (1.0.16, 19 dec):** sprite `logo_rain` (tools/pix/c/logo.py). js/appnamn.js läser
+   appens version (CapacitorUpdater.current().native) och visar nya logotypen, och «Let It Rain» i delningar och
+   notiser, först i 1.2 och senare. Den byts alltså av sig själv när 1.2 når butiken. Prov i webbläsaren: `?namn=ny`.
 4. Game Center på 13 nya språk (frivilligt): varje ny lokal behöver en egen bild, annars blir det 409 (APPLE-FEL, Hollowmere).
 
 ## Fallgrop

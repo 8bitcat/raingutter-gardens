@@ -2,6 +2,7 @@
 // (aldrig bråkskala, aldrig suddigt). Stående skärm: ca 206–264 spelpixlar bred (taket är 176) och minst 330 hög.
 // På breda skärmar (dator, liggande) ritas spelet i en mittkolumn.
 // Scenerna: start → stadskartan → taket (pusslet), och växthuset. Ovanpå ligger rutorna i menus.js.
+import { lasNamn, NAMN, medNamn } from './appnamn.js';
 import { avkoda as avkodaTak } from './egen.js';
 import { ui, C, text, tw, nine } from './ui.js';
 import { loadAssets, draw, wrenRock } from './assets.js';
@@ -156,14 +157,15 @@ const G = {
   shareDaily(r) {
     const L = r.L || null; let grid = '';
     if (L) for (const row of L.m.slice(1)) { let l = ''; for (const ch of row) l += ch === '.' ? '⬛' : '#^='.includes(ch) ? '🟫' : '1234'.includes(ch) ? '🌷' : ch === 'C' ? '🏆' : '🟧'; grid += l + '\n'; }
-    const s = `Raingutter Gardens – ${r.vecka ? t('Veckans storm') + ' #' + (r.spec.vecka + 1) : t('Dagens skur') + ' #' + (r.spec.daily + 1)}\n${'⭐'.repeat(r.stars)} ${fmtTime(r.secs)}\n${grid}`;
+    const s = `${NAMN()} – ${r.vecka ? t('Veckans storm') + ' #' + (r.spec.vecka + 1) : t('Dagens skur') + ' #' + (r.spec.daily + 1)}\n${'⭐'.repeat(r.stars)} ${fmtTime(r.secs)}\n${grid}`;
     G.share(s); G.st8Once('dagens_delad');
   },
   shareInvite() { G.share(t('Klara dagens skur med mig i Raingutter Gardens! Min vänkod: {0}', V.kod)); G.st8Once('van_inbjudan'); },
   // allt som delas får appens riktiga App Store-länk (flerspel8.dela: delningsrutan, annars kopiera)
   async share(textS) {
+    textS = medNamn(textS);
     window.__gh.shared = `${textS} https://apps.apple.com/app/id${APP_STORE_ID}`;
-    const r = window.flerspel8 ? await window.flerspel8.dela({ id: APP_STORE_ID, text: textS, titel: 'Raingutter Gardens' }) : 'avbruten';
+    const r = window.flerspel8 ? await window.flerspel8.dela({ id: APP_STORE_ID, text: textS, titel: NAMN() }) : 'avbruten';
     if (r === 'kopierad') G.flash = { s: t('Kopierat!'), life: 2 };
   },
   // «Fler spel»: listan från appar.8bitcat.io (våra spel som är ute), den inbyggda som reserv utan nät
@@ -283,6 +285,7 @@ hamtaHandelse();                                    // händelsens datum från s
   try { const A = window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins?.App : null; if (A) { A.addListener?.('appUrlOpen', (e) => lank(e?.url))?.catch?.(() => {}); A.getLaunchUrl?.().then((r) => lank(r?.url)).catch(() => {}); } } catch { /* ingen app */ }
   try { const q = new URLSearchParams(location.search).get('lank'); if (q) lank('raingutter://' + q); } catch { /* ok */ }
 }
+lasNamn();   // namnbytet i 1.2 (js/namn.js): logotypen och delningarna
 gcLogin().then(() => gcKolla()).catch(() => {});    // Game Center: tyst inloggning, aldrig en ruta vid start
 startShop((k) => { if (k) G.onBought(k); });
 for (const m of MORE) { const im = new Image(); im.onload = () => { if (!G.moreIcons[m.id]) G.moreIcons[m.id] = im; }; im.src = `img/more/${m.id}.jpg`; }

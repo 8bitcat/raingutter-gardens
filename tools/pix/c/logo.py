@@ -178,6 +178,54 @@ def make_logo():
     return im
 
 
+def make_logo_rain():
+    """«Let It Rain» (namnbytet i 1.2, NAMNVAL.md): samma rännbåge och droppar, «LET IT» i vattenblått och «RAIN» stort
+    i koppar, med blad och en blomma vid sidorna."""
+    W, H = 192, 80
+    im = new(W, H)
+    arc = new(W, H)
+    gutter_arc(arc, 4, W - 5, 1, 22, 8)
+    outline(arc, 'ink')
+    im.alpha_composite(arc)
+    for (x, y, b) in ((5, 32, True), (6, 41, False), (W - 8, 31, True), (W - 8, 40, False), (W - 7, 47, False),
+                      (36, 16, False), (150, 15, False), (96, 11, False)):
+        drop(im, x, y, b)
+    # LET IT
+    l1, w1, h1 = word('LET', 1, 3, 2)
+    l2, w2, h2 = word('IT', 1, 3, 2)
+    sp = 8
+    tx = (W - (w1 + sp + w2)) // 2; ty = 17
+    m1 = shift(l1, tx, 0) | shift(l2, tx + w1 + sp, 0)
+    s1 = new(W, H); paint(s1, shift(m1, 0, ty + 2), 'ink2'); outline(s1, 'ink2')
+    t1 = new(W, H); shade_word(t1, m1, 0, ty, max(h1, h2), ('w1', 'w2', 'w3', 'w4', 'w5')); outline(t1, 'ink')
+    im.alpha_composite(s1); im.alpha_composite(t1)
+    # RAIN
+    m, ww, hh = word('RAIN', 3, 3, 3)
+    ox = (W - ww) // 2; oy = 36
+    sh = new(W, H); paint(sh, shift(m, ox, oy + 3), 'ink2'); outline(sh, 'ink2')
+    letters = new(W, H)
+    shade_word(letters, m, ox, oy, hh, ('cu1', 'cu2', 'cu3', 'cu4', 'cu5'))
+    for (x, y) in m:
+        if y == 8 and (x, y - 1) in m and (x, y + 1) in m and (x - 1, y) in m:
+            px(letters, ox + x, oy + y, 'cu1')
+        if y == hh - 3 and (x * 7 + y) % 23 == 0:
+            px(letters, ox + x, oy + y, 'v2')
+    outline(letters, 'ink')
+    im.alpha_composite(sh); im.alpha_composite(letters)
+    # blad till vänster, blomma på stjälk till höger
+    deco = new(W, H)
+    leaf(deco, ox - 15, oy + hh - 13, flip=False, size=2)
+    leaf(deco, ox - 10, oy + hh - 7, flip=True, size=1)
+    sx = ox + ww + 8
+    for y in range(oy + 10, oy + hh):
+        px(deco, sx, y, 'g4')
+    leaf(deco, sx + 1, oy + hh - 8, flip=False, size=1)
+    flower(deco, sx, oy + 7)
+    outline(deco, 'inkgreen')
+    im.alpha_composite(deco)
+    return im
+
+
 # ---------------------------------------------------------------- appikonen
 BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
 
@@ -370,7 +418,10 @@ def build():
     big.save(p)
     big.resize((180, 180), Image.LANCZOS).save(os.path.join(ASSETS, 'logo', 'icon_180.png'))
     ic.save(os.path.join(PREV, 'c_icon_64.png'))
-    man = {'logo': {'file': 'logo/logo.png', 'w': lg.width, 'h': lg.height}}
+    lr = make_logo_rain()
+    save(lr, 'logo/logo_rain.png')
+    lr.resize((lr.width * 4, lr.height * 4), Image.NEAREST).save(os.path.join(PREV, 'c_logo_rain.png'))
+    man = {'logo': {'file': 'logo/logo.png', 'w': lg.width, 'h': lg.height}, 'logo_rain': {'file': 'logo/logo_rain.png', 'w': lr.width, 'h': lr.height}}
     return lg, ic, man
 
 

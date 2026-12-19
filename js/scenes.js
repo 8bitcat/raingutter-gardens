@@ -1,4 +1,5 @@
 // Startskärmen och stadskartan (kvarteren och deras tak).
+import { nyttNamn } from './appnamn.js';
 import { ui, C, text, tw, nine, button, roundButton, bar, icon, fit, para } from './ui.js';
 import { assets, draw, spr } from './assets.js';
 import { play, music } from './sound.js';
@@ -63,8 +64,8 @@ export function makeStart(G) {
       if (fx0 === 'snow') for (let i = 0; i < 46; i++) { const sp = 9 + (i * 7) % 13, fx = (i * 53 + Math.sin(time * 0.7 + i) * 6) % W, fy = (i * 97 + time * sp) % (H + 8) - 4; const X = Math.round((fx + W) % W), Y = Math.round(fy); c.fillStyle = '#fff8ec'; if (i % 3) c.fillRect(X, Y, 2, 2); else { c.fillRect(X, Y - 1, 1, 3); c.fillRect(X - 1, Y, 3, 1); } }
       const rn = jul ? null : spr('rain_fx'); if (rn) { const o = Math.floor(time * 4) % 4; for (let y = -64 + Math.floor((time * 70) % 64); y < H; y += 64) for (let x = 0; x < W; x += 64) draw(c, 'rain_fx', x, y, o); }
       // logotypen
-      const lg = spr('logo'), ly = ui.safeT + 30 + Math.round(Math.sin(time * 1.2) * 1.5);
-      if (lg) draw(c, 'logo', Math.round((W - lg.w) / 2), ly); else { text(c, 'RAINGUTTER', W / 2, ly + 10, { font: 'big', align: 'center', color: C.sun, outline: C.ink }); text(c, 'GARDENS', W / 2, ly + 28, { align: 'center', color: C.leaf, outline: C.ink }); }
+      const lnm = nyttNamn() && spr('logo_rain') ? 'logo_rain' : 'logo', lg = spr(lnm), ly = ui.safeT + 30 + Math.round(Math.sin(time * 1.2) * 1.5);
+      if (lg) draw(c, lnm, Math.round((W - lg.w) / 2), ly); else { text(c, 'RAINGUTTER', W / 2, ly + 10, { font: 'big', align: 'center', color: C.sun, outline: C.ink }); text(c, 'GARDENS', W / 2, ly + 28, { align: 'center', color: C.leaf, outline: C.ink }); }
       const cy = ui.safeT + 3;
       const sN = giftReady() ? streakNow() : gv.streak;
       // knapparna
