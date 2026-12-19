@@ -213,6 +213,11 @@ export const TX = {
   "Det här är mitt växthus! Tryck på solrosen för att välja den.": "Dette er drivhuset mitt! Trykk på solsikken for å velge den.",
   "Tryck på en tom låda, så planterar jag den.": "Trykk på en tom kasse, så planter jeg den.",
   "Nu växer den. Jag säger till när den är mogen, och då skördar du frön.": "Nå vokser den. Jeg sier fra når den er moden, og da høster du frø.",
+  "Karta": "Kart",
+  "Växthus": "Drivhus",
+  "Gåva": "Gave",
+  "Butik": "Butikk",
+  "Meny": "Meny",
 };
 export const ADJ = ["Glade", "Solrike", "Søvnige", "Flittige", "Modige", "Kloke", "Rampete", "Snille", "Spreke", "Rolige", "Nysgjerrige", "Stolte", "Milde", "Kvikke", "Sjenerte", "Heldige"];
 export const VAXT = ["Solsikke", "Bregne", "Fluesopp", "Vannlilje", "Orkidé", "Kaktus", "Tulipan"];

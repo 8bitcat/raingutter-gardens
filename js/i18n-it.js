@@ -213,6 +213,11 @@ export const TX = {
   "Det här är mitt växthus! Tryck på solrosen för att välja den.": "Questa è la mia serra! Tocca il girasole per sceglierlo.",
   "Tryck på en tom låda, så planterar jag den.": "Tocca una cassetta vuota e la pianto io.",
   "Nu växer den. Jag säger till när den är mogen, och då skördar du frön.": "Ora cresce. Ti avviso quando è matura, e raccogli semi.",
+  "Karta": "Mappa",
+  "Växthus": "Serra",
+  "Gåva": "Regalo",
+  "Butik": "Negozio",
+  "Meny": "Menu",
 };
 export const ADJ = ["Felice", "Solare", "Dormiente", "Diligente", "Prode", "Sapiente", "Birbante", "Gentile", "Vivace", "Mite", "Ficcanaso", "Nobile", "Dolce", "Veloce", "Umile", "Vincente"];
 export const VAXT = ["Girasole", "Felce", "Fungo", "Ninfea", "Orchidea", "Cactus", "Tulipano"];

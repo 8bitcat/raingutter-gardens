@@ -224,4 +224,9 @@ export const EN = {
   "Det här är mitt växthus! Tryck på solrosen för att välja den.": "This is my greenhouse! Tap the sunflower to pick it.",
   "Tryck på en tom låda, så planterar jag den.": "Tap an empty box and I will plant it.",
   "Nu växer den. Jag säger till när den är mogen, och då skördar du frön.": "Now it grows. I will tell you when it is ripe, and then you harvest seeds.",
+  "Karta": "Map",
+  "Växthus": "Garden",
+  "Gåva": "Gift",
+  "Butik": "Shop",
+  "Meny": "Menu",
 };

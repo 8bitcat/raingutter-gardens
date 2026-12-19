@@ -37,16 +37,19 @@ export function makeStart(G) {
       const nx = G.nextSpec();
       button(c, bx, by, bw, 32, t('Spela'), () => G.playNext(), { color: 'yellow', icon: 'play', sub: nx ? t(KVARTER.find((r) => r.id === nx.room).name) + ' · ' + t('Tak {0}', nx.index + 1) : null });
       // skylten för Julskurarna (pågår, eller börjar inom 14 dagar)
-      if (jul || eventSoon()) { const left = daysLeft(); button(c, bx + 10, by - 30, bw - 20, 26, t('Julskurarna'), () => G.menus.show('event'), { color: 'terra', icon: 'snow', font: 'med', sub: jul ? (left === 1 ? t('sista dagen') : t('{0} dagar kvar', left)) : t('Börjar {0}', datumText(handelse().start)), dot: jul ? eventSomething() || !eventSeen() : !eventSeen(), sound: 'open' }); }
+      // Julskurarna i den tomma himlen under logotypen, inte tätt över Spela (rapporten u2)
+      if (jul || eventSoon()) { const left = daysLeft(), ey = Math.min(by - 30, (lg ? ly + lg.h : ly + 40) + 26); button(c, bx + 10, ey, bw - 20, 26, t('Julskurarna'), () => G.menus.show('event'), { color: 'terra', icon: 'snow', font: 'med', sub: jul ? (left === 1 ? t('sista dagen') : t('{0} dagar kvar', left)) : t('Börjar {0}', datumText(handelse().start)), dot: jul ? eventSomething() || !eventSeen() : !eventSeen(), sound: 'open' }); }
       const dd = dailyDone();
       button(c, bx, by + 36, bw, 26, t('Dagens skur'), () => G.goto('play', { daily: dayNo() }), { color: dd ? 'cream' : 'blue', icon: dd ? 'check' : 'calendar', font: 'med', dot: !dd });
-      const icons = [['city', () => G.goto('map'), false], ['home', () => G.goto('house'), pendingItems() > 0], ['gift', () => G.menus.show('gift'), giftReady()], ['shop', () => G.menus.show('shop'), false], ['friends', () => G.menus.show('friends'), false], ['gear', () => G.menus.show('settings'), false]];
+      // text under de runda knapparna (rapporten u2: sex knappar utan text, kartan och växthuset såg likadana ut)
+      const icons = [['city', () => G.goto('map'), false, 'Karta'], ['home', () => G.goto('house'), pendingItems() > 0, 'Växthus'], ['gift', () => G.menus.show('gift'), giftReady(), 'Gåva'], ['shop', () => G.menus.show('shop'), false, 'Butik'], ['friends', () => G.menus.show('friends'), false, 'Vänner'], ['gear', () => G.menus.show('settings'), false, 'Meny']];
       const gap = Math.min(8, Math.floor((W - 8 - icons.length * 24) / (icons.length - 1))), tot = icons.length * 24 + (icons.length - 1) * gap, ix = (W - tot) >> 1, iy = by + 70;
-      nine(c, 'panel_glass', ix - 6, iy - 5, tot + 12, 34, (cc, X, Y, W2, H2) => { cc.fillStyle = 'rgba(220,236,240,0.7)'; cc.fillRect(X, Y, W2, H2); });
-      icons.forEach(([nm, f, dot], i) => roundButton(c, ix + i * (24 + gap), iy, nm, f, { dot, sound: 'open' }));
+      nine(c, 'panel_glass', ix - 6, iy - 5, tot + 12, 42, (cc, X, Y, W2, H2) => { cc.fillStyle = 'rgba(220,236,240,0.7)'; cc.fillRect(X, Y, W2, H2); });
+      icons.forEach(([nm, f, dot, lb], i) => { const x = ix + i * (24 + gap); roundButton(c, x, iy, nm, f, { dot, sound: 'open' }); text(c, fit(t(lb), 24 + gap, 'small'), x + 12, iy + 27, { font: 'small', align: 'center', color: C.ink }); ui.hit(x - (gap >> 1), iy + 24, 24 + gap, 10, f, { sound: 'open' }); });
       // räknarna överst: sviten, frön och stjärnor
       const chip = (x, w, ic, s, f) => { nine(c, 'panel_glass', x, cy, w, 20, (cc, X, Y, W2, H2) => { cc.fillStyle = 'rgba(220,236,240,0.7)'; cc.fillRect(X, Y, W2, H2); }); icon(c, ic, x + 3, cy + 2); text(c, s, x + w - 5, cy + 7, { align: 'right', color: C.ink }); ui.hit(x, cy, w, 20, f, { sound: 'open' }); };
-      chip(4, 46, 'streak', String(sN), () => G.menus.show('gift'));
+      // sviten: en låga och «dagar i rad» (rapporten u2: droppen såg ut som tipsen och inget sa vad siffran var)
+      { const ss = sN === 1 ? t('1 dag i rad') : t('{0} dagar i rad', sN), w = tw(ss, 'small') + 22; nine(c, 'panel_glass', 4, cy, w, 20, (cc, X, Y, W2, H2) => { cc.fillStyle = 'rgba(220,236,240,0.7)'; cc.fillRect(X, Y, W2, H2); }); flame(c, 9, cy + 4, sN > 0); text(c, ss, 21, cy + 8, { font: 'small', color: C.ink }); ui.hit(4, cy, w, 20, () => G.menus.show('gift'), { sound: 'open' }); }
       const st = String(totalStars()), sw = tw(st) + 30;
       chip(W - sw - 4, sw, 'star', st, () => G.goto('map'));
       const sd = String(save.seeds), sdw = tw(sd) + 30;
@@ -54,6 +57,13 @@ export function makeStart(G) {
       text(c, 'v' + VERSION, W - 3, H - ui.safeB - 7, { font: 'small', align: 'right', color: 'rgba(42,28,30,0.55)' });
     },
   };
+}
+
+// sviten: en liten låga i bildpunkter (terrakotta, gul kärna), grå när sviten är bruten
+const FLAME = ['...o...', '..oo...', '..ooo..', '.ooYoo.', '.oYYYo.', 'ooYYYoo', 'ooYYYoo', '.ooYoo.', '..ooo..'];
+function flame(c, x, y, on) {
+  FLAME.forEach((row, j) => { for (let i = 0; i < row.length; i++) { const ch = row[i]; if (ch === '.') continue; c.fillStyle = !on ? (ch === 'Y' ? '#b8aaa0' : '#8a8278') : ch === 'Y' ? '#f6d050' : '#e8604c'; c.fillRect(x + i, y + j, 1, 1); } });
+  c.fillStyle = 'rgba(42,28,30,0.6)'; c.fillRect(x + 1, y + 9, 5, 1);
 }
 
 // slingrande väg av noder om kartan saknar egna platser

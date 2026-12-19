@@ -213,6 +213,11 @@ export const TX = {
   "Det här är mitt växthus! Tryck på solrosen för att välja den.": "Dit is mijn kas! Tik op de zonnebloem om hem te kiezen.",
   "Tryck på en tom låda, så planterar jag den.": "Tik op een lege bak, dan plant ik hem.",
   "Nu växer den. Jag säger till när den är mogen, och då skördar du frön.": "Nu groeit hij. Ik zeg het als hij rijp is, dan oogst je zaadjes.",
+  "Karta": "Kaart",
+  "Växthus": "Kas",
+  "Gåva": "Cadeau",
+  "Butik": "Winkel",
+  "Meny": "Menu",
 };
 export const ADJ = ["Blije", "Zonnige", "Slaperige", "IJverige", "Dappere", "Wijze", "Brutale", "Lieve", "Vrolijke", "Kalme", "Nieuwsgierige", "Trotse", "Zachte", "Snelle", "Verlegen", "Gelukkige"];
 export const VAXT = ["Zonnebloem", "Varen", "Paddenstoel", "Waterlelie", "Orchidee", "Cactus", "Tulp"];

@@ -213,6 +213,11 @@ export const TX = {
   "Det här är mitt växthus! Tryck på solrosen för att välja den.": "To moja szklarnia! Dotknij słonecznika, aby go wybrać.",
   "Tryck på en tom låda, så planterar jag den.": "Dotknij pustej skrzynki, a ją posadzę.",
   "Nu växer den. Jag säger till när den är mogen, och då skördar du frön.": "Teraz rośnie. Powiem ci, gdy dojrzeje, a wtedy zbierzesz nasiona.",
+  "Karta": "Mapa",
+  "Växthus": "Ogród",
+  "Gåva": "Prezent",
+  "Butik": "Sklep",
+  "Meny": "Menu",
 };
 export const ADJ = ['Wesoły', 'Słoneczny', 'Śpiący', 'Pracowity', 'Dzielny', 'Mądry', 'Psotny', 'Miły', 'Żwawy', 'Spokojny', 'Ciekawski', 'Dumny', 'Łagodny', 'Szybki', 'Nieśmiały', 'Szczęśliwy'];
 export const VAXT = ['Słonecznik', 'Paprotnik', 'Grzybek', 'Nenufar', 'Storczyk', 'Kaktus', 'Tulipan'];

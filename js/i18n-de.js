@@ -213,6 +213,11 @@ export const TX = {
   "Det här är mitt växthus! Tryck på solrosen för att välja den.": "Das ist mein Gewächshaus! Tippe auf die Sonnenblume, um sie zu wählen.",
   "Tryck på en tom låda, så planterar jag den.": "Tippe auf einen leeren Kasten, dann pflanze ich sie.",
   "Nu växer den. Jag säger till när den är mogen, och då skördar du frön.": "Jetzt wächst sie. Ich sage dir, wenn sie reif ist, dann erntest du Samen.",
+  "Karta": "Karte",
+  "Växthus": "Garten",
+  "Gåva": "Geschenk",
+  "Butik": "Shop",
+  "Meny": "Menü",
 };
 export const ADJ = ["Fröhliche", "Sonnige", "Schläfrige", "Fleißige", "Mutige", "Weise", "Freche", "Liebe", "Muntere", "Ruhige", "Neugierige", "Stolze", "Sanfte", "Flinke", "Schüchterne", "Glückliche"];
 export const VAXT = ["Sonnenblume", "Distel", "Morchel", "Seerose", "Orchidee", "Kaktee", "Tulpe"];

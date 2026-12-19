@@ -213,6 +213,11 @@ export const TX = {
   "Det här är mitt växthus! Tryck på solrosen för att välja den.": "Burası benim seram! Seçmek için ayçiçeğine dokun.",
   "Tryck på en tom låda, så planterar jag den.": "Boş bir kutuya dokun, ben ekeyim.",
   "Nu växer den. Jag säger till när den är mogen, och då skördar du frön.": "Şimdi büyüyor. Olgunlaşınca haber veririm, sen de tohum hasat edersin.",
+  "Karta": "Harita",
+  "Växthus": "Sera",
+  "Gåva": "Hediye",
+  "Butik": "Mağaza",
+  "Meny": "Menü",
 };
 export const ADJ = ['Neşeli', 'Güneşli', 'Uykulu', 'Çalışkan', 'Cesur', 'Bilge', 'Yaramaz', 'Sevecen', 'Canlı', 'Sakin', 'Meraklı', 'Gururlu', 'Nazik', 'Hızlı', 'Utangaç', 'Şanslı'];
 export const VAXT = ['Ayçiçeği', 'Eğrelti', 'Mantar', 'Nilüfer', 'Orkide', 'Kaktüs', 'Lale'];

@@ -213,6 +213,11 @@ export const TX = {
   "Det här är mitt växthus! Tryck på solrosen för att välja den.": "Ini rumah kacaku! Ketuk bunga matahari untuk memilihnya.",
   "Tryck på en tom låda, så planterar jag den.": "Ketuk kotak kosong, nanti aku tanam.",
   "Nu växer den. Jag säger till när den är mogen, och då skördar du frön.": "Sekarang tumbuh. Nanti aku kabari saat matang, lalu kamu panen benih.",
+  "Karta": "Peta",
+  "Växthus": "Kebun",
+  "Gåva": "Hadiah",
+  "Butik": "Toko",
+  "Meny": "Menu",
 };
 export const ADJ = ['Ceria', 'Cerah', 'Mengantuk', 'Rajin', 'Berani', 'Bijak', 'Usil', 'Baik', 'Lincah', 'Tenang', 'Penasaran', 'Bangga', 'Lembut', 'Gesit', 'Pemalu', 'Beruntung'];
 export const VAXT = ['Bunga Matahari', 'Pakis', 'Jamur', 'Teratai', 'Anggrek', 'Kaktus', 'Tulip'];

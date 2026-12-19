@@ -19,7 +19,7 @@ async function oppna(browser, sz, saveObj, extra = '') {
   const page = await ctx.newPage();
   page.on('pageerror', (e) => fel.push(`${sz}: ${e.message}`));
   await page.addInitScript(([s]) => { localStorage.clear(); if (s) localStorage.setItem('raingutter.save', s); localStorage.setItem('raingutter.notis', JSON.stringify({ asked: 1 })); }, [saveObj ? JSON.stringify(saveObj) : null]);
-  await page.goto(`http://127.0.0.1:${PORT}/index.html?safe=1&las=1&lang=sv${extra}`);
+  await page.goto(`http://127.0.0.1:${PORT}/index.html?safe=1&las=1${extra.includes('lang=') ? '' : '&lang=sv'}${extra}`);
   await page.waitForFunction(() => window.__gh?.ready, null, { timeout: 30000 });
   // tryckytorna i grundskalan: lägg på en mätare runt ui.hit
   await page.evaluate(() => {
@@ -187,6 +187,23 @@ PROV.vx = async (browser) => {
     await tryck(page, 100, 200);
     const g3 = await g();
     ok(g3.v === 1, `${sz}: guiden klar efter tre steg (${g3.v})`);
+    await ctx.close();
+  }
+};
+
+// u2: startskärmen med text under knapparna, svitens låga och Julskurarna under logotypen
+PROV.u2 = async (browser) => {
+  for (const [sz, lang] of [['s390', 'sv'], ['s430', 'sv'], ['s390', 'de'], ['s390', 'ar']]) {
+    const { page, ctx } = await oppna(browser, sz, MITT, `&lang=${lang}`);
+    await page.evaluate(() => window.__gh.G.goto('start'));
+    await vanta(page, 600);
+    await bild(page, `u2-${sz}-${lang}`);
+    if (lang === 'sv') {
+      // texten «Växthus» under andra knappen: en tryckyta 10 hög under ikonerna
+      const r = (await hits(page)).filter((h) => h.sh === 10).sort((a, b) => a.x - b.x)[1];
+      await tryck(page, r.x + r.w / 2, r.y + r.h / 2);
+      ok((await scen(page)).scene === 'house', `${sz}: texten Växthus öppnar växthuset`);
+    }
     await ctx.close();
   }
 };
