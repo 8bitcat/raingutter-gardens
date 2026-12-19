@@ -29,6 +29,9 @@ export const KV = {
   // Pumphuset (rapporten s1): pumpar som lyfter vattnet till ett utlopp högre upp. Sist i listan, så att de andra
   // kvarterens frön (platsen i listan) inte ändras.
   k5: { n: 15, set: ['R', 'B', 'H', 'S', 'P', 'P'], must: 'P', k: [5, 8], pots: [3, 4], slack: [1.25, 1.12], cloud: [2, 3] },
+  // Frostkvarteret och Ångbacken (rapporten s5): kaminer som smälter is, och ångpannor som skickar vattnet uppåt
+  k6: { n: 15, set: ['R', 'B', 'H', 'S', 'K', 'K'], must: 'K', k: [5, 8], pots: [3, 4], slack: [1.24, 1.11], cloud: [2, 3] },
+  k7: { n: 15, set: ['R', 'B', 'H', 'S', 'V', 'V'], must: 'V', k: [5, 8], pots: [3, 4], slack: [1.23, 1.1], cloud: [2, 3] },
 };
 const GUIDE = { n: 1, set: ['R'], must: 'R', k: [1, 1], pots: [1, 1], slack: [1.6, 1.6], cloud: [1, 1] };
 
@@ -82,6 +85,26 @@ function generate(kv, t, R) {
         g[y][f.x] = R() < 0.5 ? 'P' : 'p'; g[yo][xo] = 'o';
         pumps.push({ px: f.x, py: y, ox: xo, oy: yo });
         flows.push({ x: f.x, y: y + 1 }, { x: xo, y: yo + 1 }); ok = true;
+      } else if (type === 'K') {
+        // isblock i strålen och en kamin bredvid; ibland ett isblock till på kaminens andra sida (där annat vatten
+        // kommer ner), så att samma kamin smälter två vägar
+        const d = R() < 0.5 ? 1 : -1, hx = f.x + d;
+        if (y + 1 > 11 || !empty(hx, y) || !empty(f.x - d, y + 1) && !empty(f.x - d, y)) continue;
+        g[y][f.x] = 'i'; g[y][hx] = R() < 0.5 ? 'K' : 'k';
+        flows.push({ x: f.x, y: y + 1 }, { x: f.x - d, y: y + 1 }, { x: hx + d, y: y + 1 });
+        const x2 = hx + d, src = flows.find((q) => q.x === x2 && q.y <= y && colClear(x2, q.y, y));
+        if (src && empty(x2, y) && R() < 0.6) { g[y][x2] = 'i'; flows.splice(flows.indexOf(src), 1); flows.push({ x: x2, y: y + 1 }, { x: x2 + d, y: y + 1 }); }
+        ok = true;
+      } else if (type === 'V') {
+        // ångpanna: ångan stiger två rutor snett upp åt det ena eller andra hållet och regnar ner där
+        if (y < 5) continue;
+        const okSide = (d) => { const x1 = f.x + d, x2 = f.x + 2 * d; return x2 >= 0 && x2 < W && empty(x1, y - 1) && empty(x1, y - 2) && empty(x2, y - 2) && empty(x2, y - 3) && empty(x2, y - 1); };
+        const L0 = okSide(-1), R0 = okSide(1);
+        if (!L0 && !R0) continue;
+        g[y][f.x] = L0 && R0 ? (R() < 0.5 ? 'V' : 'v') : R0 ? 'v' : 'V';   // startläget pekar ofta åt fel håll
+        if (R0) flows.push({ x: f.x + 2, y: y - 2 });
+        if (L0) flows.push({ x: f.x - 2, y: y - 2 });
+        ok = true;
       } else if (type === 'S') {
         if (!empty(f.x - 1, y) || !empty(f.x + 1, y)) continue;
         g[y][f.x] = R() < 0.5 ? 'S' : 's'; flows.push({ x: f.x - 1, y: y + 1 }, { x: f.x + 1, y: y + 1 }); ok = true;

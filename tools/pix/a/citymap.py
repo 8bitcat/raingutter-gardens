@@ -15,6 +15,8 @@ KV = {
     'k3': dict(name='Luckhusen', n=15, seed=33, cycles=2.4, phase=1.3, amp=80),
     'k4': dict(name='Stuprörstorget', n=15, seed=44, cycles=2.0, phase=3.6, amp=74),
     'k5': dict(name='Pumphuset', n=15, seed=66, cycles=2.6, phase=5.0, amp=72),
+    'k6': dict(name='Frostkvarteret', n=15, seed=77, cycles=2.2, phase=0.8, amp=76),
+    'k7': dict(name='Ångbacken', n=15, seed=88, cycles=2.8, phase=2.4, amp=70),
     'storm': dict(name='Stormkvarteret', n=30, seed=55, cycles=4.2, phase=0.6, amp=86),
 }
 
@@ -109,6 +111,14 @@ THEMES = {
     'k5': dict(sky=['#8cb8d0', '#b4d4e0', '#f6e8d4'], walls=['brick', 'stone', 'brick', 'wood', 'ochre'],
                roofs=['copper', 'slate', 'tile', 'copper', 'dark'], roof_k=['flat', 'gable', 'flat', 'hip', 'mansard'],
                wsc=(16, 24), path='square', ground=col('s3')),
+    # Frostkvarteret: kall himmel, snö på taken och istappar (rapporten s5)
+    'k6': dict(sky=['#a4c4dc', '#c8dcec', '#f4f4f0'], walls=['blue', 'cream', 'stone', 'blue', 'rose'],
+               roofs=['slate', 'dark', 'slate', 'tile', 'copper'], roof_k=['gable', 'hip', 'gable', 'mansard', 'gable'],
+               wsc=(14, 22), path='square', ground=col('s2')),
+    # Ångbacken: varm dis, tegel och höga skorstenar med ånga (rapporten s5)
+    'k7': dict(sky=['#b4a8c0', '#d4c4c8', '#f6e4d0'], walls=['brick', 'ochre', 'brick', 'stone', 'cream'],
+               roofs=['tile', 'copper', 'dark', 'tile', 'slate'], roof_k=['hip', 'flat', 'gable', 'flat', 'hip'],
+               wsc=(14, 22), path='cobble', ground=col('s3')),
     'storm': dict(sky=['#8c7cb4', '#a898c8', '#c8bcdc'],
                   walls=[[mix(c, 'l4', 0.25) for c in T.WALLS[k]] for k in ('blue', 'stone', 'brick', 'green', 'blue')],
                   roofs=['slate', 'copper', 'slate', 'dark', 'slate'], roof_k=['gable', 'hip', 'mansard', 'gable', 'hip'],
@@ -337,6 +347,42 @@ def water_tower(im, x, by):
     im.alpha_composite(lay)
 
 
+def snow_cap(im, inf, rh):
+    """Snö på ett tak: överst i varje kolumn av taket, 1–2 bildpunkter, plus istappar under takfoten."""
+    p = im.load()
+    y0 = max(0, inf['top'] - rh - 3)
+    for x in range(max(0, inf['x']), min(im.width, inf['x'] + inf['w'])):
+        # takets kontur är mörk: snön ligger direkt under den (bakgrunden ovanför är redan målad)
+        for y in range(y0, min(im.height, inf['top'] + 2)):
+            r, g_, b_, _ = p[x, y]
+            if r * 0.3 + g_ * 0.55 + b_ * 0.15 < 72:
+                if y + 1 < im.height:
+                    px(im, x, y + 1, 'n1')
+                if y + 2 < im.height:
+                    px(im, x, y + 2, 'n2' if (x + y) % 3 else 'n1')
+                break
+    for x in range(inf['x'] + 1, inf['x'] + inf['w'] - 1, 3):
+        L_ = 1 + (x * 7) % 3
+        for k in range(L_):
+            px(im, x, inf['top'] + 1 + k, 'w1' if k == 0 else 'w2')
+
+
+def steam_stack(im, x, by, hh=9):
+    """En hög tegelskorsten med en ångplym som driver åt höger."""
+    lay = new(im.width, im.height)
+    for y in range(by - hh, by):
+        px(lay, x, y, 't3'); px(lay, x + 1, y, 't4'); px(lay, x + 2, y, 't5')
+    hl(lay, x - 1, x + 3, by - hh, 's3')
+    outline(lay, 'inkwarm')
+    im.alpha_composite(lay)
+    for i, (dx, dy, r) in enumerate(((1, -2, 2), (3, -5, 3), (6, -8, 3), (10, -10, 4))):
+        cx, cy = x + dx, by - hh + dy
+        for yy in range(-r, r + 1):
+            for xx in range(-r - 1, r + 2):
+                if xx * xx * 0.7 + yy * yy <= r * r:
+                    tint(im, cx + xx, cy + yy, 'n1' if yy < 1 else 'n2', 0.85 - i * 0.15)
+
+
 def lightning_rod(im, x, by, hh=12):
     lay = layer(im)
     vl(lay, x, by - hh, by - 1, 's3')
@@ -429,6 +475,14 @@ def build_map(kid):
             elif inf['ri'] >= 1 and rnd.random() < 0.5:
                 xx = inf['x'] + rnd.randint(1, max(1, inf['w'] - 2))
                 T.gutter_line(im, xx, xx, inf['top'], rnd, False, pipe_x=xx, pipe_to=inf['base'] - 1, thick=1)
+    elif kid == 'k6':
+        for inf in infos:
+            snow_cap(im, inf, inf.get('rh', 10))
+    elif kid == 'k7':
+        for inf in infos:
+            if inf['ri'] >= 1 and inf['w'] >= 12 and rnd.random() < 0.45 and inf.get('ridge'):
+                r = inf['ridge']
+                steam_stack(im, r[0] + 2, r[2] + 1, 8 + inf['ri'])
     elif kid == 'storm':
         for inf in infos:
             if inf['roof'] != 'flat' and rnd.random() < 0.4:
@@ -656,7 +710,7 @@ def thumb_scene(kid):
                 hzc=th['sky'][2])
         x += w
     roofk = {'k1': ['gable', 'gable', 'gable'], 'k2': ['hip', 'mansard', 'hip'], 'k3': ['gable', 'hip', 'gable'],
-             'k4': ['hip', 'mansard', 'hip'], 'k5': ['flat', 'gable', 'flat'], 'storm': ['gable', 'hip', 'gable']}[kid]
+             'k4': ['hip', 'mansard', 'hip'], 'k5': ['flat', 'gable', 'flat'], 'k6': ['gable', 'hip', 'gable'], 'k7': ['flat', 'hip', 'flat'], 'storm': ['gable', 'hip', 'gable']}[kid]
     xs = [(-2, 20), (19, 24), (44, 22)]
     infos = []
     for i, (x, w) in enumerate(xs):
@@ -685,6 +739,13 @@ def thumb_scene(kid):
     elif kid == 'k5':
         water_tower(im, 3, infos[0]['ridge'][2] if infos[0].get('ridge') else 22)
         water_tower(im, 47, infos[2]['ridge'][2] if infos[2].get('ridge') else 22)
+    elif kid == 'k6':
+        for inf in infos:
+            snow_cap(im, inf, inf['rh'])
+    elif kid == 'k7':
+        for i in (0, 2):
+            r = infos[i].get('ridge')
+            steam_stack(im, (r[0] + 3) if r else 6 + i * 22, (r[2] + 1) if r else 24, 8)
     elif kid == 'storm':
         for inf in infos:
             r = inf.get('ridge')

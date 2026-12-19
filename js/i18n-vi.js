@@ -258,6 +258,12 @@ export const TX = {
   "Pumphuset": "Nhà bơm",
   "Pumpar": "Máy bơm",
   "Pumpen lyfter vattnet genom röret till utloppet högre upp. Tryck för att slå på den. Avslagen släpper den vattnet rakt igenom.": "Máy bơm đưa nước qua ống lên vòi ở trên cao. Chạm để bật. Khi tắt, nước rơi thẳng xuống.",
+  "Frostkvarteret": "Khu Sương Giá",
+  "Ångbacken": "Đồi Hơi Nước",
+  "Kaminer och is": "Lò sưởi và băng",
+  "Ångpannor": "Nồi hơi",
+  "Isblocken stoppar vattnet. Tänd kaminen så smälter isen på båda sidor om den. Släckt fryser isen igen.": "Khối băng chặn nước. Đốt lò sưởi thì băng hai bên tan ra. Khi tắt, băng lại đông.",
+  "Ångpannan gör vattnet till ånga som stiger snett uppåt och regnar ner två rutor bort. Tryck för att vända ventilen.": "Nồi hơi biến nước thành hơi bay chéo lên rồi mưa xuống cách hai ô. Chạm để xoay van.",
 };
 export const ADJ = ["Vui Vẻ", "Rạng Rỡ", "Buồn Ngủ", "Chăm Chỉ", "Dũng Cảm", "Thông Thái", "Tinh Nghịch", "Tốt Bụng", "Tươi Tắn", "Điềm Tĩnh", "Tò Mò", "Tự Hào", "Hiền Lành", "Nhanh Nhẹn", "Nhút Nhát", "May Mắn"];
 export const VAXT = ["Hoa Hướng Dương", "Dương Xỉ", "Cây Nấm", "Hoa Súng", "Hoa Lan", "Xương Rồng", "Hoa Tulip"];

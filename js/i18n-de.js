@@ -258,6 +258,12 @@ export const TX = {
   "Pumphuset": "Pumpenhaus",
   "Pumpar": "Pumpen",
   "Pumpen lyfter vattnet genom röret till utloppet högre upp. Tryck för att slå på den. Avslagen släpper den vattnet rakt igenom.": "Die Pumpe hebt das Wasser durch das Rohr zum höheren Auslass. Tippe, um sie einzuschalten. Ausgeschaltet fällt das Wasser einfach hindurch.",
+  "Frostkvarteret": "Frostviertel",
+  "Ångbacken": "Dampfhügel",
+  "Kaminer och is": "Öfen und Eis",
+  "Ångpannor": "Dampfkessel",
+  "Isblocken stoppar vattnet. Tänd kaminen så smälter isen på båda sidor om den. Släckt fryser isen igen.": "Eisblöcke halten das Wasser auf. Zünde den Ofen an, dann schmilzt das Eis auf beiden Seiten. Aus friert das Eis wieder.",
+  "Ångpannan gör vattnet till ånga som stiger snett uppåt och regnar ner två rutor bort. Tryck för att vända ventilen.": "Der Kessel macht aus Wasser Dampf, der schräg aufsteigt und zwei Felder weiter herabregnet. Tippe, um das Ventil zu drehen.",
 };
 export const ADJ = ["Fröhliche", "Sonnige", "Schläfrige", "Fleißige", "Mutige", "Weise", "Freche", "Liebe", "Muntere", "Ruhige", "Neugierige", "Stolze", "Sanfte", "Flinke", "Schüchterne", "Glückliche"];
 export const VAXT = ["Sonnenblume", "Distel", "Morchel", "Seerose", "Orchidee", "Kaktee", "Tulpe"];

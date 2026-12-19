@@ -258,6 +258,12 @@ export const TX = {
   "Pumphuset": "Het Pomphuis",
   "Pumpar": "Pompen",
   "Pumpen lyfter vattnet genom röret till utloppet högre upp. Tryck för att slå på den. Avslagen släpper den vattnet rakt igenom.": "De pomp tilt het water door de buis naar de uitloop hogerop. Tik om hem aan te zetten. Uit laat hij het water gewoon doorvallen.",
+  "Frostkvarteret": "Vorstwijk",
+  "Ångbacken": "Stoomheuvel",
+  "Kaminer och is": "Kachels en ijs",
+  "Ångpannor": "Stoomketels",
+  "Isblocken stoppar vattnet. Tänd kaminen så smälter isen på båda sidor om den. Släckt fryser isen igen.": "IJsblokken houden het water tegen. Steek de kachel aan en het ijs aan beide kanten smelt. Uit bevriest het ijs weer.",
+  "Ångpannan gör vattnet till ånga som stiger snett uppåt och regnar ner två rutor bort. Tryck för att vända ventilen.": "De ketel maakt van water stoom die schuin opstijgt en twee vakjes verderop neerregent. Tik om de klep te draaien.",
 };
 export const ADJ = ["Blije", "Zonnige", "Slaperige", "IJverige", "Dappere", "Wijze", "Brutale", "Lieve", "Vrolijke", "Kalme", "Nieuwsgierige", "Trotse", "Zachte", "Snelle", "Verlegen", "Gelukkige"];
 export const VAXT = ["Zonnebloem", "Varen", "Paddenstoel", "Waterlelie", "Orchidee", "Cactus", "Tulp"];

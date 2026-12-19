@@ -12,6 +12,9 @@ export const KVARTER = [
   { id: 'k4', name: 'Stuprörstorget', need: 90, part: 'spout', partName: 'Snurrande stuprör' },
   // Pumphuset (rapporten s1): pumpar som lyfter vattnet. Öppnas med 130 stjärnor (k1–k4 ger högst 180).
   { id: 'k5', name: 'Pumphuset', need: 130, part: 'pump', partName: 'Pumpar' },
+  // Frostkvarteret och Ångbacken (rapporten s5)
+  { id: 'k6', name: 'Frostkvarteret', need: 170, part: 'heater', partName: 'Kaminer och is' },
+  { id: 'k7', name: 'Ångbacken', need: 210, part: 'kettle', partName: 'Ångpannor' },
   { id: 'storm', name: 'Stormkvarteret', need: 0, paid: 'storm', part: 'storm', partName: 'Åskskurar' },
 ];
 export const ROOMS = KVARTER;    // gamla namnet (appskalet)

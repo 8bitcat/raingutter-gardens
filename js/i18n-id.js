@@ -258,6 +258,12 @@ export const TX = {
   "Pumphuset": "Rumah Pompa",
   "Pumpar": "Pompa",
   "Pumpen lyfter vattnet genom röret till utloppet högre upp. Tryck för att slå på den. Avslagen släpper den vattnet rakt igenom.": "Pompa mengangkat air lewat pipa ke saluran di atas. Ketuk untuk menyalakannya. Saat mati, air jatuh lurus melewatinya.",
+  "Frostkvarteret": "Kampung Embun Beku",
+  "Ångbacken": "Bukit Uap",
+  "Kaminer och is": "Tungku dan es",
+  "Ångpannor": "Ketel uap",
+  "Isblocken stoppar vattnet. Tänd kaminen så smälter isen på båda sidor om den. Släckt fryser isen igen.": "Balok es menahan air. Nyalakan tungku dan es di kedua sisinya mencair. Saat padam, es membeku lagi.",
+  "Ångpannan gör vattnet till ånga som stiger snett uppåt och regnar ner två rutor bort. Tryck för att vända ventilen.": "Ketel mengubah air menjadi uap yang naik miring lalu turun sebagai hujan dua kotak dari situ. Ketuk untuk memutar katup.",
 };
 export const ADJ = ['Ceria', 'Cerah', 'Mengantuk', 'Rajin', 'Berani', 'Bijak', 'Usil', 'Baik', 'Lincah', 'Tenang', 'Penasaran', 'Bangga', 'Lembut', 'Gesit', 'Pemalu', 'Beruntung'];
 export const VAXT = ['Bunga Matahari', 'Pakis', 'Jamur', 'Teratai', 'Anggrek', 'Kaktus', 'Tulip'];

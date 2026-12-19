@@ -269,4 +269,10 @@ export const EN = {
   "Pumphuset": "Pump House",
   "Pumpar": "Pumps",
   "Pumpen lyfter vattnet genom röret till utloppet högre upp. Tryck för att slå på den. Avslagen släpper den vattnet rakt igenom.": "The pump lifts the water through the pipe to the outlet higher up. Tap to switch it on. When it's off, the water falls straight through.",
+  "Frostkvarteret": "Frost Quarter",
+  "Ångbacken": "Steam Hill",
+  "Kaminer och is": "Stoves and ice",
+  "Ångpannor": "Steam boilers",
+  "Isblocken stoppar vattnet. Tänd kaminen så smälter isen på båda sidor om den. Släckt fryser isen igen.": "Ice blocks stop the water. Light the stove and the ice on both sides of it melts. When it's out, the ice freezes again.",
+  "Ångpannan gör vattnet till ånga som stiger snett uppåt och regnar ner två rutor bort. Tryck för att vända ventilen.": "The boiler turns water into steam that rises diagonally and rains down two squares away. Tap to turn the vent.",
 };

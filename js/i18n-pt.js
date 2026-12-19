@@ -258,6 +258,12 @@ export const TX = {
   "Pumphuset": "Casa das Bombas",
   "Pumpar": "Bombas",
   "Pumpen lyfter vattnet genom röret till utloppet högre upp. Tryck för att slå på den. Avslagen släpper den vattnet rakt igenom.": "A bomba sobe a água pelo cano até a saída mais acima. Toque para ligá-la. Desligada, deixa a água cair direto.",
+  "Frostkvarteret": "Bairro da Geada",
+  "Ångbacken": "Colina do Vapor",
+  "Kaminer och is": "Fogões e gelo",
+  "Ångpannor": "Caldeiras a vapor",
+  "Isblocken stoppar vattnet. Tänd kaminen så smälter isen på båda sidor om den. Släckt fryser isen igen.": "Os blocos de gelo param a água. Acenda o fogão e o gelo dos dois lados derrete. Apagado, o gelo congela de novo.",
+  "Ångpannan gör vattnet till ånga som stiger snett uppåt och regnar ner två rutor bort. Tryck för att vända ventilen.": "A caldeira transforma a água em vapor que sobe na diagonal e chove duas casas adiante. Toque para virar a válvula.",
 };
 export const ADJ = ["Alegre", "Radiante", "Soneca", "Diligente", "Valente", "Inteligente", "Moleque", "Gentil", "Vivaz", "Zen", "Xereta", "Nobre", "Doce", "Veloz", "Humilde", "Feliz"];
 export const VAXT = ["Girassol", "Samambaia", "Cogumelo", "Vitória-régia", "Orquídea", "Cacto", "Tulipa"];

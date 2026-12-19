@@ -671,6 +671,116 @@ def outlet_tile():
     return lay
 
 
+# ---------------------------------------------------------------- Frostkvarteret och Ångbacken (rapporten s5)
+def heater_frame(k):
+    """Kaminen: en låg gjutjärnsspis i rutans nedre halva. k = 0 släckt … 3 tänd (luckan glöder, rök ur röret)."""
+    lay = new(16, 16)
+    # rökröret
+    for y in range(3, 8):
+        hl(lay, 10, 11, y, 's3' if y > 3 else 's2'); px(lay, 12, y, 's4')
+    hl(lay, 9, 12, 3, 's2')
+    # kroppen
+    for y in range(8, 15):
+        for x in range(2, 14):
+            t = (x - 2) / 11.0
+            px(lay, x, y, 's3' if t < 0.2 else 's4' if t < 0.75 else 's5')
+    hl(lay, 1, 14, 8, 's2'); hl(lay, 1, 14, 9, 's3'); px(lay, 1, 8, 's1')
+    # benen
+    px(lay, 3, 15, 's5'); px(lay, 12, 15, 's5')
+    # luckan
+    glow = [None, ('r5', 'r4', 't4'), ('r4', 'o3', 'r3'), ('o3', 'o1', 'o2')][k]
+    for y in range(10, 14):
+        for x in range(5, 11):
+            if glow is None:
+                c = 'ink2' if y > 10 else 'ink'
+            else:
+                c = glow[0] if y == 13 else glow[1] if (x in (7, 8) and y >= 11) else glow[2]
+            px(lay, x, y, c)
+    hl(lay, 5, 10, 10, 's2' if glow is None else glow[0])
+    if k == 3:
+        px(lay, 6, 12, 'y1'); px(lay, 9, 11, 'y2')
+    outline(lay, 'inkwarm')
+    return lay
+
+
+def ice_frame(k):
+    """Isblocket: k = 0 fruset (fyller rutan) … 3 smält (bara en pöl och några skärvor kvar)."""
+    lay = new(16, 16)
+    top = [0, 5, 10, 16][k]
+    for y in range(top, 16):
+        for x in range(16):
+            t = (x + (y - top) * 0.6) / 22.0
+            c = 'w1' if t < 0.18 else 'w2' if t < 0.5 else 'n3' if t < 0.8 else 'n4'
+            px(lay, x, y, c)
+    if k < 3:
+        hl(lay, 0, 15, top, 'n1')
+        # sprickor och glans
+        if top < 12:
+            for i, (x, y) in enumerate(((4, top + 3), (5, top + 4), (6, top + 4), (7, top + 5), (11, top + 2), (11, top + 3), (12, top + 4))):
+                if y < 16:
+                    px(lay, x, y, 'n5' if i % 2 else 'n4')
+            px(lay, 2, top + 1, 'n1'); px(lay, 3, top + 1, 'n1'); px(lay, 2, top + 2, 'n1')
+        if k:
+            # smältvatten som droppar från kanten
+            for x in (3, 9, 13):
+                if top - 1 >= 0:
+                    px(lay, x, top - 1, 'w3')
+    else:
+        # pölen och skärvor i hörnen
+        hl(lay, 2, 13, 15, 'w3'); hl(lay, 4, 11, 14, 'w2')
+        for (x, y) in ((0, 13), (0, 14), (1, 14), (15, 13), (15, 14), (14, 14)):
+            px(lay, x, y, 'n3')
+    outline(lay, 'n6')
+    return lay
+
+
+def kettle_frame(k):
+    """Ångpannan: tratt överst, en rund kopparpanna under och en ångventil på ena axeln.
+    k = 0 ventilen åt höger … 3 åt vänster (1–2: på väg över toppen)."""
+    lay = new(16, 16)
+    # tratten (järn), insidan mörk
+    for y in range(0, 6):
+        for x in range(16):
+            if x <= 1:
+                c = 's2' if x == 0 else 's3'
+            elif x >= 14:
+                c = 's4' if x == 14 else 's5'
+            else:
+                c = ['s3', 's5', mix('s5', 'ink', 0.5), 'ink', 'ink2', 'ink2'][y]
+            px(lay, x, y, c)
+    hl(lay, 0, 15, 0, 's2'); px(lay, 0, 0, 's1'); px(lay, 1, 0, 's1')
+    # pannan
+    for y in range(6, 15):
+        w = [12, 14, 14, 14, 14, 14, 14, 12, 10][y - 6]
+        a = 8 - w // 2
+        for x in range(a, a + w):
+            t = (x - a) / max(1.0, w - 1)
+            c = 'cu1' if t < 0.15 else 'cu2' if t < 0.45 else 'cu3' if t < 0.8 else 'cu4'
+            px(lay, x, y, c)
+    # nitband och en mätare snett åt sidan
+    hl(lay, 2, 13, 9, 'cu4')
+    for x in (2, 5, 8, 11):
+        px(lay, x, 9, 'cu5')
+    side = {0: 1, 1: 1, 2: -1, 3: -1}[k]
+    def V(x, y, c):
+        px(lay, x if side > 0 else 15 - x, y, c)
+    gx = 4 if side > 0 else 10
+    px(lay, gx, 11, 'n1'); px(lay, gx + 1, 11, 'n1'); px(lay, gx, 12, 'n2'); px(lay, gx + 1, 12, 'r4')
+    # elden under
+    hl(lay, 5, 10, 15, 'r3'); px(lay, 7, 15, 'o2'); px(lay, 8, 15, 'y2')
+    # ångventilen: ett grovt rör från pannans axel, snett uppåt (k 0/3) eller rakt upp (k 1/2)
+    if k in (0, 3):
+        for (x, y) in ((12, 7), (13, 6), (14, 5), (15, 4)):
+            V(x, y, 's2'); V(x, y + 1, 's3'); V(x - 1, y + 1, 's4')
+        V(15, 3, 's1'); V(14, 3, 's2'); V(15, 2, 's2')
+    else:
+        for y in range(2, 8):
+            V(12, y, 's2'); V(13, y, 's3'); V(14, y, 's4')
+        V(12, 1, 's1'); V(13, 1, 's1'); V(14, 1, 's2')
+    outline(lay, 'inkwarm')
+    return lay
+
+
 # ---------------------------------------------------------------- bygg
 def build(reg):
     g, gf = gutters()
@@ -682,6 +792,9 @@ def build(reg):
     reg.add('spout', strip([spout_frame(k) for k in range(4)]), 'board', 4, 12)
     reg.add('pump', strip([pump_frame(k) for k in range(4)]), 'board', 4, 12)
     reg.add('pump_out', outlet_tile(), 'board')
+    reg.add('heater', strip([heater_frame(k) for k in range(4)]), 'board', 4, 12)
+    reg.add('ice', strip([ice_frame(k) for k in range(4)]), 'board', 4, 12)
+    reg.add('kettle', strip([kettle_frame(k) for k in range(4)]), 'board', 4, 12)
     reg.add('brick_a', brick_tile('a'), 'board')
     reg.add('brick_b', brick_tile('b'), 'board')
     reg.add('brick_c', brick_tile('c'), 'board')

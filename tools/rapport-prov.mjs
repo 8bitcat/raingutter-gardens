@@ -397,6 +397,42 @@ PROV.s1 = async (browser) => {
     await ctx.close();
   }
 };
+// s5: Frostkvarteret och Ångbacken – kartorna, guiderna (tryck på kaminen/pannan), isen smälter, ångan stiger, vinsten
+PROV.s5 = async (browser) => {
+  for (const [kv, ty, need] of [['k6', 'heater', 170], ['k7', 'kettle', 210]]) {
+    const sv = JSON.parse(JSON.stringify(MITT)); sv.stars = { k1: Array(15).fill(3), k2: Array(15).fill(3), k3: Array(15).fill(3), k4: Array(15).fill(3), k5: Array(15).fill(3) };
+    sv.wins = 75; sv.opened = { k1: 1, k2: 1, k3: 1, k4: 1, k5: 1, k6: 1, k7: 1, storm: 1 }; sv.offered = { storm: 1 }; sv.tut.vaxthus = 1; sv.tut.pump = 1;
+    const { page, ctx } = await oppna(browser, 's390', sv);
+    const oppen = await page.evaluate(async (n) => (await import('./js/scenes.js')).kvOpen({ need: n }), need);
+    ok(oppen, `${kv}: öppet med 225 stjärnor (kräver ${need})`);
+    await page.evaluate((k) => window.__gh.G.goto('map', k), kv);
+    await vanta(page, 800);
+    await bild(page, `s5-karta-${kv}`);
+    await page.evaluate((k) => window.__gh.G.goto('play', { room: k, index: 0 }), kv);
+    await vanta(page, 700);
+    const t0 = await test(page);
+    ok(t0?.tutAt === 'piece:' + ty, `${kv}: guiden för ${ty} visas (${t0?.tutAt})`);
+    await bild(page, `s5-guide-${kv}`);
+    const typer = await page.evaluate(() => window.__gh.G.scene.P.pieces.map((p) => p.t));
+    const iT = typer.indexOf(ty);
+    if (iT >= 0) { await tryck(page, t0.xy[iT][0], t0.xy[iT][1]); const t1 = await test(page); ok(t1.tutAt !== 'piece:' + ty, `${kv}: tryck på ${ty} går vidare (${t1.tutAt})`); }
+    else ok(false, `${kv}: taket saknar ${ty} (${typer.join(',')})`);
+    await page.evaluate(() => window.__gh.G.scene.solve());
+    await vanta(page, 500);
+    await bild(page, `s5-lost-${kv}`);
+    await page.evaluate(() => window.__gh.G.scene.release());
+    let anga = 0;
+    for (let i = 0; i < 220; i++) {
+      const r = await page.evaluate(() => ({ m: window.__gh.G.menus.open, st: window.__gh.G.scene._test?.()?.steam || 0 }));
+      if (r.st > anga) { anga = r.st; if (anga >= 2 && kv === 'k7') await bild(page, 's5-anga'); }
+      if (r.m === 'win') break; await vanta(page, 100);
+    }
+    if (kv === 'k7') ok(anga > 0, `ångan stiger ur pannan (${anga} puffar samtidigt)`);
+    const sc = await scen(page);
+    ok(sc.menu === 'win', `${kv}: lösningen räddar taket (${sc.menu})`);
+    await ctx.close();
+  }
+};
 // s3: grannarnas beställningar i växthuset
 PROV.s3 = async (browser) => {
   for (const sz of ['s390', 'se']) {

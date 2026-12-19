@@ -258,6 +258,12 @@ export const TX = {
   "Pumphuset": "Pompownia",
   "Pumpar": "Pompy",
   "Pumpen lyfter vattnet genom röret till utloppet högre upp. Tryck för att slå på den. Avslagen släpper den vattnet rakt igenom.": "Pompa podnosi wodę rurą do wylotu wyżej. Stuknij, aby ją włączyć. Wyłączona przepuszcza wodę prosto w dół.",
+  "Frostkvarteret": "Mroźna Dzielnica",
+  "Ångbacken": "Parowe Wzgórze",
+  "Kaminer och is": "Piecyki i lód",
+  "Ångpannor": "Kotły parowe",
+  "Isblocken stoppar vattnet. Tänd kaminen så smälter isen på båda sidor om den. Släckt fryser isen igen.": "Bloki lodu zatrzymują wodę. Rozpal piecyk, a lód po obu stronach się stopi. Zgaszony – lód znów zamarza.",
+  "Ångpannan gör vattnet till ånga som stiger snett uppåt och regnar ner två rutor bort. Tryck för att vända ventilen.": "Kocioł zamienia wodę w parę, która unosi się ukośnie i spada deszczem dwa pola dalej. Stuknij, aby obrócić zawór.",
 };
 export const ADJ = ['Wesoły', 'Słoneczny', 'Śpiący', 'Pracowity', 'Dzielny', 'Mądry', 'Psotny', 'Miły', 'Żwawy', 'Spokojny', 'Ciekawski', 'Dumny', 'Łagodny', 'Szybki', 'Nieśmiały', 'Szczęśliwy'];
 export const VAXT = ['Słonecznik', 'Paprotnik', 'Grzybek', 'Nenufar', 'Storczyk', 'Kaktus', 'Tulipan'];

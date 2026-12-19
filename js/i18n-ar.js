@@ -258,6 +258,12 @@ export const TX = {
   "Pumphuset": "بيت المضخات",
   "Pumpar": "مضخات",
   "Pumpen lyfter vattnet genom röret till utloppet högre upp. Tryck för att slå på den. Avslagen släpper den vattnet rakt igenom.": "المضخة ترفع الماء عبر الأنبوب إلى المخرج في الأعلى. المس لتشغيلها. عندما تكون مطفأة يسقط الماء مباشرة.",
+  "Frostkvarteret": "حي الصقيع",
+  "Ångbacken": "تل البخار",
+  "Kaminer och is": "مواقد وجليد",
+  "Ångpannor": "غلايات بخار",
+  "Isblocken stoppar vattnet. Tänd kaminen så smälter isen på båda sidor om den. Släckt fryser isen igen.": "كتل الجليد توقف الماء. أشعل الموقد فيذوب الجليد على جانبيه. عندما ينطفئ يتجمد الجليد من جديد.",
+  "Ångpannan gör vattnet till ånga som stiger snett uppåt och regnar ner två rutor bort. Tryck för att vända ventilen.": "الغلاية تحول الماء إلى بخار يصعد مائلاً ثم يمطر على بعد مربعين. المس لتدوير الصمام.",
 };
 export const ADJ = ["السعيد", "المشمس", "النعسان", "المجتهد", "الشجاع", "الحكيم", "المشاكس", "اللطيف", "النشيط", "الهادئ", "الفضولي", "الفخور", "الرقيق", "السريع", "الخجول", "المحظوظ"];
 export const VAXT = ["عباد الشمس", "السرخس", "الفطر", "زنبق الماء", "الأوركيد", "الصبار", "التوليب"];

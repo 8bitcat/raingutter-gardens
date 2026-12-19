@@ -258,6 +258,12 @@ export const TX = {
   "Pumphuset": "Pompa Evi",
   "Pumpar": "Pompalar",
   "Pumpen lyfter vattnet genom röret till utloppet högre upp. Tryck för att slå på den. Avslagen släpper den vattnet rakt igenom.": "Pompa suyu borudan yukarıdaki çıkışa taşır. Açmak için dokun. Kapalıyken su doğrudan aşağı düşer.",
+  "Frostkvarteret": "Ayaz Mahallesi",
+  "Ångbacken": "Buhar Tepesi",
+  "Kaminer och is": "Sobalar ve buz",
+  "Ångpannor": "Buhar kazanları",
+  "Isblocken stoppar vattnet. Tänd kaminen så smälter isen på båda sidor om den. Släckt fryser isen igen.": "Buz blokları suyu durdurur. Sobayı yak, iki yanındaki buz erir. Sönünce buz yeniden donar.",
+  "Ångpannan gör vattnet till ånga som stiger snett uppåt och regnar ner två rutor bort. Tryck för att vända ventilen.": "Kazan suyu buhara çevirir; buhar çapraz yükselir ve iki kare ötede yağmur olur. Vanayı çevirmek için dokun.",
 };
 export const ADJ = ['Neşeli', 'Güneşli', 'Uykulu', 'Çalışkan', 'Cesur', 'Bilge', 'Yaramaz', 'Sevecen', 'Canlı', 'Sakin', 'Meraklı', 'Gururlu', 'Nazik', 'Hızlı', 'Utangaç', 'Şanslı'];
 export const VAXT = ['Ayçiçeği', 'Eğrelti', 'Mantar', 'Nilüfer', 'Orkide', 'Kaktüs', 'Lale'];

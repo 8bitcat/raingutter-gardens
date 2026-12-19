@@ -9,12 +9,14 @@ import { parse, makeSim, strStates, CPT, CELL } from './sim.js';
 import { save, persist, KVARTER, getLevel, getDaily, getVecka, recordWin, addTry, levelCount, dayNo } from './state.js';
 
 const TS = 16;
-const PIECE_SOUND = { gutter: 'turn', leafL: 'leaf', leafR: 'leaf', hatch: 'hatch', spout: 'spin', pump: 'hatch' };
+const PIECE_SOUND = { gutter: 'turn', leafL: 'leaf', leafR: 'leaf', hatch: 'hatch', spout: 'spin', pump: 'hatch', heater: 'hatch', kettle: 'spin' };
 // Wrens tips första gången en ny sorts bit dyker upp (och genomgången på första taket)
 const FIRST = {
   leafL: 'Stora blad fälls ut och ihop när du trycker. Utfällda leder de vattnet åt sidan, hopfällda släpper de igenom det.',
   hatch: 'Luckor öppnas och stängs med ett tryck. En stängd lucka delar vattnet åt båda hållen, en öppen släpper rakt igenom.',
   spout: 'Stuprören fångar vattnet i tratten och sprutar ut det åt sidan. Tryck för att vrida utloppet.',
+  heater: 'Isblocken stoppar vattnet. Tänd kaminen så smälter isen på båda sidor om den. Släckt fryser isen igen.',
+  kettle: 'Ångpannan gör vattnet till ånga som stiger snett uppåt och regnar ner två rutor bort. Tryck för att vända ventilen.',
   pump: 'Pumpen lyfter vattnet genom röret till utloppet högre upp. Tryck för att slå på den. Avslagen släpper den vattnet rakt igenom.',
   can: 'Guldkannan ger stjärnor: halvfull ger två, full ger tre. Men först måste alla krukor bli fulla.',
   storm: 'Stormkvarteret: allt på en gång och knappt en droppe över. Lycka till!',
@@ -47,7 +49,7 @@ export function makePlay(G, spec) {
   } else {
     // en ny sorts bit lärs ut genom att spelaren trycker på den (rapporten m4, grundregel 1c): guiden går vidare
     // först när en bit av just den sorten vrids
-    for (const ty of ['leafL', 'hatch', 'spout', 'pump']) if (P.pieces.some((p) => p.t === ty || (ty === 'leafL' && p.t === 'leafR')) && !save.tut[ty]) { tutQ.push({ s: FIRST[ty], s2: 'Prova: tryck på den som blinkar.', at: 'piece:' + ty, until: 'toggle', ty, flag: ty }); break; }
+    for (const ty of ['leafL', 'hatch', 'spout', 'pump', 'heater', 'kettle']) if (P.pieces.some((p) => p.t === ty || (ty === 'leafL' && p.t === 'leafR')) && !save.tut[ty]) { tutQ.push({ s: FIRST[ty], s2: 'Prova: tryck på den som blinkar.', at: 'piece:' + ty, until: 'toggle', ty, flag: ty }); break; }
     if (P.can && !save.tut.can) tutQ.push({ s: FIRST.can, at: 'can', until: 'tap', flag: 'can' });
     if (!daily && spec.room === 'storm' && !save.tut.storm) tutQ.push({ s: FIRST.storm, at: null, until: 'tap', flag: 'storm' });
   }
@@ -161,6 +163,12 @@ export function makePlay(G, spec) {
     else if (p.t === 'hatch') ok = draw(c, 'hatch', x, y, Math.round((1 - v) * 3));
     else if (p.t === 'spout') ok = draw(c, 'spout', x, y, Math.round(v * 3));
     else if (p.t === 'pump') ok = draw(c, 'pump', x, y, Math.round(v * 3));
+    else if (p.t === 'heater') { ok = draw(c, 'heater', x, y, Math.round(v * 3)); if (ok && v > 0.9) { c.fillStyle = (Math.floor(time * 10 + i) & 1) ? '#ffd880' : '#f6a848'; c.fillRect(x + 7, y + 11, 2, 1); c.globalAlpha = 0.5; c.fillStyle = '#d8d0c0'; const r = (time * 0.8 + i * 0.3) % 1; c.fillRect(x + 10 + Math.round(r * 2), y + 2 - Math.round(r * 6), 2, 2); c.globalAlpha = 1; } }
+    else if (p.t === 'kettle') {
+      ok = draw(c, 'kettle', x, y, Math.round(v * 3));
+      // en liten ångpuff över ventilen visar åt vilket håll ångan går
+      if (ok && (v < 0.05 || v > 0.95)) { const sd = v < 0.5 ? 1 : -1, r = (time * 0.9 + i * 0.37) % 1; c.globalAlpha = 0.85 - r * 0.6; c.fillStyle = '#fff8ec'; const px0 = x + (sd > 0 ? 14 : 0) + Math.round(sd * r * 6), py0 = y - 1 - Math.round(r * 7); c.fillRect(px0, py0, 3, 2); c.fillRect(px0 + 1, py0 - 1, 1, 1); c.globalAlpha = 1; }
+    }
     return ok;
   }
 
@@ -184,6 +192,7 @@ export function makePlay(G, spec) {
           else if (e.e === 'full') { fullT[e.k] = time; play(e.can ? 'star' : 'bloom'); const tg = sim.targets[e.k]; fx.push({ s: 'bloom_ring', x: bx + tg.x * TS - 8, y: by + tg.y * TS - 16, t0: time, life: 0.6 }); }
           else if (e.e === 'lost') { if (time - (lastSnd.l || 0) > 0.12) { play('splash'); lastSnd.l = time; } if (e.roof) fx.push({ s: 'splash', x: ex - 5, y: ey - 4, t0: time, life: 0.35 }); }
           else if (e.e === 'land' && time - (lastSnd.d || 0) > 0.25) { play('drop'); lastSnd.d = time; }
+          else if (e.e === 'steam' && time - (lastSnd.s || 0) > 0.3) { play('drop'); lastSnd.s = time; }
         }
         sim.events.length = 0;
         if (sim.done) finish();
@@ -209,11 +218,13 @@ export function makePlay(G, spec) {
           if (on && phase === 'rain') { c.fillStyle = '#6cc4e4'; const f = Math.floor(time * 20) % 6; for (let yy = y0 - f; yy > yt + 1; yy -= 6) c.fillRect(vx + 1, yy, 1, 2); }
           if (np > 1) { const col = ['#f6d050', '#6cc4e4', '#9ad060'][k % 3]; parMark.push([px0 + 6, by + p.y * TS - 3, col], [xo - 1, oy + 9, col]); }
         }); }
+      // isblocken smälter i takt med kaminen bredvid (Frostkvarteret, rapporten s5)
+      const meltOf = (f) => { let m = 0; P.pieces.forEach((p, i) => { if (p.t === 'heater' && p.y === f.y && Math.abs(p.x - f.x) === 1) m = Math.max(m, vis[i]); }); return m; };
       // fasta saker
       for (const f of P.fixed) {
         const x = bx + f.x * TS, y = by + f.y * TS, h = tilesSeed(f.x, f.y) % 3;
         const nm = f.t === '#' ? ['brick_a', 'brick_b', 'brick_c'][h] : f.t === '^' ? 'brick_cap' : f.t === '=' ? 'ledge' : f.t === '\\' ? 'slope_r' : f.t === '/' ? 'slope_l' : null;
-        if (nm ? !draw(c, nm, x, y) : f.t === 'G' || f.t === 'g' ? !draw(c, 'gutter_fixed', x, y, f.t === 'g' ? 1 : 0) : f.t === 'o' ? !draw(c, 'pump_out', x, y) : true) fallbackTile(c, f.t, 0, x, y);
+        if (nm ? !draw(c, nm, x, y) : f.t === 'G' || f.t === 'g' ? !draw(c, 'gutter_fixed', x, y, f.t === 'g' ? 1 : 0) : f.t === 'o' ? !draw(c, 'pump_out', x, y) : f.t === 'i' ? !draw(c, 'ice', x, y, Math.round(meltOf(f) * 3)) : true) fallbackTile(c, f.t, f.t === 'i' && meltOf(f) > 0.5 ? 1 : 0, x, y);
       }
       // bitarna
       P.pieces.forEach((p, i) => {
@@ -277,6 +288,11 @@ export function makePlay(G, spec) {
         c.globalAlpha = 1;
         for (const d of sim.drops) {
           const x = bx + d.x * CELL, y = by + d.y * CELL;
+          if (d.steam) {   // ånga: en vit puff som växer och bleknar medan den stiger
+            const r = Math.min(1, d.rise / 16); c.globalAlpha = 0.9 - r * 0.35; c.fillStyle = '#fff8ec';
+            const w = 3 + Math.round(r * 3); c.fillRect(x - (w >> 1), y - 1, w, 3); c.fillRect(x - (w >> 1) + 1, y - 2, w - 2, 5);
+            c.fillStyle = '#dcecf0'; c.fillRect(x - (w >> 1), y + 1, w, 1); c.globalAlpha = 1; d._h = null; continue;
+          }
           const h = d._h || (d._h = []);
           if (!h.length || h[h.length - 1][0] !== x || h[h.length - 1][1] !== y) { h.push([x, y]); if (h.length > 4) h.shift(); }
           if (d.vy > 1) {   // faller: avlång droppe
@@ -387,7 +403,7 @@ export function makePlay(G, spec) {
     solve() { if (sol) sol.forEach((v, i) => { if (states[i] !== v && !locked.has(i)) toggle(i, true); }); },
     // testkrok: var bitarna står (mitten i spelpixlar) och vilka som står fel
     // (i grundskalans koordinater även när scenen ritas större, se main.js)
-    _test() { const Lo = lastLo || lay(), f = lastXf || { k: 1, dx: 0 }; return { phase, tut: !!tut, tutAt: tut?.at || null, wrong: sol ? sol.map((v, i) => (states[i] !== v ? i : -1)).filter((i) => i >= 0) : [], xy: P.pieces.map((p) => [(Lo.bx + p.x * TS + 8) * f.k + f.dx, (Lo.by + p.y * TS + 8) * f.k]) }; },
+    _test() { const Lo = lastLo || lay(), f = lastXf || { k: 1, dx: 0 }; return { phase, tut: !!tut, tutAt: tut?.at || null, steam: sim ? sim.drops.filter((d) => d.steam).length : 0, wrong: sol ? sol.map((v, i) => (states[i] !== v ? i : -1)).filter((i) => i >= 0) : [], xy: P.pieces.map((p) => [(Lo.bx + p.x * TS + 8) * f.k + f.dx, (Lo.by + p.y * TS + 8) * f.k]) }; },
   };
 }
 
@@ -401,7 +417,7 @@ function drawArrow(c, x, y) {
 const FB = new Map();
 // reserv när grafiken inte finns (prov utan bilder): rutans celler i enkla färger
 function fallbackTile(c, t, s, x, y) {
-  const col = { '#': '#a03a32', '^': '#c8503e', '=': '#8a8278', '\\': '#c8503e', '/': '#c8503e', G: '#a4542e', g: '#a4542e', gutter: '#d87a40', leafL: '#67a63e', leafR: '#67a63e', hatch: '#a46a3a', spout: '#56a088', pump: '#d87a40', o: '#d87a40' }[t] || '#888';
+  const col = { '#': '#a03a32', '^': '#c8503e', '=': '#8a8278', '\\': '#c8503e', '/': '#c8503e', G: '#a4542e', g: '#a4542e', gutter: '#d87a40', leafL: '#67a63e', leafR: '#67a63e', hatch: '#a46a3a', spout: '#56a088', pump: '#d87a40', o: '#d87a40', heater: '#645e58', i: '#a8e4f0', kettle: '#d87a40' }[t] || '#888';
   // samma geometri som simuleringen: rita fasta celler
   const k = t + s;
   let tmp = FB.get(k);

@@ -258,6 +258,12 @@ export const TX = {
   "Pumphuset": "La Maison des pompes",
   "Pumpar": "Pompes",
   "Pumpen lyfter vattnet genom röret till utloppet högre upp. Tryck för att slå på den. Avslagen släpper den vattnet rakt igenom.": "La pompe remonte l'eau par le tuyau jusqu'à la sortie plus haut. Touche pour l'allumer. Éteinte, elle laisse l'eau passer tout droit.",
+  "Frostkvarteret": "Quartier du Givre",
+  "Ångbacken": "Colline à Vapeur",
+  "Kaminer och is": "Poêles et glace",
+  "Ångpannor": "Chaudières à vapeur",
+  "Isblocken stoppar vattnet. Tänd kaminen så smälter isen på båda sidor om den. Släckt fryser isen igen.": "Les blocs de glace arrêtent l'eau. Allume le poêle et la glace fond des deux côtés. Éteint, la glace regèle.",
+  "Ångpannan gör vattnet till ånga som stiger snett uppåt och regnar ner två rutor bort. Tryck för att vända ventilen.": "La chaudière change l'eau en vapeur qui monte en biais et retombe en pluie deux cases plus loin. Touche pour tourner la valve.",
 };
 export const ADJ = ["Hilare", "Solaire", "Somnambule", "Infatigable", "Brave", "Sage", "Espiègle", "Aimable", "Alerte", "Paisible", "Fantasque", "Superbe", "Tendre", "Rapide", "Timide", "Magique"];
 export const VAXT = ["Tournesol", "Fougère", "Champignon", "Nénuphar", "Orchidée", "Cactus", "Tulipe"];
