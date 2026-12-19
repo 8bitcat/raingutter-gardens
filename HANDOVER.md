@@ -1,48 +1,84 @@
-# Raingutter Gardens / Let It Rain – överlämning (17 dec 2026 ~10:45, raingutter-gardens-35)
+# Raingutter Gardens / Let It Rain – överlämning (19 dec 2026, kingensdator-synchronous-otter)
 
 ## Läget nu
-- **1.1 är inskickad till App Review** 17 dec 09:11 UTC. reviewSubmission 34f59354 står WAITING_FOR_REVIEW med bygge 3
-  och AFTER_APPROVAL. I inskicket ligger versionen och 20 Game Center-poster. Köpen hade inget nytt att skicka.
-  Tornet meddelar själv när Apple har beslutat.
-- **1.2 bygge 4 är VALID och ligger i TestFlight** (0f8e6831, job-000172 klart). Det står IN_BETA_TESTING, och Carl är
-  INSTALLED. Bygget har webbkoden från HEAD (15 språk och ljudrättningen) och hemskärmsnamnet «Let It Rain».
-- **Namnvalet (NAMNVAL.md «ja (byt)»):** i 1.2 heter appen «Let It Rain: Pipe Puzzle» i butiken. Texterna i
-  `app/appstore*.md` har nytt namn och ny undertitel på alla 15 språk, och beskrivningarna börjar med «Let It Rain».
-  Anteckningen till granskningen (en-US) är 3977 tecken, och punkt 13 beskriver 1.2.
-- **Butiksbilder:** 18 per språk för alla 15 språk finns i `app/store/skarmbilder/<id>/` och är committade (374623b).
-- Självuppdatering 1.0.5 (ljudet på iPhone) är ute sedan 16 dec.
+- **Apprapporten är gjord och 29 av 31 förslag är byggda och ute.**
+  - Rapporten: https://kingensdator.taildec823.ts.net/rapport/raingutter-gardens/
+  - Framstegen: `framsteg.mjs --rapport raingutter-gardens` (29/31).
+- **Självuppdateringar ute:**
 
-## Nästa steg
-1. **När 1.1 är READY_FOR_SALE:**
-   - `asc-app.mjs nyversion --version 1.2`
-   - `info`: namnet och undertiteln går in i appInfo-lokaliseringarna. Kolla att alla 15 får «Let It Rain: Pipe Puzzle».
-   - `version`, `bilder --om` och `granskning`
-   - `bygge` kopplar **bygge 5** (19 dec, VALID, IN_BETA_TESTING, Carl INSTALLED): webbkod 1.0.12 med Vårskurarna,
-     veckans storm, grannarnas beställningar och Wrens garderob, så att granskaren ser köpet `coats` i bygget.
-     Köpet `coats` (READY_TO_SUBMIT) följer med i samma inskick av sig självt (`skicka`).
-   - **Game Center (19 dec):** topplistan `raingutter.veckans` (Veckans storm, s6) är skapad och ska granskas med 1.2:
-     `asc-gamecenter.mjs version --version 1.2` och `asc-gamecenter.mjs inskick --version 1.2` före `skicka`.
-   - `skicka` skickar med AFTER_APPROVAL.
-   - Läs NAMNVAL.md igen precis före inskicket.
-   - Följ ASC-pausen (`_lock/asc-paus.json`).
-2. **När 1.1 är READY_FOR_SALE:** `asc-ppo.mjs skicka 1.1`. När PPO är godkänt: `asc-ppo.mjs starta 1.1` (6e:s spår).
-3. **Logotypen «Let It Rain» är klar (1.0.16, 19 dec):** sprite `logo_rain` (tools/pix/c/logo.py). js/appnamn.js läser
-   appens version (CapacitorUpdater.current().native) och visar nya logotypen, och «Let It Rain» i delningar och
-   notiser, först i 1.2 och senare. Den byts alltså av sig själv när 1.2 når butiken. Prov i webbläsaren: `?namn=ny`.
-4. Game Center på 13 nya språk (frivilligt): varje ny lokal behöver en egen bild, annars blir det 409 (APPLE-FEL, Hollowmere).
+  | Version | Förslag | Innehåll |
+  |---|---|---|
+  | 1.0.6 | u1–u5, m1–m7, a1–a2 | |
+  | 1.0.7 | p3, p4, p5, a3–a6 | |
+  | 1.0.8 | s2 | Vårskurarna |
+  | 1.0.9 | s4 | Drizzlewick blommar |
+  | 1.0.10 | s6 | Veckans storm |
+  | 1.0.11 | s3 | Grannarnas beställningar |
+  | 1.0.12 | p6 | Wrens garderob |
+  | 1.0.13 | s1 | Pumphuset |
+  | 1.0.14 | s5 | Frostkvarteret och Ångbacken |
+  | 1.0.15 | s7 | Bygg ditt eget tak |
+  | 1.0.16 | Logotypen «Let It Rain» (del av p1) | Visas bara när appen är 1.2 eller senare (js/appnamn.js). |
 
-## Fallgrop
-- Flytten till NVMe gav CRLF i ios-linux-filer, trots eol=lf. Kolla med `git ls-files --eol ios-linux/ | grep w/crlf`
-  före bygget. «set: pipefail: invalid option name» betyder CRLF.
+  1.0.16 är kontrollerad live i version.json.
+- **1.1 väntar på App Review:** reviewSubmission 34f59354 har stått i WAITING_FOR_REVIEW sedan 17 dec 09:11 UTC (kollat 19 dec).
+- **1.2 bygge 5 är klart:** VALID, IN_BETA_TESTING, och Carl har det installerat (INSTALLED). Bygget har webbkod 1.0.12.
+  Självuppdateringen ger 1.0.16 vid start.
+- **Väntar i App Store Connect på att skickas in med 1.2:**
+  - köpet `io.eightbitcat.raingutter.coats` ($1.99, READY_TO_SUBMIT)
+  - topplistan `raingutter.veckans`
+
+## Nästa steg (när tornet väcker sessionen för att 1.1 är READY_FOR_SALE)
+1. **p1: skicka in 1.2** («Let It Rain: Pipe Puzzle»). Kör i `app/`:
+   - Läs NAMNVAL.md och `_lock/asc-paus.json` först.
+   - `node tools/asc-app.mjs nyversion --version 1.2`
+   - `info`: kolla att alla 15 språk får namnet «Let It Rain: Pipe Puzzle» och undertiteln «Cozy water flow garden game».
+   - `version`, `bilder --om`, `granskning`
+   - `bygge`: koppla **bygge 5**.
+   - `node tools/asc-gamecenter.mjs version --version 1.2` och `inskick --version 1.2`
+   - `skicka`, med AFTER_APPROVAL. Köpet `coats` följer med av sig självt.
+   - Före inskicket:
+     - likhetskollen
+     - guiden: 3–6 steg som går vidare på riktiga tryck, på alla språk
+     - APPLE-FEL.md
+     - Kina (CHN) otillgänglig
+     - Carl ACCEPTED eller INSTALLED i TestFlight
+2. **p2:** `node tools/asc-ppo.mjs skicka 1.1`. När PPO-testet är godkänt: `asc-ppo.mjs starta 1.1`.
+3. Efter båda:
+   - `framsteg.mjs --rapport raingutter-gardens --klar p1` och `--klar p2`
+   - en BESLUT-rad per del
+   - en `klart.mjs`-notis till Carl med version, bygge, inskicks-id och de rekommenderade valen
+4. Frivilligt: Game Center på 13 nya språk. Varje ny lokal behöver en egen bild, annars blir det 409 (APPLE-FEL).
 
 ## Väntar på
-- Apple: granskningen av 1.1 (34f59354). Tornet väcker sessionen när läget ändras. Det finns inga egna vakter, loopar
-  eller köjobb kvar i sessionen. job-000172 är klart, och byggkön är fri från Raingutter.
+- **Apple:** granskningen av 1.1. Det är det enda som stoppar p1 och p2.
+- **Inget annat:**
+  - inga egna vakter, loopar, cron-jobb eller bakgrundsskal (det timvisa cron-jobbet är borttaget)
+  - inga köjobb (job-000270 är klart)
+  - inget på grafikkortet
+
+## Fallgropar
+- Det fanns redan en `js/namn.js` (ordlistan för spelarnamnen). Modulen för appnamnet heter därför `js/appnamn.js`.
+- `git push` med standardkontot ger 403. `tools/slapp.mjs` pushar själv med 8bitcat-token.
+- Nya kvarter i `tools/banor.mjs` läggs SIST i KV, annars ändras de andra kvarterens frön.
+- Flytten till NVMe gav CRLF i ios-linux-filer. Kolla `git ls-files --eol ios-linux/ | grep w/crlf` före ett bygge.
 
 ## Öppna frågor
-- Inga till Carl. Valen står i BESLUT.md (17 dec).
+- Inga till Carl. De rekommenderade valen står i BESLUT.md (19 dec).
 
 ## Bevis
-- Inskicket: `asc-app.mjs inskick` visar 34f59354 WAITING_FOR_REVIEW 2026-12-17T09:11:14Z.
-- Bygget: «KLART: Let It Rain 1.2 (4) är VALID i TestFlight», `asc-testflight.mjs`: IN_BETA_TESTING ✓ och Carl INSTALLED ✓.
-- Commits: 6b21451 (hemskärmsnamnet), b4cfe5e (butikstexterna och anteckningen), 374623b (butiksbilderna).
+- **Prov:**
+  - `node tools/rok.mjs` → ALLT OK
+  - `node tools/rapport-prov.mjs s1 s5 s7` → Inga fel
+  - Skärmbilderna ligger i `work/rapport-prov/`.
+- **Commits:**
+
+  | Commit | Innehåll |
+  |---|---|
+  | 4004250 | s1 |
+  | 3068243 | s5 |
+  | 4d6f6ae | s7 |
+  | ab86ca3 | logotypen |
+
+- **Bygget:** `asc-testflight.mjs --bundle io.eightbitcat.raingutter` → bygge 5 IN_BETA_TESTING ✓ och Carl INSTALLED ✓.
+- **Granskningen:** `asc-app.mjs inskick` → 34f59354 WAITING_FOR_REVIEW.
