@@ -21,7 +21,7 @@ import { MORE, BUNDLE, reserv } from './more.js';
 import { fmtTime } from './ui.js';
 import { owns } from './kop.js';
 import { gcLogin } from './gamecenter.js';
-import { gcKolla, gcDagens } from './prestationer.js';
+import { gcKolla, gcDagens, gcVecka } from './prestationer.js';
 import { hamtaHandelse, eventWin } from './handelse.js';
 
 startaAppuppdatering();   // tidigt: Capgo vill ha notifyAppReady inom 15 s
@@ -107,7 +107,7 @@ const G = {
   },
   playNext() { const s = G.nextSpec(); if (s) G.goto('play', s); else G.goto('map'); },
   nextAfter(spec) {
-    if (!spec || spec.daily !== undefined) return null;
+    if (!spec || spec.daily !== undefined || spec.vecka !== undefined) return null;
     for (let i = spec.index + 1; i < levelCount(spec.room); i++) if (!levelStars(spec.room, i) && levelOpen(spec.room, i)) return { room: spec.room, index: i };
     return G.nextSpec();
   },
@@ -120,10 +120,11 @@ const G = {
   },
   onWin(r) {
     eventWin();   // dagens utmaning i Julskurarna (räknar bara medan händelsen pågår)
-    gcKolla(); if (r.daily) gcDagens(r.secs, r.stars);
+    gcKolla(); if (r.vecka) gcVecka(r.secs, r.stars); else if (r.daily) gcDagens(r.secs, r.stars);
     if (save.wins === 1) st8('forsta_vinst');
     if (save.wins === 5) G.st8Once('fem_tak');
-    if (r.daily) { G.st8Once('dagens_klar'); sendDaily(r.spec.daily, r.secs, 0, r.stars).then((x) => { if (x?.ok && x.plats) r.plats = x.plats; }); }
+    if (r.vecka) st8('veckans_klar');
+    else if (r.daily) { G.st8Once('dagens_klar'); sendDaily(r.spec.daily, r.secs, 0, r.stars).then((x) => { if (x?.ok && x.plats) r.plats = x.plats; }); }
     // nya kvarter som öppnades av stjärnorna
     const opened = (save.opened ||= { k1: 1 });
     for (const kv of KVARTER) if (!kv.paid && kvOpen(kv) && !opened[kv.id]) { opened[kv.id] = 1; persist(); play('room', { delay: 1.2 }); G.menus.reward({ icon: 'city', title: t('Nytt kvarter: {0}', t(kv.name)), text: t('Nytt där: {0}.', t(kv.partName)), go: () => G.goto('map', kv.id) }); G.st8Once('kvarter_' + kv.id); }
@@ -151,7 +152,7 @@ const G = {
   shareDaily(r) {
     const L = r.L || null; let grid = '';
     if (L) for (const row of L.m.slice(1)) { let l = ''; for (const ch of row) l += ch === '.' ? '⬛' : '#^='.includes(ch) ? '🟫' : '1234'.includes(ch) ? '🌷' : ch === 'C' ? '🏆' : '🟧'; grid += l + '\n'; }
-    const s = `Raingutter Gardens – ${t('Dagens skur')} #${r.spec.daily + 1}\n${'⭐'.repeat(r.stars)} ${fmtTime(r.secs)}\n${grid}`;
+    const s = `Raingutter Gardens – ${r.vecka ? t('Veckans storm') + ' #' + (r.spec.vecka + 1) : t('Dagens skur') + ' #' + (r.spec.daily + 1)}\n${'⭐'.repeat(r.stars)} ${fmtTime(r.secs)}\n${grid}`;
     G.share(s); G.st8Once('dagens_delad');
   },
   shareInvite() { G.share(t('Klara dagens skur med mig i Raingutter Gardens! Min vänkod: {0}', V.kod)); G.st8Once('van_inbjudan'); },
@@ -169,7 +170,7 @@ const G = {
     return lista;
   },
   deepLink(o) {
-    if (o === 'gava') { G.goto('start'); G.menus.show('gift'); } else if (o === 'handelse') { G.goto('start'); G.menus.show('event'); } else if (o === 'vanner') { G.goto('start'); G.menus.show('friends'); } else if (o === 'vaxthus') G.goto('house'); else G.goto('play', { daily: dayNo() });
+    if (o === 'gava') { G.goto('start'); G.menus.show('gift'); } else if (o === 'handelse') { G.goto('start'); G.menus.show('event'); } else if (o === 'vanner') { G.goto('start'); G.menus.show('friends'); } else if (o === 'vaxthus') G.goto('house'); else if (o === 'vecka') { G.goto('start'); G.menus.show('vecka'); } else G.goto('play', { daily: dayNo() });
   },
 };
 window.__gh = { G, scene: null, save, ui };

@@ -6,7 +6,7 @@ import { assets, draw, drawFoot, spr, animFrame } from './assets.js';
 import { play, music, loop } from './sound.js';
 import { t } from './i18n.js';
 import { parse, makeSim, strStates, CPT, CELL } from './sim.js';
-import { save, persist, KVARTER, getLevel, getDaily, recordWin, addTry, levelCount, dayNo } from './state.js';
+import { save, persist, KVARTER, getLevel, getDaily, getVecka, recordWin, addTry, levelCount, dayNo } from './state.js';
 
 const TS = 16;
 const PIECE_SOUND = { gutter: 'turn', leafL: 'leaf', leafR: 'leaf', hatch: 'hatch', spout: 'spin' };
@@ -20,9 +20,11 @@ const FIRST = {
 };
 
 export function makePlay(G, spec) {
-  const daily = spec.daily !== undefined;
-  const L = daily ? getDaily(spec.daily) : getLevel(spec.room, spec.index);
-  const key = daily ? 'daily' : spec.room + ':' + spec.index;
+  // veckans storm (rapporten s6) går samma väg som dagens skur (tillbaka till start, ingen karta)
+  const vecka = spec.vecka !== undefined;
+  const daily = spec.daily !== undefined || vecka;
+  const L = vecka ? getVecka(spec.vecka) : daily ? getDaily(spec.daily) : getLevel(spec.room, spec.index);
+  const key = vecka ? 'vecka' : daily ? 'daily' : spec.room + ':' + spec.index;
   const P = parse(L);
   const sol = L.sol ? strStates(P, L.sol) : null;
   let states = P.pieces.map((p) => p.s0);
@@ -111,15 +113,15 @@ export function makePlay(G, spec) {
       // dropparna som är kvar faller färdigt och tonas bort (rapporten a2: de hängde stilla under regnbågen)
       const Lo = lay();
       loose = sim.drops.map((d) => ({ x: Lo.bx + d.x * CELL, y: Lo.by + d.y * CELL, vy: Math.max(60, (d.vy || 0) * 40) }));
-      const rec = recordWin(daily ? 'daily' : spec.room, daily ? spec.daily : spec.index, r.stars, secs);
-      result = { ...r, ...rec, spec, daily, secs, hints: hintsUsed, key, L };
+      const rec = recordWin(vecka ? 'vecka' : daily ? 'daily' : spec.room, vecka ? spec.vecka : daily ? spec.daily : spec.index, r.stars, secs);
+      result = { ...r, ...rec, spec, daily, vecka, secs, hints: hintsUsed, key, L };
       for (let k = 0; k < 40; k++) petals.push({ x: Math.random() * ui.W, y: -10 - Math.random() * 120, vx: (Math.random() - 0.5) * 20, vy: 20 + Math.random() * 30, s: Math.random() < 0.5 ? 'petal_p' : 'petal_y', ph: Math.random() * 6 });
     } else {
       phase = 'fail'; phaseT = time;
       const tries = addTry(key);
       play('fel');
       const pt = sim.targets.filter((g) => !g.can);
-      result = { ...r, tries, key, spec, daily, need: pt.map((g) => g.need), kinds: pt.map((g) => g.kind) };
+      result = { ...r, tries, key, spec, daily, vecka, need: pt.map((g) => g.need), kinds: pt.map((g) => g.kind) };
     }
   }
 
@@ -300,7 +302,7 @@ export function makePlay(G, spec) {
       // ---------- överst: tillbaka, rubrik, stjärnor, tips ----------
       const y0 = ui.safeT + 3;
       roundButton(c, 4, y0, 'pause', () => G.menus.show('pause'), { sound: 'open' });
-      const title = daily ? t('Dagens skur') : t(kv.name), sub = daily ? `#${spec.daily + 1}` : t('Tak {0}', spec.index + 1);
+      const title = vecka ? t('Veckans storm') : daily ? t('Dagens skur') : t(kv.name), sub = vecka ? `#${spec.vecka + 1}` : daily ? `#${spec.daily + 1}` : t('Tak {0}', spec.index + 1);
       const wT = Math.max(tw(title, 'med'), tw(sub, 'small')) + 18;
       nine(c, 'panel_wood', (W - wT) >> 1, y0, wT, 24, (cc, X, Y, W2, H2) => { cc.fillStyle = '#d87a40'; cc.fillRect(X, Y, W2, H2); });
       text(c, title, W / 2, y0 + 4, { align: 'center', color: C.paper, shadow: C.warm });

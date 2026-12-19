@@ -234,6 +234,16 @@ export const TX = {
   "tulpaner": "tulip",
   "Dagens vårgåva väntar i Vårskurarna. Det blommar på taken!": "Hadiah musim semi menunggu di Hujan Musim Semi. Atap-atap sedang berbunga!",
   "Vårskurarna har börjat! En vårgåva varje dag och en tulpan till växthuset.": "Hujan Musim Semi sudah mulai! Hadiah setiap hari dan tulip untuk rumah kaca.",
+  "Veckans storm": "Badai Minggu Ini",
+  "Vecka": "Minggu",
+  "Topplistan": "Peringkat",
+  "Ett svårt tak i veckan med få droppar över. Samma tak för alla, och den snabbaste tiden hamnar i topplistan.": "Satu atap sulit tiap minggu dengan sedikit tetes cadangan. Atap yang sama untuk semua, dan waktu tercepat masuk peringkat.",
+  "Din bästa tid: {0}": "Waktu terbaikmu: {0}",
+  "{0} frön första gången": "{0} benih pertama kali",
+  "Nytt tak i morgon": "Atap baru besok",
+  "Nytt tak om {0} dagar": "Atap baru dalam {0} hari",
+  "Spela igen": "Main lagi",
+  "Veckans storm har börjat. Ett nytt svårt tak väntar!": "Badai Minggu Ini sudah mulai. Atap sulit baru menunggu!",
 };
 export const ADJ = ['Ceria', 'Cerah', 'Mengantuk', 'Rajin', 'Berani', 'Bijak', 'Usil', 'Baik', 'Lincah', 'Tenang', 'Penasaran', 'Bangga', 'Lembut', 'Gesit', 'Pemalu', 'Beruntung'];
 export const VAXT = ['Bunga Matahari', 'Pakis', 'Jamur', 'Teratai', 'Anggrek', 'Kaktus', 'Tulip'];

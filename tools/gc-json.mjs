@@ -17,6 +17,9 @@ const leaderboards = [
   // dagens skur: tid i hundradelar, lägst vinner, nollas varje dygn vid svensk midnatt (23:00 UTC)
   { id: 'dagens', referens: 'Dagens skur (tid, varje dag)', namn: { sv: 'Dagens skur', en: 'Daily Shower' }, format: 'ELAPSED_TIME_CENTISECOND', sort: 'ASC', typ: 'BEST_SCORE', min: 100, max: 360000,
     recurring: { start: '2026-12-16T23:00:00Z', duration: 'PT24H', rule: 'FREQ=DAILY;INTERVAL=1' } },
+  // Veckans storm (rapporten s6): tid i hundradelar, nollas varje måndag vid svensk midnatt
+  { id: 'veckans', referens: 'Veckans storm (tid, varje vecka)', namn: { sv: 'Veckans storm', en: 'Storm of the Week' }, format: 'ELAPSED_TIME_CENTISECOND', sort: 'ASC', typ: 'BEST_SCORE', min: 100, max: 360000,
+    recurring: { start: '2026-12-20T23:00:00Z', duration: 'PT168H', rule: 'FREQ=DAILY;INTERVAL=7' } },
   { id: 'skordar', referens: 'Skördar i växthuset', namn: { sv: 'Skördar i växthuset', en: 'Greenhouse Harvests' }, format: 'INTEGER', sort: 'DESC', typ: 'BEST_SCORE', min: 1, max: 1000000,
     enhet: { sv: ' skördar', en: ' harvests' }, enhetEtt: { sv: ' skörd', en: ' harvest' } },
 ];

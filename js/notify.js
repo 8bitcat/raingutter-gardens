@@ -9,7 +9,7 @@
 // Läget sparas för sig (raingutter.notis), så att «Börja om» inte frågar om lov igen.
 import { t } from './i18n.js';
 import { streakNow, giftReady } from './gavor.js';
-import { dailyDone } from './state.js';
+import { dailyDone, totalSolved, dayNo } from './state.js';
 import { ripeAt } from './house.js';
 import { hello } from './vanner.js';
 import { tema, handelse, eventActive, eventDayNo } from './handelse.js';
@@ -20,7 +20,7 @@ const TESTN = (() => { try { return new URLSearchParams(location.search).has('te
 const LN = () => plugins().LocalNotifications || (TESTN ? { checkPermissions: async () => ({ display: 'prompt' }), requestPermissions: async () => ({ display: 'granted' }) } : null);
 const PN = () => plugins().PushNotifications || null;
 const H = 3600000, DAY = 24 * H;
-const IDS = { tomorrow: 501, streak: 502, back3: 503, back7: 504, ripe: 505, event: 506 };
+const IDS = { tomorrow: 501, streak: 502, back3: 503, back7: 504, ripe: 505, event: 506, vecka: 507 };
 const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
 
 function read() { try { return { asked: false, token: '', hours: [], rot: 0, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { asked: false, token: '', hours: [], rot: 0 }; } }
@@ -67,6 +67,8 @@ export function plan(now = Date.now()) {
   out.push({ id: IDS.tomorrow, prio: 1, t: at(1, usualHour()), body: evMorgon ? t(tema().notisMorgon) : pick(0), open: evMorgon ? 'handelse' : null });
   const dStart = -eventDayNo(now);
   if (dStart >= 2 && dStart <= 14) out.push({ id: IDS.event, prio: 0, t: at(dStart, 10), body: t(tema().notisStart), open: 'handelse' });
+  // veckans storm (rapporten s6): måndag kl. 10 för den som har den öppen (Kopparbacken klar)
+  if (totalSolved() >= 15) { const tm = 7 - ((dayNo(now) + 1) % 7); out.push({ id: IDS.vecka, prio: 2, t: at(tm, 10), body: t('Veckans storm har börjat. Ett nytt svårt tak väntar!'), open: 'vecka' }); }
   if (todayTaken && n >= 2) out.push({ id: IDS.streak, prio: 0, t: at(1, 19, 30), body: t('Din svit på {0} dagar går ut i kväll. Ett tryck på dagens gåva räddar den!', n) });
   out.push({ id: IDS.back3, prio: 2, t: at(3, 17), body: pick(1) });
   out.push({ id: IDS.back7, prio: 3, t: at(7, 17, 30), body: t('Wren undrar var du är. Ditt växthus och en gåva väntar.') });

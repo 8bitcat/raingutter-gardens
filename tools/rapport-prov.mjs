@@ -322,6 +322,37 @@ PROV.s4 = async (browser) => {
   await bild(o2.page, 's4-ny-spelare');
   await o2.ctx.close();
 };
+// s6: veckans storm – knappen bredvid dagens skur efter 15 tak, rutan, taket och vinsten
+PROV.s6 = async (browser) => {
+  for (const sz of ['s390', 'se']) {
+    const sv = JSON.parse(JSON.stringify(MITT)); sv.stars = { k1: Array(15).fill(3), k2: [3, 3] }; sv.wins = 17; sv.opened = { k1: 1, k2: 1 }; sv.tut.vaxthus = 1;
+    const { page, ctx } = await oppna(browser, sz, sv);
+    await page.evaluate(() => window.__gh.G.goto('start'));
+    await vanta(page, 600);
+    await bild(page, `s6-start-${sz}`);
+    const r = await tryckHit(page, 'r.sw >= 50 && r.sw <= 70 && r.sh >= 26 && r.sh <= 28 && r.x > 120 && r.y > 120', 'Vecka-knappen');
+    await vanta(page, 500);
+    const m = await page.evaluate(() => window.__gh.G.menus.open);
+    ok(m === 'vecka', `${sz}: Vecka-knappen öppnar rutan Veckans storm (${m}, knappen ${r && r.sw}×${r && r.sh})`);
+    await bild(page, `s6-ruta-${sz}`);
+    if (sz !== 's390') { await ctx.close(); continue; }
+    { const hs = await hits(page), s0 = Math.min(...hs.map((h) => h.S)); const b = hs.filter((h) => h.S === s0 && h.sw > 100 && h.sh >= 24 && h.sh <= 28).pop(); if (b) await tryck(page, b.x + b.w / 2, b.y + b.h / 2); else ok(false, 'hittar ingen tryckyta: Spela'); }
+    await vanta(page, 600);
+    const sp = await page.evaluate(() => window.__gh.G.scene?.spec);
+    ok(sp && sp.vecka >= 0, `Spela startar veckans tak (${JSON.stringify(sp)})`);
+    await bild(page, 's6-taket');
+    const f0 = await page.evaluate(() => window.__gh.save.seeds);
+    await page.evaluate(() => window.__gh.G.scene.solve());
+    await page.evaluate(() => window.__gh.G.scene.release());
+    for (let i = 0; i < 150; i++) { if ((await scen(page)).menu === 'win') break; await vanta(page, 100); }
+    await vanta(page, 900);
+    await bild(page, 's6-vinst');
+    const v = await page.evaluate(() => ({ v: window.__gh.save.vecka, f: window.__gh.save.seeds }));
+    const k = Object.keys(v.v || {})[0];
+    ok(k && v.v[k].stars === 3 && v.f - f0 >= 60, `vinsten sparas för veckan och ger frön (${JSON.stringify(v.v)}, +${v.f - f0})`);
+    await ctx.close();
+  }
+};
 PROV.anim = async (browser) => {
   const sv = JSON.parse(JSON.stringify(MITT)); sv.plots = [];
   const { page, ctx } = await oppna(browser, 's390', sv);

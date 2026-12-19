@@ -1,6 +1,7 @@
 // Sparningen (localStorage 'raingutter.save'): stjärnor per tak, tips, frön, växthuset, dagens skur.
 // Köp, notiser, sviten och betygsfrågan sparas för sig, så att «Börja om» aldrig tar bort dem.
 import { BANOR, DAGENS } from './banor.js';
+import { VECKANS } from './veckans.js';
 
 const KEY = 'raingutter.save';
 // kvarteren på stadskartan: need = stjärnor som öppnar kvarteret, paid = köpet som öppnar det
@@ -41,6 +42,11 @@ const EPOCH = Date.UTC(2026, 11, 1);
 export function dayNo(ms = Date.now()) { const d = new Date(ms); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - EPOCH) / 864e5); }
 export const getDaily = (no = dayNo()) => DAGENS[((no % DAGENS.length) + DAGENS.length) % DAGENS.length];
 export const dailyDone = (no = dayNo()) => save.daily[no] || null;
+// ---------- veckans storm (rapporten s6): ett svårt tak per vecka, veckan börjar på måndag (dag -1 = mån 30 nov) ----------
+export const weekNo = (ms = Date.now()) => Math.floor((dayNo(ms) + 1) / 7);
+export const getVecka = (no = weekNo()) => VECKANS[((no % VECKANS.length) + VECKANS.length) % VECKANS.length];
+export const veckaDone = (no = weekNo()) => (save.vecka || {})[no] || null;
+export const VECKA_FRON = 60;
 
 // ---------- frön för ett klarat tak ----------
 export const seedsFor = (gained, first) => gained * 10 + (first ? 5 : 2);
@@ -49,9 +55,10 @@ export const seedsFor = (gained, first) => gained * 10 + (first ? 5 : 2);
 export function recordWin(kv, i, stars, secs) {
   let prev;
   if (kv === 'daily') { prev = save.daily[i]?.stars | 0; if (!save.daily[i] || stars > prev) save.daily[i] = { stars, t: Math.round(secs) }; }
+  else if (kv === 'vecka') { const V = (save.vecka ||= {}), o = V[i]; prev = o?.stars | 0; if (!o || stars > prev || (stars === prev && secs < o.t)) V[i] = { stars, t: Math.round(secs * 10) / 10 }; }
   else { const a = (save.stars[kv] ||= []); prev = a[i] | 0; if (stars > prev) a[i] = stars; }
   const gained = Math.max(0, stars - prev), first = !prev;
-  const seeds = kv === 'daily' ? (first ? 25 + stars * 5 : 0) : seedsFor(gained, first);
+  const seeds = kv === 'daily' ? (first ? 25 + stars * 5 : 0) : kv === 'vecka' ? (first ? VECKA_FRON : 0) + gained * 10 : seedsFor(gained, first);
   save.seeds += seeds;
   save.wins++;
   persist();

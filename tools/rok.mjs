@@ -73,6 +73,8 @@ const alla = await page.evaluate(async () => {
   const { parse, runSim, strStates } = await import('./js/sim.js');
   const bad = [];
   for (const [kv, list] of Object.entries(BANOR)) list.forEach((L, i) => { const P = parse(L); if (runSim(P, strStates(P, L.sol), 777).stars < 3) bad.push(kv + ':' + i); });
+  const { VECKANS } = await import('./js/veckans.js');
+  VECKANS.forEach((L, i) => { const P = parse(L); if (runSim(P, strStates(P, L.sol), 777).stars < 3) bad.push('vecka:' + i); });
   return bad;
 });
 ok(alla.length === 0, 'alla tak ger tre stjärnor med lösningen och spelets frö' + (alla.length ? ': ' + alla.join(' ') : ''));

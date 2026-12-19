@@ -4,7 +4,7 @@ import { ui, C, text, tw, nine, button, roundButton, panel, bar, stars, dim, par
 import { draw, animFrame, spr } from './assets.js';
 import { play, isMuted, setMuted, isMusicOff, setMusicOff } from './sound.js';
 import { t, LANG, setLang, SPRAK, MOD } from './i18n.js';
-import { save, persist, resetSave, KVARTER, totalStars, totalSolved, dayNo, dailyDone } from './state.js';
+import { save, persist, resetSave, KVARTER, totalStars, totalSolved, dayNo, dailyDone, weekNo, veckaDone, VECKA_FRON } from './state.js';
 import { PRODUCTS, ORDER, owns } from './kop.js';
 import { buy, restore, priceText, canBuy } from './shop.js';
 import { CARDS, MILESTONES, gv, giftReady, streakNow, claim, freezes, nextMilestone } from './gavor.js';
@@ -105,7 +105,8 @@ export function makeMenus(G) {
       if (news) { button(c, p.x + 4, yy, p.w - 8, 22, t('Skörda i växthuset'), () => { M.hide(); G.goto('house'); }, { color: 'green', icon: 'harvest', dot: true }); yy += 26; }
       if (r.daily) {
         button(c, p.x + 4, yy, (p.w - 12) >> 1, 22, t('Dela'), () => G.shareDaily(r), { color: 'blue', icon: 'share' });
-        button(c, p.x + 8 + ((p.w - 12) >> 1), yy, (p.w - 12) >> 1, 22, t('Vänner'), () => { M.hide(); G.afterWin(r, 'start'); if (!cur || cur === 'reward') M.show('friends'); }, { color: 'cream', icon: 'friends' });
+        if (r.vecka && gcState().available) button(c, p.x + 8 + ((p.w - 12) >> 1), yy, (p.w - 12) >> 1, 22, t('Topplistan'), () => { gcKolla(); gcShow('veckans'); }, { color: 'cream', icon: 'trophy' });
+        else button(c, p.x + 8 + ((p.w - 12) >> 1), yy, (p.w - 12) >> 1, 22, t('Vänner'), () => { M.hide(); G.afterWin(r, 'start'); if (!cur || cur === 'reward') M.show('friends'); }, { color: 'cream', icon: 'friends' });
         yy += 26;
         button(c, p.x + 4, yy, p.w - 8, 24, t('Klar'), () => { M.hide(); G.afterWin(r, 'start'); }, { color: 'yellow' });
       } else {
@@ -356,6 +357,20 @@ export function makeMenus(G) {
       if (offer) G.st8Once?.('erbjudande_visat:raincoat_tips_slut');
       if (offer) button(c, p.x + 6, p.y + p.h - 50, p.w - 12, 22, t('Regnrock: 10 tips'), () => M.show('shop', 'raincoat'), { color: 'yellow', icon: 'raincoat', font: 'med' });
       button(c, p.x + 30, p.y + p.h - 24, p.w - 60, 22, t('Till växthuset'), () => { M.hide(); G.goto('house'); }, { font: 'med', color: 'green', icon: 'home' });
+    },
+
+    // Veckans storm (rapporten s6): ett svårt tak i veckan, samma för alla, med tiden i Game Center
+    vecka(c) {
+      dim(c);
+      const no = weekNo(), d = veckaDone(no), gc = gcState().available, w = PW(), h = 150 + (gc ? 26 : 0), [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Veckans storm'), close);
+      icon(c, 'storm', p.x + p.w / 2 - 8, p.y);
+      para(c, t('Ett svårt tak i veckan med få droppar över. Samma tak för alla, och den snabbaste tiden hamnar i topplistan.'), p.x + 2, p.y + 20, p.w - 4, { align: 'center', color: C.ink });
+      const kvar = 7 - ((dayNo() + 1) % 7);
+      text(c, d ? t('Din bästa tid: {0}', fmtTime(d.t)) + '  ' + '★'.repeat(d.stars) : t('{0} frön första gången', VECKA_FRON), p.x + p.w / 2, p.y + 66, { align: 'center', color: d ? C.green3 : C.terra2 });
+      text(c, kvar === 1 ? t('Nytt tak i morgon') : t('Nytt tak om {0} dagar', kvar), p.x + p.w / 2, p.y + 80, { font: 'small', align: 'center', color: C.ink });
+      let yy = p.y + p.h - (gc ? 52 : 26);
+      if (gc) { button(c, p.x + 6, yy, p.w - 12, 22, t('Topplistan'), () => { gcKolla(); gcShow('veckans'); }, { color: 'cream', icon: 'trophy', font: 'med' }); yy += 26; }
+      button(c, p.x + 6, yy, p.w - 12, 24, d ? t('Spela igen') : t('Spela'), () => { M.hide(); G.st8Once?.('veckans_start'); G.goto('play', { vecka: no }); }, { color: 'yellow', icon: 'play' });
     },
 
     // Julskurarna (js/handelse.js): dagens julgåva, dagens utmaning och julrosen

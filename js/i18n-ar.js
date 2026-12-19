@@ -234,6 +234,16 @@ export const TX = {
   "tulpaner": "زهور التوليب",
   "Dagens vårgåva väntar i Vårskurarna. Det blommar på taken!": "هدية الربيع تنتظرك في أمطار الربيع. الأسطح تزهر!",
   "Vårskurarna har börjat! En vårgåva varje dag och en tulpan till växthuset.": "بدأت أمطار الربيع! هدية كل يوم وزهرة توليب للدفيئة.",
+  "Veckans storm": "عاصفة الأسبوع",
+  "Vecka": "الأسبوع",
+  "Topplistan": "لوحة الصدارة",
+  "Ett svårt tak i veckan med få droppar över. Samma tak för alla, och den snabbaste tiden hamnar i topplistan.": "سطح صعب كل أسبوع مع قطرات قليلة زائدة. السطح نفسه للجميع، وأسرع وقت يدخل لوحة الصدارة.",
+  "Din bästa tid: {0}": "أفضل وقت لك: {0}",
+  "{0} frön första gången": "{0} بذرة في المرة الأولى",
+  "Nytt tak i morgon": "سطح جديد غدا",
+  "Nytt tak om {0} dagar": "سطح جديد بعد {0} أيام",
+  "Spela igen": "العب مجددا",
+  "Veckans storm har börjat. Ett nytt svårt tak väntar!": "بدأت عاصفة الأسبوع. سطح صعب جديد بانتظارك!",
 };
 export const ADJ = ["السعيد", "المشمس", "النعسان", "المجتهد", "الشجاع", "الحكيم", "المشاكس", "اللطيف", "النشيط", "الهادئ", "الفضولي", "الفخور", "الرقيق", "السريع", "الخجول", "المحظوظ"];
 export const VAXT = ["عباد الشمس", "السرخس", "الفطر", "زنبق الماء", "الأوركيد", "الصبار", "التوليب"];

@@ -24,6 +24,8 @@ export const KV = {
   k4: { n: 15, set: ['R', 'B', 'H', 'S'], must: 'S', k: [5, 8], pots: [3, 4], slack: [1.25, 1.12], cloud: [2, 3] },
   storm: { n: 30, set: ['R', 'B', 'H', 'S'], must: null, k: [6, 9], pots: [3, 4], slack: [1.2, 1.08], cloud: [3, 3] },
   daily: { n: 120, set: ['R', 'B', 'H', 'S'], must: null, k: [4, 7], pots: [2, 3], slack: [1.3, 1.15], cloud: [2, 3] },
+  // Veckans storm (rapporten s6): ett svårt tak i veckan med få droppar över. Byggs för sig: node tools/banor.mjs --vecka
+  vecka: { n: 52, set: ['R', 'B', 'H', 'S'], must: null, k: [7, 9], pots: [3, 4], slack: [1.06, 1.0], cloud: [3, 3], egen: true },
 };
 const GUIDE = { n: 1, set: ['R'], must: 'R', k: [1, 1], pots: [1, 1], slack: [1.6, 1.6], cloud: [1, 1] };
 
@@ -149,7 +151,7 @@ function evaluate(L, t) {
 function makeOne(kvName, idx, seed) {
   const guide = kvName === 'k1' && idx === 0;
   const kv = guide ? GUIDE : KV[kvName], t = guide ? 0 : KV[kvName].n > 1 ? idx / (KV[kvName].n - 1) : 0.5;
-  const tt = kvName === 'daily' ? (idx % 7) / 6 : t;
+  const tt = kvName === 'daily' ? (idx % 7) / 6 : kvName === 'vecka' ? (idx % 5) / 4 : t;
   const R = rng(seed);
   for (let a = 0; a < 4000; a++) {
     const L = generate(kv, tt, R);
@@ -165,16 +167,17 @@ if (!isMainThread) {
   parentPort.on('message', (j) => { const r = makeOne(j.kv, j.i, j.seed); parentPort.postMessage({ ...j, r }); });
 } else {
   const args = process.argv.slice(2);
-  const prov = args.includes('--prov') ? args[args.indexOf('--prov') + 1] : null;
+  const prov = args.includes('--prov') ? args[args.indexOf('--prov') + 1] : null, vecka = args.includes('--vecka');
   const jobs = [];
   for (const [name, kv] of Object.entries(KV)) {
     if (prov && name !== prov) continue;
+    if (!prov && !!kv.egen !== vecka) continue;
     const n = prov ? 5 : kv.n;
     for (let i = 0; i < n; i++) jobs.push({ kv: name, i: prov ? Math.round(i * (kv.n - 1) / 4) : i, seed: 1000 * (Object.keys(KV).indexOf(name) + 1) + i * 7919 + 13 });
   }
   const out = {}, stat = [];
   let next = 0, done = 0;
-  const nw = Math.max(1, Math.min(os.cpus().length - 1, 12));
+  const nw = Math.max(1, Math.min(os.cpus().length - 1, args.includes('--tradar') ? +args[args.indexOf('--tradar') + 1] : 12));
   const t0 = Date.now();
   await new Promise((resolve) => {
     for (let w = 0; w < nw; w++) {
@@ -196,6 +199,12 @@ if (!isMainThread) {
   if (prov) {
     for (const L of out[prov]) { if (!L) { console.log('—'); continue; } console.log(L.m.join('\n')); console.log(`n ${L.n} need ${L.need} cap ${L.cap} sol ${L.sol}\n`); }
     console.log(stat.join('\n'));
+  } else if (vecka) {
+    const miss = stat.filter((s) => s.includes('MISSLYCK'));
+    if (miss.length) { console.log('Misslyckade:\n' + miss.join('\n')); process.exit(1); }
+    fs.writeFileSync(path.join(HERE, '..', 'js', 'veckans.js'), `// Genererad av tools/banor.mjs --vecka ${new Date().toISOString().slice(0, 10)} – ändra inte för hand.\n// Veckans storm: ett svårt tak per vecka (samma för alla), med få droppar över.\nexport const VECKANS = ${JSON.stringify(out.vecka)};\n`);
+    fs.writeFileSync(path.join(HERE, 'banor-vecka-stat.txt'), stat.join('\n') + '\n');
+    console.log(`js/veckans.js: ${out.vecka.length} veckostormar`);
   } else {
     const miss = stat.filter((s) => s.includes('MISSLYCK'));
     if (miss.length) { console.log('Misslyckade:\n' + miss.join('\n')); process.exit(1); }

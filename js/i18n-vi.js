@@ -234,6 +234,16 @@ export const TX = {
   "tulpaner": "tulip",
   "Dagens vårgåva väntar i Vårskurarna. Det blommar på taken!": "Quà xuân hôm nay đang chờ trong Mưa xuân. Các mái nhà đang nở hoa!",
   "Vårskurarna har börjat! En vårgåva varje dag och en tulpan till växthuset.": "Mưa xuân đã bắt đầu! Mỗi ngày một món quà và một bông tulip cho nhà kính.",
+  "Veckans storm": "Bão của tuần",
+  "Vecka": "Tuần",
+  "Topplistan": "Bảng xếp hạng",
+  "Ett svårt tak i veckan med få droppar över. Samma tak för alla, och den snabbaste tiden hamnar i topplistan.": "Mỗi tuần một mái nhà khó, dư rất ít giọt. Cùng một mái cho mọi người, và thời gian nhanh nhất lên bảng xếp hạng.",
+  "Din bästa tid: {0}": "Thời gian tốt nhất: {0}",
+  "{0} frön första gången": "{0} hạt giống lần đầu",
+  "Nytt tak i morgon": "Mái mới vào ngày mai",
+  "Nytt tak om {0} dagar": "Mái mới sau {0} ngày",
+  "Spela igen": "Chơi lại",
+  "Veckans storm har börjat. Ett nytt svårt tak väntar!": "Bão của tuần đã bắt đầu. Một mái nhà khó mới đang chờ!",
 };
 export const ADJ = ["Vui Vẻ", "Rạng Rỡ", "Buồn Ngủ", "Chăm Chỉ", "Dũng Cảm", "Thông Thái", "Tinh Nghịch", "Tốt Bụng", "Tươi Tắn", "Điềm Tĩnh", "Tò Mò", "Tự Hào", "Hiền Lành", "Nhanh Nhẹn", "Nhút Nhát", "May Mắn"];
 export const VAXT = ["Hoa Hướng Dương", "Dương Xỉ", "Cây Nấm", "Hoa Súng", "Hoa Lan", "Xương Rồng", "Hoa Tulip"];

@@ -234,6 +234,16 @@ export const TX = {
   "tulpaner": "tulipes",
   "Dagens vårgåva väntar i Vårskurarna. Det blommar på taken!": "Ton cadeau du printemps t'attend dans les Averses de printemps. Les toits fleurissent !",
   "Vårskurarna har börjat! En vårgåva varje dag och en tulpan till växthuset.": "Les Averses de printemps ont commencé ! Un cadeau chaque jour et une tulipe pour la serre.",
+  "Veckans storm": "Orage de la semaine",
+  "Vecka": "Semaine",
+  "Topplistan": "Classement",
+  "Ett svårt tak i veckan med få droppar över. Samma tak för alla, och den snabbaste tiden hamnar i topplistan.": "Un toit difficile par semaine, avec peu de gouttes en trop. Le même pour tous, et le meilleur temps va au classement.",
+  "Din bästa tid: {0}": "Ton meilleur temps : {0}",
+  "{0} frön första gången": "{0} graines la première fois",
+  "Nytt tak i morgon": "Nouveau toit demain",
+  "Nytt tak om {0} dagar": "Nouveau toit dans {0} jours",
+  "Spela igen": "Rejouer",
+  "Veckans storm har börjat. Ett nytt svårt tak väntar!": "L'Orage de la semaine a commencé. Un nouveau toit difficile t'attend !",
 };
 export const ADJ = ["Hilare", "Solaire", "Somnambule", "Infatigable", "Brave", "Sage", "Espiègle", "Aimable", "Alerte", "Paisible", "Fantasque", "Superbe", "Tendre", "Rapide", "Timide", "Magique"];
 export const VAXT = ["Tournesol", "Fougère", "Champignon", "Nénuphar", "Orchidée", "Cactus", "Tulipe"];

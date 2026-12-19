@@ -234,6 +234,16 @@ export const TX = {
   "tulpaner": "lale",
   "Dagens vårgåva väntar i Vårskurarna. Det blommar på taken!": "Günün bahar hediyesi Bahar Yağmurları'nda seni bekliyor. Çatılar çiçek açıyor!",
   "Vårskurarna har börjat! En vårgåva varje dag och en tulpan till växthuset.": "Bahar Yağmurları başladı! Her gün bir hediye ve sera için bir lale.",
+  "Veckans storm": "Haftanın Fırtınası",
+  "Vecka": "Hafta",
+  "Topplistan": "Sıralama",
+  "Ett svårt tak i veckan med få droppar över. Samma tak för alla, och den snabbaste tiden hamnar i topplistan.": "Haftada bir zor çatı, az fazla damla ile. Herkes için aynı çatı, en hızlı süre sıralamaya girer.",
+  "Din bästa tid: {0}": "En iyi süren: {0}",
+  "{0} frön första gången": "İlk seferde {0} tohum",
+  "Nytt tak i morgon": "Yarın yeni çatı",
+  "Nytt tak om {0} dagar": "{0} gün sonra yeni çatı",
+  "Spela igen": "Tekrar oyna",
+  "Veckans storm har börjat. Ett nytt svårt tak väntar!": "Haftanın Fırtınası başladı. Yeni bir zor çatı seni bekliyor!",
 };
 export const ADJ = ['Neşeli', 'Güneşli', 'Uykulu', 'Çalışkan', 'Cesur', 'Bilge', 'Yaramaz', 'Sevecen', 'Canlı', 'Sakin', 'Meraklı', 'Gururlu', 'Nazik', 'Hızlı', 'Utangaç', 'Şanslı'];
 export const VAXT = ['Ayçiçeği', 'Eğrelti', 'Mantar', 'Nilüfer', 'Orkide', 'Kaktüs', 'Lale'];

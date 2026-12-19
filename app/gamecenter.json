@@ -41,6 +41,24 @@
       }
     },
     {
+      "id": "veckans",
+      "referens": "Veckans storm (tid, varje vecka)",
+      "namn": {
+        "sv": "Veckans storm",
+        "en": "Storm of the Week"
+      },
+      "format": "ELAPSED_TIME_CENTISECOND",
+      "sort": "ASC",
+      "typ": "BEST_SCORE",
+      "min": 100,
+      "max": 360000,
+      "recurring": {
+        "start": "2026-12-20T23:00:00Z",
+        "duration": "PT168H",
+        "rule": "FREQ=DAILY;INTERVAL=7"
+      }
+    },
+    {
       "id": "skordar",
       "referens": "Skördar i växthuset",
       "namn": {
