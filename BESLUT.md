@@ -112,3 +112,4 @@
   kop:<köp>. Regnrocken i «Tipsen är slut» från tak 6 (förlustrutan oförändrad, tak 10). Stormkvarterets provtak = storm:0,
   erbjuds en gång efter tre stjärnor i Luckhusen (från tak 5 där). Wren har inget ledset läge: hon använder «turn» och en svettdroppe.
 - 2026-12-19: s2 Vårskurarna (15–28 feb 2027) via handelse.json:s lista, med tema (namn, texter, tulpan, kronblad på startskärmen). Rekommenderat val: start 15 feb, 14 dagar, samma belöningar som julen.
+- 2026-12-19: s4 Drizzlewick blommar: alla takträdgårdar börjar torra och slår ut per kvarter (Kopparbacken får de 6 som syns bäst), nya växer upp med glitter. Rekommenderat val: torr stad för nya spelare.
