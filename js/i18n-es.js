@@ -255,6 +255,9 @@ export const TX = {
   "Wrens garderob": "Armario de Wren",
   "Tre regnrockar och stövlar till Wren": "Tres chubasqueros y botas para Wren",
   "Wren har tre nya regnrockar. Byt rock i butiken.": "Wren tiene tres chubasqueros nuevos. Cámbialo en la tienda.",
+  "Pumphuset": "Casa de bombas",
+  "Pumpar": "Bombas",
+  "Pumpen lyfter vattnet genom röret till utloppet högre upp. Tryck för att slå på den. Avslagen släpper den vattnet rakt igenom.": "La bomba sube el agua por el tubo hasta la salida de arriba. Toca para encenderla. Apagada, deja caer el agua directamente.",
 };
 export const ADJ = ["Alegre", "Radiante", "Durmiente", "Diligente", "Valiente", "Inteligente", "Bromista", "Amable", "Vivaz", "Apacible", "Cotilla", "Noble", "Dulce", "Veloz", "Humilde", "Feliz"];
 export const VAXT = ["Girasol", "Helecho", "Seta", "Nenúfar", "Orquídea", "Cactus", "Tulipán"];

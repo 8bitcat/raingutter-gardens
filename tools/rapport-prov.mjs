@@ -353,6 +353,50 @@ PROV.s6 = async (browser) => {
     await ctx.close();
   }
 };
+// s1: Pumphuset – femte kvarteret öppnas vid 130 stjärnor, pumpguiden går vidare på tryck, röret och vinsten
+PROV.s1 = async (browser) => {
+  for (const sz of ['s390', 'se']) {
+    // 129 stjärnor; tre till på Luckhusens tak 14 öppnar Pumphuset (130)
+    const sv = JSON.parse(JSON.stringify(MITT)); sv.stars = { k1: Array(15).fill(3), k2: Array(15).fill(3), k3: Array(13).fill(3) }; sv.wins = 43;
+    sv.opened = { k1: 1, k2: 1, k3: 1, k4: 1, storm: 1 }; sv.offered = { storm: 1 }; sv.tut.vaxthus = 1;
+    const { page, ctx } = await oppna(browser, sz, sv);
+    const fore = await page.evaluate(async () => (await import('./js/scenes.js')).kvOpen({ need: 130 }));
+    await page.evaluate(() => window.__gh.G.goto('play', { room: 'k3', index: 13 }));
+    await vanta(page, 500);
+    await page.evaluate(() => { window.__gh.G.scene.solve(); window.__gh.G.scene.release(); });
+    for (let i = 0; i < 150; i++) { if ((await scen(page)).menu === 'win') break; await vanta(page, 100); }
+    await vanta(page, 1500);
+    const nytt = await page.evaluate(() => ({ m: window.__gh.G.menus.open, o: window.__gh.save.opened?.k5 }));
+    ok(!fore && nytt.o === 1, `${sz}: Pumphuset öppnas när stjärnorna når 130 (låst före: ${!fore}, rutan ${nytt.m})`);
+    await bild(page, `s1-nytt-${sz}`);
+    await page.evaluate(() => { for (let i = 0; i < 6 && window.__gh.G.menus.open; i++) window.__gh.G.menus.hide(); window.__gh.G.goto('map', 'k5'); });
+    await vanta(page, 800);
+    await bild(page, `s1-karta-${sz}`);
+    const noder = await page.evaluate(() => window.__hits.filter((h) => h.sw === 28 && h.sh === 34).length);
+    ok(noder === 15, `${sz}: kartan visar 15 tak (${noder})`);
+    await page.evaluate(() => window.__gh.G.goto('play', { room: 'k5', index: 0 }));
+    await vanta(page, 700);
+    const t0 = await test(page);
+    ok(t0?.tutAt === 'piece:pump', `${sz}: pumpguiden visas (${t0?.tutAt})`);
+    await bild(page, `s1-guide-${sz}`);
+    const typer = await page.evaluate(() => window.__gh.G.scene.P.pieces.map((p) => p.t));
+    const iP = typer.indexOf('pump');
+    ok(iP >= 0, `${sz}: taket har en pump (${typer.join(',')})`);
+    if (iP >= 0) { await tryck(page, t0.xy[iP][0], t0.xy[iP][1]); const t1 = await test(page); ok(t1.tutAt !== 'piece:pump', `${sz}: tryck på pumpen går vidare (${t1.tutAt})`); }
+    if (sz === 's390') {
+      await page.evaluate(() => window.__gh.G.scene.solve());
+      await vanta(page, 300);
+      await bild(page, 's1-lost');
+      await page.evaluate(() => window.__gh.G.scene.release());
+      await vanta(page, 1600); await bild(page, 's1-regn');
+      for (let i = 0; i < 200; i++) { if ((await scen(page)).menu === 'win') break; await vanta(page, 100); }
+      const sc = await scen(page);
+      ok(sc.menu === 'win', `lösningen med pumpen räddar taket (${sc.menu})`);
+      await bild(page, 's1-vinst');
+    }
+    await ctx.close();
+  }
+};
 // s3: grannarnas beställningar i växthuset
 PROV.s3 = async (browser) => {
   for (const sz of ['s390', 'se']) {

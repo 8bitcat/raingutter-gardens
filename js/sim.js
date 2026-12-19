@@ -12,13 +12,15 @@
 //            B/b  blad fäst till vänster (utfällt/hopfällt) – utfällt rinner vattnet åt höger
 //            D/d  blad fäst till höger (utfällt/hopfällt) – utfällt rinner vattnet åt vänster
 //            H/h  lucka (stängd/öppen)        S/s  stuprör (utlopp åt höger/vänster)
+//            P/p  pump (på/av): på suger den upp vattnet och släpper ut det ur sitt utlopp o högre upp; av rinner
+//                 vattnet rakt igenom. Pump nr k (läsordning) hör till utlopp nr k (läsordning). (Pumphuset, rapporten s1)
 //            1–4  kruka (tomat, ros, solros, lavendel)    C  guldkannan    c  molnet (översta raden)
 export const CPT = 8;               // celler per ruta
 export const CELL = 2;              // spelpixlar per cell
 export const KINDS = ['tomato', 'rose', 'sunflower', 'lavender'];
-const TOG = { R: ['gutter', 0], r: ['gutter', 1], B: ['leafL', 1], b: ['leafL', 0], D: ['leafR', 1], d: ['leafR', 0], H: ['hatch', 1], h: ['hatch', 0], S: ['spout', 0], s: ['spout', 1] };
+const TOG = { R: ['gutter', 0], r: ['gutter', 1], B: ['leafL', 1], b: ['leafL', 0], D: ['leafR', 1], d: ['leafR', 0], H: ['hatch', 1], h: ['hatch', 0], S: ['spout', 0], s: ['spout', 1], P: ['pump', 1], p: ['pump', 0] };
 // tillståndens tecken (för lösningen och startläget): för varje sort, tecknet för tillstånd 0 och 1
-const STCH = { gutter: ['R', 'r'], leafL: ['b', 'B'], leafR: ['d', 'D'], hatch: ['h', 'H'], spout: ['S', 's'] };
+const STCH = { gutter: ['R', 'r'], leafL: ['b', 'B'], leafR: ['d', 'D'], hatch: ['h', 'H'], spout: ['S', 's'], pump: ['p', 'P'] };
 export const isToggle = (ch) => !!TOG[ch];
 
 export function rng(seed) {
@@ -40,6 +42,9 @@ export function parse(L) {
     if (ch === 'C') { P.can = { x, y, need: L.cap || 6, n: 0 }; continue; }
     P.fixed.push({ t: ch, x, y });
   }
+  // pumparna och deras utlopp, parvis i läsordning
+  const outs = P.fixed.filter((f) => f.t === 'o');
+  P.pieces.filter((p) => p.t === 'pump').forEach((p, k) => { p.out = outs[k] || null; });
   return P;
 }
 // lösningen / ett läge som sträng av tillståndstecken i bitarnas ordning
@@ -64,6 +69,10 @@ function cellsOf(t, s, put) {
     case 'leafR': if (s) for (let i = 0; i < 8; i++) { const b = 2 + Math.floor(i * 2 / 7); put(7 - i, b); put(7 - i, b + 1); } break;
     case 'hatch': if (s) all(6, 7); break;
     case 'spout': for (let cy = 0; cy < 5; cy++) { put(0, cy); put(7, cy); } for (let cy = 5; cy < 8; cy++) for (let cx = 1; cx < 7; cx++) put(cx, cy); break;
+    // pumpen: på = tratt med botten (som stupröret), av = bara sidorna, vattnet faller rakt igenom
+    case 'pump': for (let cy = 0; cy < 8; cy++) { if (cy < 5 || !s) { put(0, cy); put(7, cy); } } if (s) for (let cy = 5; cy < 8; cy++) for (let cx = 1; cx < 7; cx++) put(cx, cy); break;
+    // pumpens utlopp: ett munstycke överst i rutan, vattnet kommer ut under det
+    case 'o': for (let cy = 0; cy < 4; cy++) for (let cx = 2; cx < 6; cx++) put(cx, cy); break;
     default: break;
   }
 }
@@ -99,7 +108,7 @@ export function makeSim(P, opts = {}) {
     }
     sim.drops = sim.drops.filter((d) => !d.dead);
     spouts.length = 0;
-    P.pieces.forEach((p, i) => { if (p.t === 'spout') spouts.push({ p, i, q: [] }); });
+    P.pieces.forEach((p, i) => { if (p.t === 'spout' || (p.t === 'pump' && p.out)) spouts.push({ p, i, q: [], pump: p.t === 'pump' }); });
   }
   const spoutQ = new Map();   // bitens index → kö av droppar på väg genom röret
   build();
@@ -121,11 +130,11 @@ export function makeSim(P, opts = {}) {
     if (d.y >= roofY) { remove(d); sim.lost++; ev({ e: 'lost', x: d.x, y: d.y, roof: true }); return true; }
     // stuprörets tratt
     const tx = d.x >> 3, ty = d.y >> 3, cx = d.x & 7, cy = d.y & 7;
-    for (const sp of spouts) if (sp.p.x === tx && sp.p.y === ty && cx >= 1 && cx <= 6 && cy >= 1 && cy <= 4) {
+    for (const sp of spouts) if (sp.p.x === tx && sp.p.y === ty && cx >= 1 && cx <= 6 && cy >= 1 && cy <= 4 && !(sp.pump && !states[sp.i])) {   // en avslagen pump tar inget, men tömmer sitt rör
       remove(d);
       let q = spoutQ.get(sp.i); if (!q) spoutQ.set(sp.i, (q = []));
-      q.push(sim.frame + 8);
-      ev({ e: 'spout', i: sp.i });
+      q.push(sim.frame + (sp.pump ? 10 + 3 * Math.max(0, sp.p.y - sp.p.out.y) : 8));
+      ev({ e: sp.pump ? 'pump' : 'spout', i: sp.i });
       return true;
     }
     return false;
@@ -133,6 +142,15 @@ export function makeSim(P, opts = {}) {
   function emitSpouts() {
     for (const sp of spouts) {
       const q = spoutQ.get(sp.i); if (!q || !q.length || q[0] > sim.frame) continue;
+      if (sp.pump) {   // ut ur pumpens utlopp, rakt ner
+        const o = sp.p.out, px = o.x * 8 + 3 + (sim.frame & 1), py = o.y * 8 + 5;
+        if (!free(px, py)) continue;
+        q.shift();
+        const d = { x: px, y: py, vy: 0.4, acc: 0, sl: 0, dir: sim.frame & 2 ? 1 : -1, mv: 0, still: 0, id: sim.idc++ };
+        occ[py * W + px] = 1; sim.drops.push(d); ev({ e: 'pumpout', i: sp.i, x: px, y: py });
+        arrive(d);
+        continue;
+      }
       const right = states[sp.i] === 0, ox = right ? sp.p.x * 8 + 8 : sp.p.x * 8 - 1, oy = sp.p.y * 8 + 5;
       if (ox < 0 || ox >= W) { q.shift(); sim.lost++; ev({ e: 'lost', x: Math.max(0, Math.min(W - 1, ox)), y: oy }); continue; }
       if (!free(ox, oy)) continue;

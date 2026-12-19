@@ -255,6 +255,9 @@ export const TX = {
   "Wrens garderob": "خزانة رين",
   "Tre regnrockar och stövlar till Wren": "ثلاثة معاطف مطر وأحذية لرين",
   "Wren har tre nya regnrockar. Byt rock i butiken.": "لدى رين ثلاثة معاطف مطر جديدة. بدّل المعطف في المتجر.",
+  "Pumphuset": "بيت المضخات",
+  "Pumpar": "مضخات",
+  "Pumpen lyfter vattnet genom röret till utloppet högre upp. Tryck för att slå på den. Avslagen släpper den vattnet rakt igenom.": "المضخة ترفع الماء عبر الأنبوب إلى المخرج في الأعلى. المس لتشغيلها. عندما تكون مطفأة يسقط الماء مباشرة.",
 };
 export const ADJ = ["السعيد", "المشمس", "النعسان", "المجتهد", "الشجاع", "الحكيم", "المشاكس", "اللطيف", "النشيط", "الهادئ", "الفضولي", "الفخور", "الرقيق", "السريع", "الخجول", "المحظوظ"];
 export const VAXT = ["عباد الشمس", "السرخس", "الفطر", "زنبق الماء", "الأوركيد", "الصبار", "التوليب"];

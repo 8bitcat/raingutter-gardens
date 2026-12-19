@@ -255,6 +255,9 @@ export const TX = {
   "Wrens garderob": "Wrens kledingkast",
   "Tre regnrockar och stövlar till Wren": "Drie regenjassen en laarzen voor Wren",
   "Wren har tre nya regnrockar. Byt rock i butiken.": "Wren heeft drie nieuwe regenjassen. Wissel van jas in de winkel.",
+  "Pumphuset": "Het Pomphuis",
+  "Pumpar": "Pompen",
+  "Pumpen lyfter vattnet genom röret till utloppet högre upp. Tryck för att slå på den. Avslagen släpper den vattnet rakt igenom.": "De pomp tilt het water door de buis naar de uitloop hogerop. Tik om hem aan te zetten. Uit laat hij het water gewoon doorvallen.",
 };
 export const ADJ = ["Blije", "Zonnige", "Slaperige", "IJverige", "Dappere", "Wijze", "Brutale", "Lieve", "Vrolijke", "Kalme", "Nieuwsgierige", "Trotse", "Zachte", "Snelle", "Verlegen", "Gelukkige"];
 export const VAXT = ["Zonnebloem", "Varen", "Paddenstoel", "Waterlelie", "Orchidee", "Cactus", "Tulp"];

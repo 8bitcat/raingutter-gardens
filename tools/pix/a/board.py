@@ -611,6 +611,66 @@ def spill():
     return strip(fr)
 
 
+# ---------------------------------------------------------------- pumpen och utloppet (Pumphuset, rapporten s1)
+def pump_frame(k):
+    """k = 0 av (vattnet faller igenom) … 3 på (tratt med pumphus under). Kopparstolpar på sidorna."""
+    lay = new(16, 16)
+    # stolparna
+    for y in range(16):
+        px(lay, 0, y, 'cu2'); px(lay, 1, y, 'cu3'); px(lay, 14, y, 'cu3'); px(lay, 15, y, 'cu4')
+    for y in (0, 6, 15):
+        hl(lay, 0, 1, y, 'cu1'); hl(lay, 14, 15, y, 'cu3')
+    # nitar
+    for y in (3, 11):
+        px(lay, 0, y, 'cu1'); px(lay, 15, y, 'cu5')
+    hgt = [0, 4, 8, 10][k]
+    if k == 3:
+        # trattens mörka insida
+        hl(lay, 2, 13, 0, 'cu2')
+        for y in range(1, 6):
+            hl(lay, 2, 13, y, ['cu4', mix('cu5', 'ink', 0.4), 'ink', 'ink2', 'ink2'][y - 1])
+        for x in (6, 7, 8):
+            px(lay, x, 5, 'w5')
+    # pumphuset (glider upp underifrån när pumpen slås på)
+    if hgt:
+        y0 = 16 - hgt
+        for y in range(y0, 16):
+            for x in range(2, 14):
+                t = (x - 2) / 11.0
+                c = 'cu2' if t < 0.25 else 'cu3' if t < 0.7 else 'cu4'
+                if y == y0:
+                    c = 'cu1' if t < 0.6 else 'cu2'
+                px(lay, x, y, c)
+        if hgt >= 8:
+            # rött ratt-hjul och en lampa
+            cy = y0 + 4
+            for (dx, dy) in ((0, -2), (-2, 0), (2, 0), (0, 2), (-1, -1), (1, -1), (-1, 1), (1, 1)):
+                px(lay, 7 + dx, cy + dy, 'r3' if dy < 1 else 'r4')
+            px(lay, 7, cy, 'r5')
+            hl(lay, 10, 11, y0 + 2, 'g2' if k == 3 else 's4'); px(lay, 10, y0 + 1, 'g1' if k == 3 else 's3')
+        hl(lay, 2, 13, 15, 'cu5')
+    else:
+        # avslagen: ett galler mellan stolparna visar att vattnet går rakt igenom
+        for x in range(3, 13, 3):
+            px(lay, x, 15, 'cu4'); px(lay, x, 14, 'cu3')
+    outline(lay, 'inkwarm')
+    return lay
+
+
+def outlet_tile():
+    """Pumpens utlopp: ett kopparmunstycke överst i rutan med öppningen nedåt (röret kommer från sidan)."""
+    lay = new(16, 16)
+    for y in range(0, 8):
+        a, b = (4, 11) if y < 6 else (5, 10)
+        for x in range(a, b + 1):
+            t = (x - a) / max(1.0, b - a)
+            px(lay, x, y, 'cu1' if t < 0.2 else 'cu2' if t < 0.55 else 'cu3' if t < 0.85 else 'cu4')
+    hl(lay, 3, 12, 2, 'cu3'); hl(lay, 3, 12, 3, 'cu4')     # band
+    hl(lay, 6, 9, 7, 'ink2'); px(lay, 7, 7, 'w5')           # öppningen
+    outline(lay, 'inkwarm')
+    return lay
+
+
 # ---------------------------------------------------------------- bygg
 def build(reg):
     g, gf = gutters()
@@ -620,6 +680,8 @@ def build(reg):
     reg.add('leaf_l', strip([leaf_frame(k, True) for k in range(4)]), 'board', 4, 16)
     reg.add('hatch', strip([hatch_frame(k) for k in range(4)]), 'board', 4, 16)
     reg.add('spout', strip([spout_frame(k) for k in range(4)]), 'board', 4, 12)
+    reg.add('pump', strip([pump_frame(k) for k in range(4)]), 'board', 4, 12)
+    reg.add('pump_out', outlet_tile(), 'board')
     reg.add('brick_a', brick_tile('a'), 'board')
     reg.add('brick_b', brick_tile('b'), 'board')
     reg.add('brick_c', brick_tile('c'), 'board')

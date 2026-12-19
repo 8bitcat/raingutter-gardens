@@ -14,6 +14,7 @@ KV = {
     'k2': dict(name='Bladgränd', n=15, seed=22, cycles=2.2, phase=2.8, amp=76),
     'k3': dict(name='Luckhusen', n=15, seed=33, cycles=2.4, phase=1.3, amp=80),
     'k4': dict(name='Stuprörstorget', n=15, seed=44, cycles=2.0, phase=3.6, amp=74),
+    'k5': dict(name='Pumphuset', n=15, seed=66, cycles=2.6, phase=5.0, amp=72),
     'storm': dict(name='Stormkvarteret', n=30, seed=55, cycles=4.2, phase=0.6, amp=86),
 }
 
@@ -103,6 +104,10 @@ THEMES = {
                wsc=(14, 22), path='plank', ground=col('e4')),
     'k4': dict(sky=['#86bcd8', '#acd4e8', '#fff0d0'], walls=['blue', 'cream', 'rose', 'stone', 'ochre', 'brick'],
                roofs=['slate', 'tile', 'copper', 'slate', 'tile'], roof_k=['hip', 'mansard', 'gable', 'hip', 'flat'],
+               wsc=(16, 24), path='square', ground=col('s3')),
+    # Pumphuset: tegel och koppar, platta tak med vattentorn (rapporten s1)
+    'k5': dict(sky=['#8cb8d0', '#b4d4e0', '#f6e8d4'], walls=['brick', 'stone', 'brick', 'wood', 'ochre'],
+               roofs=['copper', 'slate', 'tile', 'copper', 'dark'], roof_k=['flat', 'gable', 'flat', 'hip', 'mansard'],
                wsc=(16, 24), path='square', ground=col('s3')),
     'storm': dict(sky=['#8c7cb4', '#a898c8', '#c8bcdc'],
                   walls=[[mix(c, 'l4', 0.25) for c in T.WALLS[k]] for k in ('blue', 'stone', 'brick', 'green', 'blue')],
@@ -312,6 +317,26 @@ def fountain(im, cx, cy, sq=True):
     im.alpha_composite(lay)
 
 
+def water_tower(im, x, by):
+    """Ett litet vattentorn på ett platt tak: träcistern med kopparband på ben, kägeltak. x = vänsterkant, by = fot."""
+    lay = new(im.width, im.height)
+    for lx in (x + 1, x + 8):
+        for y in range(by - 5, by):
+            px(lay, lx, y, 'e4')
+    hl(lay, x + 1, x + 8, by - 3, 'e5')
+    for y in range(by - 13, by - 5):
+        for xx in range(x, x + 10):
+            t = (xx - x) / 9.0
+            px(lay, xx, y, 'e2' if t < 0.3 else 'e3' if t < 0.75 else 'e4')
+    for y in (by - 12, by - 8):
+        hl(lay, x, x + 9, y, 'cu3')
+    for k in range(4):
+        hl(lay, x + k, x + 9 - k, by - 14 - k, 't3' if k < 2 else 't2')
+    px(lay, x + 4, by - 18, 'cu2'); px(lay, x + 5, by - 18, 'cu3')
+    outline(lay, 'inkwarm')
+    im.alpha_composite(lay)
+
+
 def lightning_rod(im, x, by, hh=12):
     lay = layer(im)
     vl(lay, x, by - hh, by - 1, 's3')
@@ -396,6 +421,14 @@ def build_map(kid):
                 xx = inf['x'] + rnd.randint(1, max(1, inf['w'] - 2))
                 if inf['ri'] >= 1:
                     T.gutter_line(im, xx, xx, inf['top'], rnd, False, pipe_x=xx, pipe_to=inf['base'] - 1, thick=1)
+    elif kid == 'k5':
+        for inf in infos:
+            if inf['roof'] == 'flat' and inf['ri'] >= 1 and inf['w'] >= 12 and rnd.random() < 0.6 and inf.get('ridge'):
+                r = inf['ridge']
+                water_tower(im, (r[0] + r[1]) // 2 - 5, r[2])
+            elif inf['ri'] >= 1 and rnd.random() < 0.5:
+                xx = inf['x'] + rnd.randint(1, max(1, inf['w'] - 2))
+                T.gutter_line(im, xx, xx, inf['top'], rnd, False, pipe_x=xx, pipe_to=inf['base'] - 1, thick=1)
     elif kid == 'storm':
         for inf in infos:
             if inf['roof'] != 'flat' and rnd.random() < 0.4:
@@ -623,7 +656,7 @@ def thumb_scene(kid):
                 hzc=th['sky'][2])
         x += w
     roofk = {'k1': ['gable', 'gable', 'gable'], 'k2': ['hip', 'mansard', 'hip'], 'k3': ['gable', 'hip', 'gable'],
-             'k4': ['hip', 'mansard', 'hip'], 'storm': ['gable', 'hip', 'gable']}[kid]
+             'k4': ['hip', 'mansard', 'hip'], 'k5': ['flat', 'gable', 'flat'], 'storm': ['gable', 'hip', 'gable']}[kid]
     xs = [(-2, 20), (19, 24), (44, 22)]
     infos = []
     for i, (x, w) in enumerate(xs):
@@ -649,6 +682,9 @@ def thumb_scene(kid):
         fountain(im, 32, 26, sq=False)
         for xx in (8, 56):
             T.gutter_line(im, xx, xx, 18, rnd, False, pipe_x=xx, pipe_to=29, thick=1)
+    elif kid == 'k5':
+        water_tower(im, 3, infos[0]['ridge'][2] if infos[0].get('ridge') else 22)
+        water_tower(im, 47, infos[2]['ridge'][2] if infos[2].get('ridge') else 22)
     elif kid == 'storm':
         for inf in infos:
             r = inf.get('ridge')

@@ -255,6 +255,9 @@ export const TX = {
   "Wrens garderob": "Wrens garderobe",
   "Tre regnrockar och stövlar till Wren": "Tre regnfrakker og støvler til Wren",
   "Wren har tre nya regnrockar. Byt rock i butiken.": "Wren har tre nye regnfrakker. Bytt frakk i butikken.",
+  "Pumphuset": "Pumpehuset",
+  "Pumpar": "Pumper",
+  "Pumpen lyfter vattnet genom röret till utloppet högre upp. Tryck för att slå på den. Avslagen släpper den vattnet rakt igenom.": "Pumpen løfter vannet gjennom røret opp til utløpet høyere opp. Trykk for å slå den på. Avslått slipper den vannet rett gjennom.",
 };
 export const ADJ = ["Glade", "Solrike", "Søvnige", "Flittige", "Modige", "Kloke", "Rampete", "Snille", "Spreke", "Rolige", "Nysgjerrige", "Stolte", "Milde", "Kvikke", "Sjenerte", "Heldige"];
 export const VAXT = ["Solsikke", "Bregne", "Fluesopp", "Vannlilje", "Orkidé", "Kaktus", "Tulipan"];

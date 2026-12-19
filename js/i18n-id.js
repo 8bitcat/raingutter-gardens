@@ -255,6 +255,9 @@ export const TX = {
   "Wrens garderob": "Lemari Wren",
   "Tre regnrockar och stövlar till Wren": "Tiga jas hujan dan sepatu bot untuk Wren",
   "Wren har tre nya regnrockar. Byt rock i butiken.": "Wren punya tiga jas hujan baru. Ganti jas di toko.",
+  "Pumphuset": "Rumah Pompa",
+  "Pumpar": "Pompa",
+  "Pumpen lyfter vattnet genom röret till utloppet högre upp. Tryck för att slå på den. Avslagen släpper den vattnet rakt igenom.": "Pompa mengangkat air lewat pipa ke saluran di atas. Ketuk untuk menyalakannya. Saat mati, air jatuh lurus melewatinya.",
 };
 export const ADJ = ['Ceria', 'Cerah', 'Mengantuk', 'Rajin', 'Berani', 'Bijak', 'Usil', 'Baik', 'Lincah', 'Tenang', 'Penasaran', 'Bangga', 'Lembut', 'Gesit', 'Pemalu', 'Beruntung'];
 export const VAXT = ['Bunga Matahari', 'Pakis', 'Jamur', 'Teratai', 'Anggrek', 'Kaktus', 'Tulip'];

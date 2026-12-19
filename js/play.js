@@ -9,12 +9,13 @@ import { parse, makeSim, strStates, CPT, CELL } from './sim.js';
 import { save, persist, KVARTER, getLevel, getDaily, getVecka, recordWin, addTry, levelCount, dayNo } from './state.js';
 
 const TS = 16;
-const PIECE_SOUND = { gutter: 'turn', leafL: 'leaf', leafR: 'leaf', hatch: 'hatch', spout: 'spin' };
+const PIECE_SOUND = { gutter: 'turn', leafL: 'leaf', leafR: 'leaf', hatch: 'hatch', spout: 'spin', pump: 'hatch' };
 // Wrens tips första gången en ny sorts bit dyker upp (och genomgången på första taket)
 const FIRST = {
   leafL: 'Stora blad fälls ut och ihop när du trycker. Utfällda leder de vattnet åt sidan, hopfällda släpper de igenom det.',
   hatch: 'Luckor öppnas och stängs med ett tryck. En stängd lucka delar vattnet åt båda hållen, en öppen släpper rakt igenom.',
   spout: 'Stuprören fångar vattnet i tratten och sprutar ut det åt sidan. Tryck för att vrida utloppet.',
+  pump: 'Pumpen lyfter vattnet genom röret till utloppet högre upp. Tryck för att slå på den. Avslagen släpper den vattnet rakt igenom.',
   can: 'Guldkannan ger stjärnor: halvfull ger två, full ger tre. Men först måste alla krukor bli fulla.',
   storm: 'Stormkvarteret: allt på en gång och knappt en droppe över. Lycka till!',
 };
@@ -46,7 +47,7 @@ export function makePlay(G, spec) {
   } else {
     // en ny sorts bit lärs ut genom att spelaren trycker på den (rapporten m4, grundregel 1c): guiden går vidare
     // först när en bit av just den sorten vrids
-    for (const ty of ['leafL', 'hatch', 'spout']) if (P.pieces.some((p) => p.t === ty || (ty === 'leafL' && p.t === 'leafR')) && !save.tut[ty]) { tutQ.push({ s: FIRST[ty], s2: 'Prova: tryck på den som blinkar.', at: 'piece:' + ty, until: 'toggle', ty, flag: ty }); break; }
+    for (const ty of ['leafL', 'hatch', 'spout', 'pump']) if (P.pieces.some((p) => p.t === ty || (ty === 'leafL' && p.t === 'leafR')) && !save.tut[ty]) { tutQ.push({ s: FIRST[ty], s2: 'Prova: tryck på den som blinkar.', at: 'piece:' + ty, until: 'toggle', ty, flag: ty }); break; }
     if (P.can && !save.tut.can) tutQ.push({ s: FIRST.can, at: 'can', until: 'tap', flag: 'can' });
     if (!daily && spec.room === 'storm' && !save.tut.storm) tutQ.push({ s: FIRST.storm, at: null, until: 'tap', flag: 'storm' });
   }
@@ -159,6 +160,7 @@ export function makePlay(G, spec) {
     else if (p.t === 'leafR') ok = draw(c, 'leaf_l', x, y, Math.round(v * 3));
     else if (p.t === 'hatch') ok = draw(c, 'hatch', x, y, Math.round((1 - v) * 3));
     else if (p.t === 'spout') ok = draw(c, 'spout', x, y, Math.round(v * 3));
+    else if (p.t === 'pump') ok = draw(c, 'pump', x, y, Math.round(v * 3));
     return ok;
   }
 
@@ -188,11 +190,30 @@ export function makePlay(G, spec) {
       }
       // bitarnas utritade läge tonas mot det riktiga
       for (let i = 0; i < vis.length; i++) { const tgt = states[i]; vis[i] += Math.sign(tgt - vis[i]) * Math.min(Math.abs(tgt - vis[i]), dt * 9); }
+      // pumparnas rör (Pumphuset, rapporten s1): från pumpens sida längs rutornas kanter upp till utloppet, bakom
+      // allt annat. Varje par pump + utlopp får en egen färgprick när taket har flera pumpar.
+      const parMark = [];
+      { let pk = 0; const np = P.pieces.filter((p) => p.t === 'pump' && p.out).length;
+        P.pieces.forEach((p, i) => {
+          if (p.t !== 'pump' || !p.out) return;
+          const k = pk++, sd = Math.sign(p.out.x - p.x) || 1, on = vis[i] > 0.5, px0 = bx + p.x * TS;
+          const vx = px0 + (sd > 0 ? TS + 1 : -4) + sd * k * 4, y0 = by + p.y * TS + 9;
+          const yt = by + p.out.y * TS - 3 - k * 4, xo = bx + p.out.x * TS + 6, oy = by + p.out.y * TS;
+          const pipe = (x, y, w, h) => { c.fillStyle = '#52301e'; c.fillRect(x - 1, y - 1, w + 2, h + 2); c.fillStyle = on ? '#d87a40' : '#a4542e'; c.fillRect(x, y, w, h); c.fillStyle = on ? '#f0a868' : '#c86a38'; if (w > h) c.fillRect(x, y, w, 1); else c.fillRect(x, y, 1, h); };
+          const pe = sd > 0 ? px0 + 13 : px0;
+          pipe(Math.min(pe, vx), y0, Math.abs(vx - pe) + 3, 3);
+          pipe(vx, yt, 3, y0 - yt + 3);
+          pipe(Math.min(vx, xo), yt, Math.abs(xo - vx) + 3, 3);
+          pipe(xo, yt, 3, oy - yt + 2);
+          // vattnet syns i röret medan pumpen arbetar
+          if (on && phase === 'rain') { c.fillStyle = '#6cc4e4'; const f = Math.floor(time * 20) % 6; for (let yy = y0 - f; yy > yt + 1; yy -= 6) c.fillRect(vx + 1, yy, 1, 2); }
+          if (np > 1) { const col = ['#f6d050', '#6cc4e4', '#9ad060'][k % 3]; parMark.push([px0 + 6, by + p.y * TS - 3, col], [xo - 1, oy + 9, col]); }
+        }); }
       // fasta saker
       for (const f of P.fixed) {
         const x = bx + f.x * TS, y = by + f.y * TS, h = tilesSeed(f.x, f.y) % 3;
         const nm = f.t === '#' ? ['brick_a', 'brick_b', 'brick_c'][h] : f.t === '^' ? 'brick_cap' : f.t === '=' ? 'ledge' : f.t === '\\' ? 'slope_r' : f.t === '/' ? 'slope_l' : null;
-        if (nm ? !draw(c, nm, x, y) : f.t === 'G' || f.t === 'g' ? !draw(c, 'gutter_fixed', x, y, f.t === 'g' ? 1 : 0) : true) fallbackTile(c, f.t, 0, x, y);
+        if (nm ? !draw(c, nm, x, y) : f.t === 'G' || f.t === 'g' ? !draw(c, 'gutter_fixed', x, y, f.t === 'g' ? 1 : 0) : f.t === 'o' ? !draw(c, 'pump_out', x, y) : true) fallbackTile(c, f.t, 0, x, y);
       }
       // bitarna
       P.pieces.forEach((p, i) => {
@@ -206,6 +227,7 @@ export function makePlay(G, spec) {
         }
         else if (phase === 'setup' && Math.floor(time * 1.5 + i * 0.7) % 3 === 0) draw(c, 'tap_mark', x + 10, y, Math.floor(time * 4));
       });
+      for (const [mx, my, col] of parMark) { c.fillStyle = '#2a1c1e'; c.fillRect(mx - 1, my - 1, 6, 6); c.fillStyle = col; c.fillRect(mx, my, 4, 4); c.fillStyle = '#fff8ec'; c.fillRect(mx, my, 1, 1); }
       // krukorna och kannan
       const tg = sim ? sim.targets : [...P.pots.map((p) => ({ ...p, n: 0 })), ...(P.can ? [{ ...P.can, n: 0, can: true }] : [])];
       tg.forEach((g, k) => {
@@ -379,7 +401,7 @@ function drawArrow(c, x, y) {
 const FB = new Map();
 // reserv när grafiken inte finns (prov utan bilder): rutans celler i enkla färger
 function fallbackTile(c, t, s, x, y) {
-  const col = { '#': '#a03a32', '^': '#c8503e', '=': '#8a8278', '\\': '#c8503e', '/': '#c8503e', G: '#a4542e', g: '#a4542e', gutter: '#d87a40', leafL: '#67a63e', leafR: '#67a63e', hatch: '#a46a3a', spout: '#56a088' }[t] || '#888';
+  const col = { '#': '#a03a32', '^': '#c8503e', '=': '#8a8278', '\\': '#c8503e', '/': '#c8503e', G: '#a4542e', g: '#a4542e', gutter: '#d87a40', leafL: '#67a63e', leafR: '#67a63e', hatch: '#a46a3a', spout: '#56a088', pump: '#d87a40', o: '#d87a40' }[t] || '#888';
   // samma geometri som simuleringen: rita fasta celler
   const k = t + s;
   let tmp = FB.get(k);

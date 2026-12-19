@@ -266,4 +266,7 @@ export const EN = {
   "Wrens garderob": "Wren's Wardrobe",
   "Tre regnrockar och stövlar till Wren": "Three raincoats and boots for Wren",
   "Wren har tre nya regnrockar. Byt rock i butiken.": "Wren has three new raincoats. Change coats in the shop.",
+  "Pumphuset": "Pump House",
+  "Pumpar": "Pumps",
+  "Pumpen lyfter vattnet genom röret till utloppet högre upp. Tryck för att slå på den. Avslagen släpper den vattnet rakt igenom.": "The pump lifts the water through the pipe to the outlet higher up. Tap to switch it on. When it's off, the water falls straight through.",
 };

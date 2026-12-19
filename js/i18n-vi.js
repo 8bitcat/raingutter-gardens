@@ -255,6 +255,9 @@ export const TX = {
   "Wrens garderob": "Tủ đồ của Wren",
   "Tre regnrockar och stövlar till Wren": "Ba áo mưa và ủng cho Wren",
   "Wren har tre nya regnrockar. Byt rock i butiken.": "Wren có ba áo mưa mới. Thay áo trong cửa hàng.",
+  "Pumphuset": "Nhà bơm",
+  "Pumpar": "Máy bơm",
+  "Pumpen lyfter vattnet genom röret till utloppet högre upp. Tryck för att slå på den. Avslagen släpper den vattnet rakt igenom.": "Máy bơm đưa nước qua ống lên vòi ở trên cao. Chạm để bật. Khi tắt, nước rơi thẳng xuống.",
 };
 export const ADJ = ["Vui Vẻ", "Rạng Rỡ", "Buồn Ngủ", "Chăm Chỉ", "Dũng Cảm", "Thông Thái", "Tinh Nghịch", "Tốt Bụng", "Tươi Tắn", "Điềm Tĩnh", "Tò Mò", "Tự Hào", "Hiền Lành", "Nhanh Nhẹn", "Nhút Nhát", "May Mắn"];
 export const VAXT = ["Hoa Hướng Dương", "Dương Xỉ", "Cây Nấm", "Hoa Súng", "Hoa Lan", "Xương Rồng", "Hoa Tulip"];

@@ -255,6 +255,9 @@ export const TX = {
   "Wrens garderob": "Wren'in Gardırobu",
   "Tre regnrockar och stövlar till Wren": "Wren için üç yağmurluk ve çizme",
   "Wren har tre nya regnrockar. Byt rock i butiken.": "Wren'in üç yeni yağmurluğu var. Mağazadan değiştir.",
+  "Pumphuset": "Pompa Evi",
+  "Pumpar": "Pompalar",
+  "Pumpen lyfter vattnet genom röret till utloppet högre upp. Tryck för att slå på den. Avslagen släpper den vattnet rakt igenom.": "Pompa suyu borudan yukarıdaki çıkışa taşır. Açmak için dokun. Kapalıyken su doğrudan aşağı düşer.",
 };
 export const ADJ = ['Neşeli', 'Güneşli', 'Uykulu', 'Çalışkan', 'Cesur', 'Bilge', 'Yaramaz', 'Sevecen', 'Canlı', 'Sakin', 'Meraklı', 'Gururlu', 'Nazik', 'Hızlı', 'Utangaç', 'Şanslı'];
 export const VAXT = ['Ayçiçeği', 'Eğrelti', 'Mantar', 'Nilüfer', 'Orkide', 'Kaktüs', 'Lale'];

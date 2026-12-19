@@ -26,6 +26,9 @@ export const KV = {
   daily: { n: 120, set: ['R', 'B', 'H', 'S'], must: null, k: [4, 7], pots: [2, 3], slack: [1.3, 1.15], cloud: [2, 3] },
   // Veckans storm (rapporten s6): ett svårt tak i veckan med få droppar över. Byggs för sig: node tools/banor.mjs --vecka
   vecka: { n: 52, set: ['R', 'B', 'H', 'S'], must: null, k: [7, 9], pots: [3, 4], slack: [1.06, 1.0], cloud: [3, 3], egen: true },
+  // Pumphuset (rapporten s1): pumpar som lyfter vattnet till ett utlopp högre upp. Sist i listan, så att de andra
+  // kvarterens frön (platsen i listan) inte ändras.
+  k5: { n: 15, set: ['R', 'B', 'H', 'S', 'P', 'P'], must: 'P', k: [5, 8], pots: [3, 4], slack: [1.25, 1.12], cloud: [2, 3] },
 };
 const GUIDE = { n: 1, set: ['R'], must: 'R', k: [1, 1], pots: [1, 1], slack: [1.6, 1.6], cloud: [1, 1] };
 
@@ -41,7 +44,7 @@ function generate(kv, t, R) {
   const empty = (x, y) => x >= 0 && x < W && y >= 1 && y < H - 1 && g[y][x] === '.';
   const colClear = (x, y0, y1) => { for (let y = y0; y < y1; y++) if (g[y][x] !== '.') return false; return true; };
   let flows = []; for (let x = cx0; x < cx0 + span; x++) flows.push({ x, y: 1 });
-  const terminals = [];
+  const terminals = [], pumps = [];
   let placed = 0, mustDone = !kv.must, guard = 0;
   while (flows.length && guard++ < 60) {
     const fi = Math.floor(R() * flows.length), f = flows.splice(fi, 1)[0];
@@ -70,6 +73,15 @@ function generate(kv, t, R) {
       } else if (type === 'H') {
         if (!empty(f.x - 1, y) || !empty(f.x + 1, y) || y + 1 > 11) continue;
         g[y][f.x] = R() < 0.5 ? 'H' : 'h'; flows.push({ x: f.x, y: y + 1 }, { x: f.x - 1, y: y + 1 }, { x: f.x + 1, y: y + 1 }); ok = true;
+      } else if (type === 'P') {
+        // pumpen i strålen, utloppet 2–4 rutor upp i en annan kolumn med fri väg nedanför
+        if (y < 4) continue;
+        const yo = y - ri(2, 4), xo = f.x + (R() < 0.5 ? -1 : 1) * ri(2, 4);
+        if (yo < 1 || !empty(xo, yo) || !colClear(xo, yo + 1, Math.min(H - 1, yo + 3))) continue;
+        if (pumps.some((q) => q.ox === xo || q.px === xo)) continue;
+        g[y][f.x] = R() < 0.5 ? 'P' : 'p'; g[yo][xo] = 'o';
+        pumps.push({ px: f.x, py: y, ox: xo, oy: yo });
+        flows.push({ x: f.x, y: y + 1 }, { x: xo, y: yo + 1 }); ok = true;
       } else if (type === 'S') {
         if (!empty(f.x - 1, y) || !empty(f.x + 1, y)) continue;
         g[y][f.x] = R() < 0.5 ? 'S' : 's'; flows.push({ x: f.x - 1, y: y + 1 }, { x: f.x + 1, y: y + 1 }); ok = true;
@@ -79,6 +91,14 @@ function generate(kv, t, R) {
   }
   terminals.push(...flows);
   if (!mustDone || placed < kv.k[0]) return null;
+  // pump nr k och utlopp nr k måste komma i samma läsordning (så paras de i js/sim.js)
+  if (pumps.length) { const ord = (a, b) => a[1] - b[1] || a[0] - b[0], P1 = pumps.map((q) => [q.px, q.py, q]).sort(ord).map((x) => x[2]), O1 = pumps.map((q) => [q.ox, q.oy, q]).sort(ord).map((x) => x[2]); if (P1.some((q, i) => q !== O1[i])) return null; }
+  // pumpens rör går längs kolumnen bredvid pumpen (mot utloppet) upp till utloppets rad: där får ingen annan pump eller
+  // något annat utlopp stå, annars ser det ut som att röret matar fel pump (rapporten s1)
+  for (const q of pumps) {
+    const cx = q.px + Math.sign(q.ox - q.px);
+    for (let yy = q.oy; yy <= q.py; yy++) { const ch = g[yy]?.[cx]; if ((ch === 'P' || ch === 'p' || ch === 'o') && !(cx === q.ox && yy === q.oy)) return null; }
+  }
   // krukor och kannan där vattnet kan landa (olika kolumner), resten blir tak
   const cols = [...new Set(terminals.map((f) => f.x).filter((x) => x >= 0 && x < W))];
   // ett smalt moln (en kolumn) kan bara vattna en sak: en kruka och ingen kanna
@@ -122,6 +142,9 @@ function evaluate(L, t) {
     if (r.stars === 3) three.push(m);
   }
   if (!three.length) return null;
+  // Pumphuset: pumpen ska behövas – ingen trestjärnig lösning med alla pumpar avslagna
+  const pi = P.pieces.map((p, i) => (p.t === 'pump' ? i : -1)).filter((i) => i >= 0);
+  if (pi.length && three.some((m) => !pi.some((i) => (m >> i) & 1))) return null;
   if (k >= 3 && any / N > (k >= 5 ? 0.2 : 0.3)) return null;       // för många lägen fungerar: inget pussel
   // lösningen ska hålla även med ett annat frö (spelet släpper dropparna lite olika när man vrider under skuren)
   three = three.filter((m) => runSim(P, P.pieces.map((_, i) => (m >> i) & 1), 4242).stars === 3);
