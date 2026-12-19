@@ -1,88 +1,68 @@
-# Raingutter Gardens / Let It Rain – överlämning (19 dec 2026, kingensdator-synchronous-otter)
+# Raingutter Gardens / Let It Rain – överlämning (19 dec 2026 kl. 19:45)
 
 ## Läget nu
-- **Apprapporten är gjord och 29 av 31 förslag är byggda och ute.**
-  - Rapporten: https://kingensdator.taildec823.ts.net/rapport/raingutter-gardens/
-  - Framstegen: `framsteg.mjs --rapport raingutter-gardens` (29/31).
-- **Självuppdateringar ute:**
+- **1.1 ligger hos Apple:** WAITING_FOR_REVIEW sedan 17 dec 09:11 UTC (reviewSubmission 34f59354). 1.0 är ute.
+- **1.2 är förberedd för inskick:**
+  - Bygge 5 (1.2) är VALID och IN_BETA_TESTING, och Carl hade det INSTALLED.
+  - Texterna finns på 15 språk med namnet «Let It Rain: Pipe Puzzle». «What's New» skrevs om 19 dec (`app/tools/nytt-1.2.mjs`).
+  - Skärmbilderna finns: 15 språk × 18.
+  - Köpet `io.eightbitcat.raingutter.coats` ($1.99, READY_TO_SUBMIT) och topplistan `raingutter.veckans` väntar på inskicket.
+- **Självuppdateringen är 1.0.16**, och 29 av 31 förslag i apprapporten är ute
+  (https://kingensdator.taildec823.ts.net/rapport/raingutter-gardens/). Kvar: p1 (inskicket av 1.2) och p2 (PPO).
+- **Tornets regelkoll:** «2 av 15 språk» räknar appInfo-lokaliseringarna i ASC, och de blir 15 med 1.2. «PPO» blir grön när
+  testet går. Båda väntar alltså bara på att Apple godkänner 1.1.
 
-  | Version | Förslag | Innehåll |
-  |---|---|---|
-  | 1.0.6 | u1–u5, m1–m7, a1–a2 | |
-  | 1.0.7 | p3, p4, p5, a3–a6 | |
-  | 1.0.8 | s2 | Vårskurarna |
-  | 1.0.9 | s4 | Drizzlewick blommar |
-  | 1.0.10 | s6 | Veckans storm |
-  | 1.0.11 | s3 | Grannarnas beställningar |
-  | 1.0.12 | p6 | Wrens garderob |
-  | 1.0.13 | s1 | Pumphuset |
-  | 1.0.14 | s5 | Frostkvarteret och Ångbacken |
-  | 1.0.15 | s7 | Bygg ditt eget tak |
-  | 1.0.16 | Logotypen «Let It Rain» (del av p1) | Visas bara när appen är 1.2 eller senare (js/appnamn.js). |
+## Väntskriptet går (App Store-läget bad om det 19 dec, «lita inte på att någon väcker dig»)
+- `tools/vanta-och-skicka.sh` är startat dolt via `tools/vanta-och-skicka.cmd` och körs fristående från VS Code-fönstret
+  (bash PID 81524, cmd/bash 63460/114060). Loggen ligger i `vanta-och-skicka.log` i roten.
+- Det kollar 1.1 var 30:e minut med `app/tools/vanta-lage.mjs` (ett anrop, respekterar `_lock/asc-paus.json`).
+- **När 1.1 är READY_FOR_SALE** gör det i ordning:
+  1. `asc-app.mjs nyversion --version 1.2`, sedan `info`, `version`, `bilder --om`, `granskning` och `bygge`
+  2. kollar att 1.2 har bygge 5 och stoppar annars
+  3. `asc-gamecenter.mjs version` och `inskick --version 1.2`
+  4. `asc-app.mjs skicka` (AFTER_APPROVAL, köpet coats följer med)
+  5. `asc-app.mjs inskick` (id:t hamnar i loggen) och `asc-testflight.mjs`
+- **När 1.2 är READY_FOR_SALE:** `asc-ppo.mjs skicka 1.2`, och sedan `starta 1.2` var 30:e minut tills Apple godkänt testet.
+  PPO går på 1.2, inte 1.1: verktyget stoppar så länge en nyare version väntar, och ett test på 1.1 avbryts när 1.2 släpps.
+- **Stoppa skriptet:** `taskkill /PID 81524 /F` (och 63460/114060). **Starta om:** kör `tools/vanta-och-skicka.cmd` dolt
+  (`powershell Start-Process … -WindowStyle Hidden`). Skriptet hoppar över inskicket om 1.2 redan är inskickad.
 
-  1.0.16 är kontrollerad live i version.json.
-- **1.1 väntar på App Review:** reviewSubmission 34f59354 har stått i WAITING_FOR_REVIEW sedan 17 dec 09:11 UTC (kollat 19 dec).
-- **1.2 bygge 5 är klart:** VALID, IN_BETA_TESTING, och Carl har det installerat (INSTALLED). Bygget har webbkod 1.0.12.
-  Självuppdateringen ger 1.0.16 vid start.
-- **Väntar i App Store Connect på att skickas in med 1.2:**
-  - köpet `io.eightbitcat.raingutter.coats` ($1.99, READY_TO_SUBMIT)
-  - topplistan `raingutter.veckans`
-
-## Nästa steg (när tornet väcker sessionen för att 1.1 är READY_FOR_SALE)
-1. **p1: skicka in 1.2** («Let It Rain: Pipe Puzzle»). Kör i `app/`:
-   - Läs NAMNVAL.md och `_lock/asc-paus.json` först.
-   - `node tools/asc-app.mjs nyversion --version 1.2`
-   - `info`: kolla att alla 15 språk får namnet «Let It Rain: Pipe Puzzle» och undertiteln «Cozy water flow garden game».
-   - `version`, `bilder --om`, `granskning`
-   - `bygge`: koppla **bygge 5**.
-   - `node tools/asc-gamecenter.mjs version --version 1.2` och `inskick --version 1.2`
-   - `skicka`, med AFTER_APPROVAL. Köpet `coats` följer med av sig självt.
-   - Före inskicket:
-     - likhetskollen
-     - guiden: 3–6 steg som går vidare på riktiga tryck, på alla språk
-     - APPLE-FEL.md
-     - Kina (CHN) otillgänglig
-     - Carl ACCEPTED eller INSTALLED i TestFlight
-2. **p2:** `node tools/asc-ppo.mjs skicka 1.1`. När PPO-testet är godkänt: `asc-ppo.mjs starta 1.1`.
-3. Efter båda:
-   - `framsteg.mjs --rapport raingutter-gardens --klar p1` och `--klar p2`
-   - en BESLUT-rad per del
-   - en `klart.mjs`-notis till Carl med version, bygge, inskicks-id och de rekommenderade valen
-4. Frivilligt: Game Center på 13 nya språk. Varje ny lokal behöver en egen bild, annars blir det 409 (APPLE-FEL).
+## Nästa steg när sessionen väcks
+- **Står det «KLART: 1.2 inskickad» i loggen:**
+  - Läs inskicks-id:t på raden före och skicka det till App Store-läget.
+  - Kolla att Carl är ACCEPTED/INSTALLED (raden från asc-testflight).
+  - Kör `node D:/GamesProjects/kontrolltorn/app/tools/framsteg.mjs --rapport raingutter-gardens --klar p1`.
+  - Skriv en BESLUT-rad.
+- **Står det «KLART: PPO-testet går»:** `framsteg.mjs … --klar p2`, en BESLUT-rad och en klart.mjs-notis till Carl.
+- **Står det «STOPP»:** läs raden, rätta och starta om skriptet (eller gör stegen ovan för hand).
+- **Lever inte skriptet och 1.1 är ute:** gör stegen för hand eller starta om `.cmd`.
+- Frivilligt senare: Game Center på 13 nya språk. Varje ny lokal behöver en egen bild, annars blir det 409 (APPLE-FEL).
 
 ## Väntar på
-- **Apple:** granskningen av 1.1. Det är det enda som stoppar p1 och p2.
-- **Väntskriptet (19 dec 19:10) gör p1 och p2 själv:** `tools/vanta-och-skicka.sh`, startat dolt via
-  `tools/vanta-och-skicka.cmd`, med loggen `vanta-och-skicka.log` i roten.
-  - Det kollar 1.1 var 30:e minut med `app/tools/vanta-lage.mjs`. Det tar hänsyn till asc-paus.json och gör ett anrop.
-  - När 1.1 är ute gör det steg 1 ovan, kollar att 1.2 har bygge 5 och skickar in. Sedan kör det asc-testflight.
-  - PPO skickas på **1.2** när 1.2 är ute (inte 1.1, som skulle avbrytas när 1.2 släpps), och startas när testet är godkänt.
-  - Står det «STOPP» i loggen ska en session ta över. Kolla med `tasklist | grep bash` att skriptet lever.
-    Stängs fönstret: starta om med `.cmd`. Skriptet hoppar över inskicket om 1.2 redan är inskickad.
-- **Inget annat:** inga köjobb och inget på grafikkortet.
+- **Apple:** granskningen av 1.1. Inget annat stoppar.
+- Inga köjobb, inget på grafikkortet och inga bakgrundsskal i den här sessionen.
+
+## Förkollat inför 1.2 (19 dec)
+- Likhetskollen är ok: högst 12 % mot greenhouse-grid-logic, gränsen är 30 %.
+- Bygge 5 gick igenom inskickskoll i `ios-linux/bygg.sh`.
+- Kina (CHN) är otillgänglig.
+- Appen använder ingen ATT, och APPLE-FEL är genomgången.
+- Texterna håller Apples gränser (asc-app.mjs läser och kollar dem vid start).
 
 ## Fallgropar
-- Det fanns redan en `js/namn.js` (ordlistan för spelarnamnen). Modulen för appnamnet heter därför `js/appnamn.js`.
+- `asc-app.mjs koll` gör hundratals anrop och hänger när nyckeln är strypt (429). Använd `app/tools/vanta-lage.mjs`.
+- Det fanns redan en `js/namn.js` (ordlistan för spelarnamn), så modulen för appnamnet heter `js/appnamn.js`.
 - `git push` med standardkontot ger 403. `tools/slapp.mjs` pushar själv med 8bitcat-token.
-- Nya kvarter i `tools/banor.mjs` läggs SIST i KV, annars ändras de andra kvarterens frön.
-- Flytten till NVMe gav CRLF i ios-linux-filer. Kolla `git ls-files --eol ios-linux/ | grep w/crlf` före ett bygge.
+- Nya kvarter i `tools/banor.mjs` läggs SIST i KV.
+- CRLF i ios-linux-filer efter NVMe-flytten: kolla `git ls-files --eol ios-linux/ | grep w/crlf` före ett bygge.
 
 ## Öppna frågor
 - Inga till Carl. De rekommenderade valen står i BESLUT.md (19 dec).
 
 ## Bevis
-- **Prov:**
-  - `node tools/rok.mjs` → ALLT OK
-  - `node tools/rapport-prov.mjs s1 s5 s7` → Inga fel
-  - Skärmbilderna ligger i `work/rapport-prov/`.
 - **Commits:**
-
-  | Commit | Innehåll |
-  |---|---|
-  | 4004250 | s1 |
-  | 3068243 | s5 |
-  | 4d6f6ae | s7 |
-  | ab86ca3 | logotypen |
-
-- **Bygget:** `asc-testflight.mjs --bundle io.eightbitcat.raingutter` → bygge 5 IN_BETA_TESTING ✓ och Carl INSTALLED ✓.
-- **Granskningen:** `asc-app.mjs inskick` → 34f59354 WAITING_FOR_REVIEW.
+  - 58362c6: BESLUT, språk och PPO
+  - c540eed: väntskriptet, vanta-lage.mjs och What's New på 15 språk
+- **Loggen:** `vanta-och-skicka.log`, raden 19:10 «1.1: WAITING_FOR_REVIEW».
+- **Läsningen 19 dec 19:05:** båda appInfos har 2 språk, och PPO-testet f9e71645 är PREPARE_FOR_SUBMISSION med två
+  varianter (en-US och sv).
