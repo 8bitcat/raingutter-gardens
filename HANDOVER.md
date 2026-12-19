@@ -17,7 +17,10 @@
    - `asc-app.mjs nyversion --version 1.2`
    - `info`: namnet och undertiteln går in i appInfo-lokaliseringarna. Kolla att alla 15 får «Let It Rain: Pipe Puzzle».
    - `version`, `bilder --om` och `granskning`
-   - `bygge` kopplar bygge 4. `skicka` skickar med AFTER_APPROVAL.
+   - `bygge` kopplar bygge 4.
+   - **Game Center (19 dec):** topplistan `raingutter.veckans` (Veckans storm, s6) är skapad och ska granskas med 1.2:
+     `asc-gamecenter.mjs version --version 1.2` och `asc-gamecenter.mjs inskick --version 1.2` före `skicka`.
+   - `skicka` skickar med AFTER_APPROVAL.
    - Läs NAMNVAL.md igen precis före inskicket.
    - Följ ASC-pausen (`_lock/asc-paus.json`).
 2. **När 1.1 är READY_FOR_SALE:** `asc-ppo.mjs skicka 1.1`. När PPO är godkänt: `asc-ppo.mjs starta 1.1` (6e:s spår).
