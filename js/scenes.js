@@ -12,10 +12,41 @@ import { VERSION } from './config.js';
 import { tema, handelse, eventActive, eventSoon, daysLeft, eventSomething, eventSeen } from './handelse.js';
 import { datumText } from './menus.js';
 
+// Drizzlewick blommar (rapporten s4): de torra takträdgårdarna slår ut kvarter för kvarter, ett klart kvarter
+// blommar helt. Lapparna (title_bloom) ligger i manifestet med kvarteret de hör till.
+export function blomAntal(k, n) {
+  const tot = levelCount(k), sol = roomSolved(k);
+  if (!tot || !sol) return 0;
+  return sol >= tot ? n : Math.min(n - 1, Math.ceil(n * sol / tot));
+}
+function drawBloom(c, x, y, time, st) {
+  const bl = spr('title_bloom');
+  if (!bl || !bl.spots) return;
+  const per = {}, seen = save.blom || {};
+  let nya = false;
+  for (const [sx, bx, by, w, h, k] of bl.spots) {
+    const i = (per[k] = (per[k] || 0) + 1) - 1, n = bl.spots.filter((q) => q[5] === k).length, m = blomAntal(k, n);
+    if (i >= m) continue;
+    if (i < (seen[k] | 0)) { c.drawImage(bl.img, sx, 0, w, h, x + bx, y + by, w, h); continue; }
+    // ny sedan förra besöket: växer upp nedifrån med ett glitter
+    nya = true;
+    if (st.t0 == null) st.t0 = time;
+    const f = Math.min(1, Math.max(0, (time - st.t0 - 0.5 - i * 0.15) / 0.6)), hh = Math.max(0, Math.round(h * f));
+    if (hh) c.drawImage(bl.img, sx, h - hh, w, hh, x + bx, y + by + h - hh, w, hh);
+    if (f > 0.3 && f < 1) draw(c, 'title_glint', x + bx + (w >> 1) - 8, y + by - 8, Math.floor(f * 4));
+  }
+  if (nya && st.t0 != null && time - st.t0 > 2.4) {
+    const ny = {};
+    for (const k of Object.keys(per)) ny[k] = blomAntal(k, per[k]);
+    save.blom = ny; persist(); st.t0 = null;
+  }
+}
+
 export const kvOpen = (k) => (k.paid ? roomOwned(k.paid) : totalStars() >= k.need);
 
 export function makeStart(G) {
   let time = 0;
+  const blomSt = {};
   music('meny');
   return {
     name: 'start',
@@ -23,7 +54,7 @@ export function makeStart(G) {
       time += dt;
       const W = ui.W, H = ui.H, bg = spr('title_bg');
       c.fillStyle = '#86bcd8'; c.fillRect(0, 0, W, H);
-      if (bg) { const y = H > bg.h ? H - bg.h : Math.min(0, H - bg.h + 10), x = Math.round((W - bg.w) / 2); if (y > 0) c.drawImage(bg.img, 0, 0, bg.w, 1, x, 0, bg.w, y); draw(c, 'title_bg', x, y); for (let k = 0; k < 3; k++) { const ph = (time * 0.5 + k * 0.37) % 1; if (ph < 0.25) draw(c, 'title_glint', x + 70 + k * 47, y + 200 + (k * 41) % 70, Math.floor(ph * 16)); } }
+      if (bg) { const y = H > bg.h ? H - bg.h : Math.min(0, H - bg.h + 10), x = Math.round((W - bg.w) / 2); if (y > 0) c.drawImage(bg.img, 0, 0, bg.w, 1, x, 0, bg.w, y); draw(c, 'title_bg', x, y); drawBloom(c, x, y, time, blomSt); for (let k = 0; k < 3; k++) { const ph = (time * 0.5 + k * 0.37) % 1; if (ph < 0.25) draw(c, 'title_glint', x + 70 + k * 47, y + 200 + (k * 41) % 70, Math.floor(ph * 16)); } }
       const jul = eventActive();
       // Julskurarna: snö i stället för regn (1–2 bildpunkter, gräddvitt, olika fart per flinga)
       // Vårskurarna: rosa och gula kronblad som singlar och vajar (rapporten s2)

@@ -183,6 +183,9 @@ PALS = ['brick', 'cream', 'blue', 'green', 'ochre', 'rose', 'stone', 'wood', 'br
 RPALS = ['tile', 'slate', 'copper', 'tile', 'dark', 'tile', 'slate']
 
 
+GMODE = None    # None = som ritat, 'bloom' = alla takträdgårdar blommar (rapporten s4)
+
+
 def row(im, off, sc, hz, seed, detail, lit, xr=(-8, W + 8), gard_p=0.6, bloom_p=0.5, wbase=(16, 26), hbase=(14, 20)):
     rnd = random.Random(seed)
     x = xr[0] + rnd.randint(-6, 0)
@@ -205,6 +208,9 @@ def row(im, off, sc, hz, seed, detail, lit, xr=(-8, W + 8), gard_p=0.6, bloom_p=
         if roof in ('flat', 'mansard') or (roof == 'hip' and rnd.random() < 0.3):
             if rnd.random() < gard_p:
                 gs = 'bloom' if rnd.random() < bloom_p else 'gray'
+        if gs and GMODE:
+            gs = GMODE
+        gs0 = gs
         chim = None
         if roof != 'flat' and rnd.random() < 0.55:
             chim = (rnd.randint(2, max(3, w - 6)), int(rnd.randint(8, 12) * sc))
@@ -213,7 +219,8 @@ def row(im, off, sc, hz, seed, detail, lit, xr=(-8, W + 8), gard_p=0.6, bloom_p=
                        smoke=(4 if rnd.random() < 0.3 else 0), garden_state=gs, lit=lit, win=win,
                        oc='ink', hz=hz * 0.8, hzc='n2',
                        dormers=1 if (roof == 'hip' and w > 20 and rnd.random() < 0.5) else 0, sparse=0.2)
-        info['gs'] = gs
+        info['gs'] = gs0
+        info['off'] = off
         infos.append(info)
         x += w + rnd.choice([-3, -2, -1, 0, 1, 2]) + 2
     return infos
@@ -404,11 +411,69 @@ def build_title():
             pts.append((inf['x'] + rnd.randint(1, max(1, inf['w'] - 2)), inf['top'], rnd.choice([1, 2])))
     pts += [(12, 296, 2), (205, FG_Y - 3, 1)]
     sparkles(im, pts)
+    LAST_INFOS[:] = infos
     return opaque(im)
 
 
+LAST_INFOS = []
+
+
+ROW_K = {}
+
+
+def bloom_patches(base, full, infos):
+    """De torra takträdgårdarna som lappar ur den blommande staden: en remsa + platserna."""
+    bp, fp = base.load(), full.load()
+    used = set()
+    patches = []
+    # främre hus först (ritade sist), så att en synlig pixel hör till trädgården man ser
+    for inf in reversed(infos):
+        if inf.get('gs') != 'gray' or not inf.get('ridge'):
+            continue
+        a, b, ry = inf['ridge']
+        x0, x1, y0, y1 = max(0, a - 3), min(W - 1, b + 3), max(0, ry - 16), min(H - 1, ry + 3)
+        px_ = [(x, y) for y in range(y0, y1 + 1) for x in range(x0, x1 + 1) if (x, y) not in used and bp[x, y] != fp[x, y]]
+        if len(px_) < 4:
+            continue
+        used.update(px_)
+        xs = [q[0] for q in px_]; ys = [q[1] for q in px_]
+        patches.append((min(xs), min(ys), max(xs) - min(xs) + 1, max(ys) - min(ys) + 1, ROW_K.get(inf['off'], 'k4'), px_))
+    # Kopparbacken (det första kvarteret) får de trädgårdar som syns bäst: inte bakom Spela (y > 332) och inte
+    # utanför en smal telefon (x < 16, x > 248). Sedan Bladgränd, Luckhusen och sist de små längst bak.
+    def syns(p):
+        x, y, w, h = p[:4]
+        return w * h * (1.0 if (x >= 16 and x + w <= 248 and y + h <= 332) else 0.2)
+    patches.sort(key=lambda p: -syns(p))
+    patches = [p[:4] + (('k1', 'k2', 'k3')[i // 6] if i < 18 else 'k4', p[5]) for i, p in enumerate(patches)]
+    tw = sum(p[2] for p in patches) or 1
+    th = max([p[3] for p in patches] or [1])
+    sheet = new(tw, th)
+    sp = sheet.load()
+    spots = []
+    sx = 0
+    for (x, y, w, h, k, px_) in patches:
+        for (qx, qy) in px_:
+            sp[sx + qx - x, qy - y] = fp[qx, qy]
+        spots.append([sx, x, y, w, h, k])
+        sx += w
+    return sheet, spots
+
+
 def build(reg):
-    reg.add('title_bg', build_title(), 'bg')
+    global GMODE
+    T.STABLE_GARDEN = True
+    GMODE = 'gray'     # en ny spelare ser en torr stad som blommar ut tak för tak
+    base = build_title()
+    infos = LAST_INFOS[:]
+    GMODE = 'bloom'
+    full = build_title()
+    GMODE = None
+    T.STABLE_GARDEN = False
+    reg.add('title_bg', base, 'bg')
+    sheet, spots = bloom_patches(base, full, infos)
+    reg.add('title_bloom', sheet, 'bg', clean=False)
+    reg.sprites['title_bloom']['spots'] = spots
+    reg.images['title_bg_bloom'] = full
 
 
 def previews(reg):

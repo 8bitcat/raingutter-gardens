@@ -301,6 +301,27 @@ PROV.p5 = async (browser) => {
 };
 
 // a3–a6: bilder mitt i rörelserna (pausad klocka i sidan: requestAnimationFrame körs, så korta väntor)
+// s4: Drizzlewick blommar – takträdgårdarna slår ut per kvarter, ett klart kvarter blommar helt
+PROV.s4 = async (browser) => {
+  const sv = JSON.parse(JSON.stringify(MITT)); sv.stars = { k1: Array(15).fill(3), k2: [3, 3, 3, 3, 3, 3, 3] }; sv.wins = 22; sv.opened = { k1: 1, k2: 1 }; sv.tut.vaxthus = 1;
+  const { page, ctx } = await oppna(browser, 's390', sv);
+  await page.evaluate(() => window.__gh.G.goto('start'));
+  const n = await page.evaluate(async () => { const m = await import('./js/scenes.js'); return { k1: m.blomAntal('k1', 6), k2: m.blomAntal('k2', 6), k3: m.blomAntal('k3', 6) }; });
+  ok(n.k1 === 6 && n.k2 === 3 && n.k3 === 0, `kvarteren blommar: Kopparbacken klar = alla 6, Bladgränd 7/15 = 3, Luckhusen 0 (${JSON.stringify(n)})`);
+  await vanta(page, 1100);
+  await bild(page, 's4-blommar-ut');
+  await vanta(page, 2600);
+  await bild(page, 's4-klart');
+  const b = await page.evaluate(() => window.__gh.save.blom);
+  ok(b && b.k1 === 6 && b.k2 === 3, `sparar vad spelaren har sett blomma (${JSON.stringify(b)})`);
+  await ctx.close();
+  const ny = JSON.parse(JSON.stringify(MITT)); ny.stars = {}; ny.tut.vaxthus = 1;
+  const o2 = await oppna(browser, 's390', ny);
+  await o2.page.evaluate(() => window.__gh.G.goto('start'));
+  await vanta(o2.page, 800);
+  await bild(o2.page, 's4-ny-spelare');
+  await o2.ctx.close();
+};
 PROV.anim = async (browser) => {
   const sv = JSON.parse(JSON.stringify(MITT)); sv.plots = [];
   const { page, ctx } = await oppna(browser, 's390', sv);

@@ -226,7 +226,14 @@ def pot(im, x, y, bloom, rnd, kind=None):
         px(im, x, y - 3, 'd2')
 
 
+# Startskärmens stad ritas två gånger (torra och blommande takträdgårdar, rapporten s4). Då får trädgårdarna
+# en egen slump, så att resten av staden blir pixel för pixel likadan i båda.
+STABLE_GARDEN = False
+
+
 def garden(im, x0, x1, y, bloom, rnd, density=0.6, bed=True):
+    if STABLE_GARDEN:
+        rnd = random.Random(x0 * 131 + y * 7 + 1)
     """En liten takträdgård: odlingslåda och krukor längs y (fotlinje)."""
     x = x0
     while x <= x1 - 3:
@@ -257,6 +264,8 @@ def garden(im, x0, x1, y, bloom, rnd, density=0.6, bed=True):
 
 def garden2(im, x0, x1, y, bloom, rnd, sc=1.0, lights=False):
     """Frodigare takträdgård (buskar, krukor, stänger). bloom: rosa/gult; annars gråbrunt och vissnat."""
+    if STABLE_GARDEN:
+        rnd = random.Random(x0 * 131 + y * 7 + 2)
     if lights and x1 - x0 > 8:
         # ljusslinga mellan två stänger
         vl(im, x0, y - 9, y - 1, 'e4'); vl(im, x1, y - 9, y - 1, 'e4')
@@ -415,8 +424,9 @@ def house(im, x, base, w, wh, roof='hip', rh=8, wallpal='brick', tex='brick', ro
         a, b, ry = info['ridge']
         if b - a >= 4:
             if detail >= 1:
+                lr = rnd.random() if (STABLE_GARDEN and roof == 'flat') else None   # samma slump för torr och blommande
                 garden2(lay, a + 1, b - 1, ry, garden_state == 'bloom', rnd, sc=1.0 if detail == 1 else 1.25,
-                        lights=(roof == 'flat' and garden_state == 'bloom' and rnd.random() < 0.5))
+                        lights=(roof == 'flat' and garden_state == 'bloom' and (lr if lr is not None else rnd.random()) < 0.5))
             else:
                 garden(lay, a + 1, b - 1, ry - 1, garden_state == 'bloom', rnd, bed=(b - a) > 10)
     if oc:
