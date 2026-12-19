@@ -255,4 +255,12 @@ export const EN = {
   "Nytt tak om {0} dagar": "New roof in {0} days",
   "Spela igen": "Play again",
   "Veckans storm har börjat. Ett nytt svårt tak väntar!": "The Storm of the Week has begun. A new hard roof is waiting!",
+  "{0} beställer {1} × {2}": "{0} orders {1} × {2}",
+  "Klar att lämna över!": "Ready to hand over!",
+  "Skördat {0} av {1}": "Harvested {0} of {1}",
+  "Lämna": "Deliver",
+  "{0} tackar! +{1} frön och {2} tips": "{0} says thanks! +{1} seeds and {2} hint",
+  "Nästa granne kommer med en beställning om {0}.": "The next neighbour comes with an order in {0}.",
+  "Beställningen är klar! Lämna över den nedanför.": "The order is ready! Hand it over below.",
+  "+{0} frön, och en till beställningen": "+{0} seeds, and one for the order",
 };

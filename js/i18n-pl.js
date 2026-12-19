@@ -244,6 +244,14 @@ export const TX = {
   "Nytt tak om {0} dagar": "Nowy dach za {0} dni",
   "Spela igen": "Zagraj ponownie",
   "Veckans storm har börjat. Ett nytt svårt tak väntar!": "Burza tygodnia się zaczęła. Czeka nowy trudny dach!",
+  "{0} beställer {1} × {2}": "{0} zamawia {1} × {2}",
+  "Klar att lämna över!": "Gotowe do oddania!",
+  "Skördat {0} av {1}": "Zebrano {0} z {1}",
+  "Lämna": "Oddaj",
+  "{0} tackar! +{1} frön och {2} tips": "{0} dziękuje! +{1} nasion i {2} podpowiedź",
+  "Nästa granne kommer med en beställning om {0}.": "Następny sąsiad przyjdzie z zamówieniem za {0}.",
+  "Beställningen är klar! Lämna över den nedanför.": "Zamówienie gotowe! Oddaj je poniżej.",
+  "+{0} frön, och en till beställningen": "+{0} nasion i jedna do zamówienia",
 };
 export const ADJ = ['Wesoły', 'Słoneczny', 'Śpiący', 'Pracowity', 'Dzielny', 'Mądry', 'Psotny', 'Miły', 'Żwawy', 'Spokojny', 'Ciekawski', 'Dumny', 'Łagodny', 'Szybki', 'Nieśmiały', 'Szczęśliwy'];
 export const VAXT = ['Słonecznik', 'Paprotnik', 'Grzybek', 'Nenufar', 'Storczyk', 'Kaktus', 'Tulipan'];

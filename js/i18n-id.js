@@ -244,6 +244,14 @@ export const TX = {
   "Nytt tak om {0} dagar": "Atap baru dalam {0} hari",
   "Spela igen": "Main lagi",
   "Veckans storm har börjat. Ett nytt svårt tak väntar!": "Badai Minggu Ini sudah mulai. Atap sulit baru menunggu!",
+  "{0} beställer {1} × {2}": "{0} memesan {1} × {2}",
+  "Klar att lämna över!": "Siap diserahkan!",
+  "Skördat {0} av {1}": "Dipanen {0} dari {1}",
+  "Lämna": "Serahkan",
+  "{0} tackar! +{1} frön och {2} tips": "{0} berterima kasih! +{1} benih dan {2} petunjuk",
+  "Nästa granne kommer med en beställning om {0}.": "Tetangga berikutnya datang dengan pesanan dalam {0}.",
+  "Beställningen är klar! Lämna över den nedanför.": "Pesanan siap! Serahkan di bawah.",
+  "+{0} frön, och en till beställningen": "+{0} benih, dan satu untuk pesanan",
 };
 export const ADJ = ['Ceria', 'Cerah', 'Mengantuk', 'Rajin', 'Berani', 'Bijak', 'Usil', 'Baik', 'Lincah', 'Tenang', 'Penasaran', 'Bangga', 'Lembut', 'Gesit', 'Pemalu', 'Beruntung'];
 export const VAXT = ['Bunga Matahari', 'Pakis', 'Jamur', 'Teratai', 'Anggrek', 'Kaktus', 'Tulip'];

@@ -244,6 +244,14 @@ export const TX = {
   "Nytt tak om {0} dagar": "Mái mới sau {0} ngày",
   "Spela igen": "Chơi lại",
   "Veckans storm har börjat. Ett nytt svårt tak väntar!": "Bão của tuần đã bắt đầu. Một mái nhà khó mới đang chờ!",
+  "{0} beställer {1} × {2}": "{0} đặt {1} × {2}",
+  "Klar att lämna över!": "Sẵn sàng giao!",
+  "Skördat {0} av {1}": "Đã thu {0}/{1}",
+  "Lämna": "Giao",
+  "{0} tackar! +{1} frön och {2} tips": "{0} cảm ơn! +{1} hạt và {2} gợi ý",
+  "Nästa granne kommer med en beställning om {0}.": "Người hàng xóm tiếp theo sẽ đến đặt hàng sau {0}.",
+  "Beställningen är klar! Lämna över den nedanför.": "Đơn hàng đã xong! Giao ở bên dưới.",
+  "+{0} frön, och en till beställningen": "+{0} hạt, và một cho đơn hàng",
 };
 export const ADJ = ["Vui Vẻ", "Rạng Rỡ", "Buồn Ngủ", "Chăm Chỉ", "Dũng Cảm", "Thông Thái", "Tinh Nghịch", "Tốt Bụng", "Tươi Tắn", "Điềm Tĩnh", "Tò Mò", "Tự Hào", "Hiền Lành", "Nhanh Nhẹn", "Nhút Nhát", "May Mắn"];
 export const VAXT = ["Hoa Hướng Dương", "Dương Xỉ", "Cây Nấm", "Hoa Súng", "Hoa Lan", "Xương Rồng", "Hoa Tulip"];

@@ -244,6 +244,14 @@ export const TX = {
   "Nytt tak om {0} dagar": "{0} gün sonra yeni çatı",
   "Spela igen": "Tekrar oyna",
   "Veckans storm har börjat. Ett nytt svårt tak väntar!": "Haftanın Fırtınası başladı. Yeni bir zor çatı seni bekliyor!",
+  "{0} beställer {1} × {2}": "{0} sipariş veriyor: {1} × {2}",
+  "Klar att lämna över!": "Teslim etmeye hazır!",
+  "Skördat {0} av {1}": "{1} üründen {0} toplandı",
+  "Lämna": "Teslim et",
+  "{0} tackar! +{1} frön och {2} tips": "{0} teşekkür ediyor! +{1} tohum ve {2} ipucu",
+  "Nästa granne kommer med en beställning om {0}.": "Sonraki komşu {0} sonra bir siparişle gelecek.",
+  "Beställningen är klar! Lämna över den nedanför.": "Sipariş hazır! Aşağıdan teslim et.",
+  "+{0} frön, och en till beställningen": "+{0} tohum, biri de sipariş için",
 };
 export const ADJ = ['Neşeli', 'Güneşli', 'Uykulu', 'Çalışkan', 'Cesur', 'Bilge', 'Yaramaz', 'Sevecen', 'Canlı', 'Sakin', 'Meraklı', 'Gururlu', 'Nazik', 'Hızlı', 'Utangaç', 'Şanslı'];
 export const VAXT = ['Ayçiçeği', 'Eğrelti', 'Mantar', 'Nilüfer', 'Orkide', 'Kaktüs', 'Lale'];

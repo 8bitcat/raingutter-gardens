@@ -353,6 +353,31 @@ PROV.s6 = async (browser) => {
     await ctx.close();
   }
 };
+// s3: grannarnas beställningar i växthuset
+PROV.s3 = async (browser) => {
+  for (const sz of ['s390', 'se']) {
+    const sv = JSON.parse(JSON.stringify(MITT)); sv.tut.vaxthus = 1; sv.harvests = 2; sv.unlocked = ['sunflower', 'tomato']; sv.seeds = 300;
+    const { page, ctx } = await oppna(browser, sz, sv);
+    await page.evaluate(() => window.__gh.G.goto('house'));
+    await vanta(page, 600);
+    const o = await page.evaluate(() => window.__gh.save.order);
+    ok(o && o.sort === 'tomato' && o.n === 2 && o.fatt === 0, `${sz}: en granne beställer (${JSON.stringify(o)})`);
+    await bild(page, `s3-bestallning-${sz}`);
+    await page.evaluate(async () => { const m = await import('./js/house.js'); m.plant(0, 'tomato', Date.now() - 3 * 3600e3); m.plant(1, 'tomato', Date.now() - 3 * 3600e3); m.plant(2, 'sunflower', Date.now() - 3 * 3600e3); m.harvest(2); m.harvest(0); m.harvest(1); });
+    await vanta(page, 400);
+    const o2 = await page.evaluate(() => window.__gh.save.order);
+    ok(o2 && o2.fatt === 2, `${sz}: två tomater räknas av, solrosen inte (${JSON.stringify(o2)})`);
+    await bild(page, `s3-klar-${sz}`);
+    const f0 = await page.evaluate(() => ({ s: window.__gh.save.seeds, h: window.__gh.save.hints }));
+    await tryckHit(page, 'r.sw === 56 && r.sh >= 22 && r.sh <= 28', 'Lämna');
+    await vanta(page, 400);
+    const f1 = await page.evaluate(() => ({ s: window.__gh.save.seeds, h: window.__gh.save.hints, o: window.__gh.save.order, nx: window.__gh.save.orderNext }));
+    ok(f1.s - f0.s === 104 && f1.h - f0.h === 1 && !f1.o && f1.nx > Date.now(), `${sz}: Lämna ger 104 frön och 1 tips, nästa granne om två timmar (+${f1.s - f0.s} frön, +${f1.h - f0.h} tips)`);
+    await vanta(page, 600);
+    await bild(page, `s3-lamnad-${sz}`);
+    await ctx.close();
+  }
+};
 PROV.anim = async (browser) => {
   const sv = JSON.parse(JSON.stringify(MITT)); sv.plots = [];
   const { page, ctx } = await oppna(browser, 's390', sv);

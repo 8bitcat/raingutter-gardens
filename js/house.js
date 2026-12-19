@@ -9,6 +9,7 @@ import { t } from './i18n.js';
 import { save, persist } from './state.js';
 import { owns, roomOwned } from './kop.js';
 import { gcKolla } from './prestationer.js';
+import { setSorter, bestallning, bestallningOppen, bestallningKlar, raknaSkord, lamnaOver, belonning } from './bestallning.js';
 
 const MIN = 60000;
 // sorterna i den ordning de låses upp: pris att låsa upp, pris att plantera, växttid (min), skörd (frön), tips
@@ -26,6 +27,7 @@ export const SPECIES = [
   { id: 'tulip', name: 'Tulpan', plural: 'tulpaner', unlock: 0, cost: 20, min: 90, yield: 160, event: true },
 ];
 // sorterna som syns i valraden: händelsens sort först när man har den
+setSorter(SPECIES);
 export const shownSpecies = () => SPECIES.filter((s) => !s.event || save.unlocked.includes(s.id));
 const SP = Object.fromEntries(SPECIES.map((s) => [s.id, s]));
 export const plotCount = () => (roomOwned('floor') ? 12 : 6);
@@ -35,7 +37,7 @@ const plots = () => { while (save.plots.length < 12) save.plots.push(null); retu
 export const ripe = (p, now = Date.now()) => !!p && now >= p.t0 + p.d;
 export const growth = (p, now = Date.now()) => (p ? Math.max(0, Math.min(1, (now - p.t0) / p.d)) : 0);
 export const ripeCount = (now = Date.now()) => plots().slice(0, plotCount()).filter((p) => ripe(p, now)).length;
-export const pendingItems = () => ripeCount();
+export const pendingItems = () => ripeCount() + (bestallningKlar() ? 1 : 0);
 // nästa planta som mognar (för notisen)
 export function ripeAt(now = Date.now()) {
   const g = plots().filter((p) => p && p.t0 + p.d > now).sort((a, b) => a.t0 + a.d - (b.t0 + b.d))[0];
@@ -58,8 +60,9 @@ export function harvest(i, now = Date.now()) {
   save.seeds += s.yield; save.hints += s.hints || 0; save.harvests = (save.harvests | 0) + 1;
   if (s.id === 'christmasrose') save.julrosor = (save.julrosor | 0) + 1;
   if (s.id === 'tulip') save.tulpaner = (save.tulpaner | 0) + 1;
+  const best = raknaSkord(s.id);   // grannens beställning (rapporten s3)
   persist(); gcKolla();
-  return { seeds: s.yield, hints: s.hints || 0, s };
+  return { seeds: s.yield, hints: s.hints || 0, s, best };
 }
 export function unlockSpecies(sid) {
   const s = SP[sid]; if (!s || s.event || save.unlocked.includes(sid) || save.seeds < s.unlock) return false;
@@ -139,7 +142,7 @@ export function makeHouse(G) {
           } else if (ripe(q)) {
             const h = harvest(i); play('harvest');
             for (let k = 0; k < 6; k++) fx.push({ x: fx0, y: py - 10, vx: (k - 2.5) * 12, vy: -50 - k * 6, life: 1 });
-            say(h.hints ? t('+{0} frön och {1} tips!', h.seeds, h.hints) : t('+{0} frön!', h.seeds));
+            say(h.best ? (bestallningKlar() ? t('Beställningen är klar! Lämna över den nedanför.') : t('+{0} frön, och en till beställningen', h.seeds)) : h.hints ? t('+{0} frön och {1} tips!', h.seeds, h.hints) : t('+{0} frön!', h.seeds));
             G.st8Once?.('forsta_skord');
           } else { play('click'); const ms = q.t0 + q.d - now; say(t('{0}: klar om {1}', t(SP[q.s].name), fmtLeft(ms))); }
         }, { sound: false });
@@ -187,8 +190,28 @@ export function makeHouse(G) {
       nine(c, 'panel_glass', W - sw2 - 4, y0 + 2, sw2, 20, (cc, X, Y, W2, H2) => { cc.fillStyle = 'rgba(220,236,240,0.7)'; cc.fillRect(X, Y, W2, H2); });
       icon(c, 'seed', W - sw2 - 1, y0 + 4); text(c, st, W - 9, y0 + 9, { align: 'right', color: C.ink });
       // hjälptext under rummet
-      const ty = top1 + h1 + 6;
-      para(c, two ? t('Allt växer dubbelt så fort med den nya våningen.') : t('Tryck på en låda för att plantera. Mogna plantor skördas med ett tryck.'), 8, ty, W - 16, { align: 'center', font: 'small', color: C.cream2 });
+      const ty0 = top1 + h1 + 6, ty = ty0;
+      // grannens beställning (rapporten s3) i stället för hjälptexten, när den har öppnats
+      const ob = bestallning(now);
+      if (ob) {
+        const s = SP[ob.sort], b = belonning(s, ob.n), klar = ob.fatt >= ob.n, bx0 = 6, bw0 = W - 12, bh = 32;
+        // får kortet inte plats under rummet (kort skärm, iPhone SE) ligger det högst upp på bottenvåningen
+        const ty = ty0 + bh - 2 <= H - ui.safeB + 8 ? ty0 : top1 + 30;
+        if (!G._bestSedd) { G._bestSedd = 1; G.st8Once?.('bestallning_visad'); }
+        box(c, bx0, ty - 2, bw0, bh, klar ? '#fff0a0' : C.paper, C.ink);
+        draw(c, 'icon_g_' + ob.sort, bx0 + 4, ty + 6) || icon(c, 'plant', bx0 + 4, ty + 6);
+        const tx = bx0 + 24, tw0 = bw0 - 28 - (klar ? 60 : 0);
+        text(c, fit(t('{0} beställer {1} × {2}', ob.granne, ob.n, t(s.name)), tw0), tx, ty + 3, { color: C.ink });
+        text(c, fit(klar ? t('Klar att lämna över!') : t('Skördat {0} av {1}', ob.fatt, ob.n) + ' • ' + t('Belöning: {0} frön och {1} tips', b.seeds, b.tips), tw0, 'small'), tx, ty + 17, { font: 'small', color: klar ? C.green3 : C.grey });
+        if (klar) button(c, bx0 + bw0 - 60, ty + 3, 56, 22, t('Lämna'), () => {
+          const r = lamnaOver(); if (!r) return;
+          play('kvarter'); G.st8Once?.('bestallning_klar'); G.st8Once?.('bestallning_klar_' + Math.min(5, save.orderN | 0));
+          for (let k = 0; k < 8; k++) fx.push({ x: bx0 + bw0 - 32, y: ty, vx: (k - 3.5) * 14, vy: -70 - k * 5, life: 1 });
+          say(t('{0} tackar! +{1} frön och {2} tips', r.granne, r.seeds, r.tips));
+        }, { color: 'yellow', font: 'med', dot: true, sound: false });
+      } else if (bestallningOppen() && save.orderNext) {
+        para(c, t('Nästa granne kommer med en beställning om {0}.', fmtLeft(save.orderNext - now)), 8, ty, W - 16, { align: 'center', font: 'small', color: C.cream2 });
+      } else para(c, two ? t('Allt växer dubbelt så fort med den nya våningen.') : t('Tryck på en låda för att plantera. Mogna plantor skördas med ett tryck.'), 8, ty, W - 16, { align: 'center', font: 'small', color: C.cream2 });
       if (tut && !G.menus.open) {
         const msg = t(tut.s), bw = W - 16, th = paraH(msg, bw - 56) + 22, yy = H - ui.safeB - th - 2;
         nine(c, 'bubble', 8, yy, bw, th, (cc, X, Y, W2, H2) => { cc.fillStyle = C.cream; cc.fillRect(X, Y, W2, H2); });

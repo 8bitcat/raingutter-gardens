@@ -244,6 +244,14 @@ export const TX = {
   "Nytt tak om {0} dagar": "Nieuw dak over {0} dagen",
   "Spela igen": "Opnieuw spelen",
   "Veckans storm har börjat. Ett nytt svårt tak väntar!": "De Storm van de week is begonnen. Er wacht een nieuw moeilijk dak!",
+  "{0} beställer {1} × {2}": "{0} bestelt {1} × {2}",
+  "Klar att lämna över!": "Klaar om af te geven!",
+  "Skördat {0} av {1}": "{0} van {1} geoogst",
+  "Lämna": "Afgeven",
+  "{0} tackar! +{1} frön och {2} tips": "{0} zegt dank je! +{1} zaden en {2} tip",
+  "Nästa granne kommer med en beställning om {0}.": "De volgende buur komt over {0} met een bestelling.",
+  "Beställningen är klar! Lämna över den nedanför.": "De bestelling is klaar! Geef hem hieronder af.",
+  "+{0} frön, och en till beställningen": "+{0} zaden, en een voor de bestelling",
 };
 export const ADJ = ["Blije", "Zonnige", "Slaperige", "IJverige", "Dappere", "Wijze", "Brutale", "Lieve", "Vrolijke", "Kalme", "Nieuwsgierige", "Trotse", "Zachte", "Snelle", "Verlegen", "Gelukkige"];
 export const VAXT = ["Zonnebloem", "Varen", "Paddenstoel", "Waterlelie", "Orchidee", "Cactus", "Tulp"];
