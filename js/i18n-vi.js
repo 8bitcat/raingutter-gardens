@@ -206,6 +206,13 @@ export const TX = {
   "Öppnas vid {0} stjärnor. Du har {1}.": "Mở khi có {0} sao. Bạn có {1}.",
   "Prova: tryck på den som blinkar.": "Thử đi: chạm vào cái đang nhấp nháy.",
   "{0} av {1} droppar": "{0}/{1} giọt",
+  "Du har frön! Plantera i växthuset": "Bạn có hạt giống! Trồng trong nhà kính",
+  "Lås upp {0} i växthuset": "Mở khóa {0} trong nhà kính",
+  "Välj sort. Siffran är priset i frön.": "Chọn cây. Con số là giá bằng hạt giống.",
+  "Skörda!": "Thu hoạch!",
+  "Det här är mitt växthus! Tryck på solrosen för att välja den.": "Đây là nhà kính của mình! Chạm vào hoa hướng dương để chọn.",
+  "Tryck på en tom låda, så planterar jag den.": "Chạm vào một ô trống, mình sẽ trồng.",
+  "Nu växer den. Jag säger till när den är mogen, och då skördar du frön.": "Giờ nó đang lớn. Mình sẽ báo khi chín, rồi bạn thu hạt giống.",
 };
 export const ADJ = ["Vui Vẻ", "Rạng Rỡ", "Buồn Ngủ", "Chăm Chỉ", "Dũng Cảm", "Thông Thái", "Tinh Nghịch", "Tốt Bụng", "Tươi Tắn", "Điềm Tĩnh", "Tò Mò", "Tự Hào", "Hiền Lành", "Nhanh Nhẹn", "Nhút Nhát", "May Mắn"];
 export const VAXT = ["Hoa Hướng Dương", "Dương Xỉ", "Cây Nấm", "Hoa Súng", "Hoa Lan", "Xương Rồng", "Hoa Tulip"];

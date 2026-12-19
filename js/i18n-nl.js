@@ -206,6 +206,13 @@ export const TX = {
   "Öppnas vid {0} stjärnor. Du har {1}.": "Gaat open bij {0} sterren. Je hebt er {1}.",
   "Prova: tryck på den som blinkar.": "Probeer het: tik op degene die knippert.",
   "{0} av {1} droppar": "{0} van {1} druppels",
+  "Du har frön! Plantera i växthuset": "Je hebt zaadjes! Plant ze in de kas",
+  "Lås upp {0} i växthuset": "Ontgrendel {0} in de kas",
+  "Välj sort. Siffran är priset i frön.": "Kies een plant. Het getal is de prijs in zaadjes.",
+  "Skörda!": "Oogsten!",
+  "Det här är mitt växthus! Tryck på solrosen för att välja den.": "Dit is mijn kas! Tik op de zonnebloem om hem te kiezen.",
+  "Tryck på en tom låda, så planterar jag den.": "Tik op een lege bak, dan plant ik hem.",
+  "Nu växer den. Jag säger till när den är mogen, och då skördar du frön.": "Nu groeit hij. Ik zeg het als hij rijp is, dan oogst je zaadjes.",
 };
 export const ADJ = ["Blije", "Zonnige", "Slaperige", "IJverige", "Dappere", "Wijze", "Brutale", "Lieve", "Vrolijke", "Kalme", "Nieuwsgierige", "Trotse", "Zachte", "Snelle", "Verlegen", "Gelukkige"];
 export const VAXT = ["Zonnebloem", "Varen", "Paddenstoel", "Waterlelie", "Orchidee", "Cactus", "Tulp"];

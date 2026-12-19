@@ -56,8 +56,11 @@ export function makeMenus(G) {
     },
 
     win(c) {
-      const r = arg, el = time - t0, w = PW(), nu = nextUnlock();
-      const h = 172 + (r.daily ? 26 : 0), [x, y0] = center(w, h), y = y0 + Math.round(Math.max(0, 1 - el * 4) * 40);
+      const r = arg, el = time - t0, w = PW(), nu = nextUnlock(), news = G.pendingItems();
+      // vägen till växthuset (rapporten u3/m2): första gångerna «Du har frön! Plantera i växthuset», sedan «Lås upp X»
+      // när fröna räcker. Rutan är bara så hög som raderna (förut alltid 172, med tomt under knapparna).
+      const vx = r.daily || news ? null : !save.tut.vaxthus && save.seeds >= 10 ? { s: t('Du har frön! Plantera i växthuset'), puls: true } : nu && nu.left === 0 ? { s: t('Lås upp {0} i växthuset', t(nu.name)) } : null;
+      const h = 140 + (news ? 26 : 0) + (vx ? 26 : 0) + (r.daily ? 26 : 0), [x, y0] = center(w, h), y = y0 + Math.round(Math.max(0, 1 - el * 4) * 40);
       dim(c, Math.min(0.45, el));
       const p = panel(c, x, y, w, h, null, null, 'panel_seed');
       nine(c, 'ribbon', x + 14, y - 8, w - 28, 22, (cc, X, Y, W2, H2) => { cc.fillStyle = C.terra; cc.fillRect(X, Y, W2, H2); });
@@ -81,7 +84,11 @@ export function makeMenus(G) {
         text(c, fit(t('Nästa sort i växthuset: {0}', t(nu.name)), p.w - 4, 'small'), p.x + 2, yy + 24, { font: 'small', color: C.ink });
       }
       yy += 36;
-      const news = G.pendingItems();
+      if (vx) {
+        button(c, p.x + 4, yy, p.w - 8, 22, fit(vx.s, p.w - 30, 'med'), () => { M.hide(); G.afterWin(r, 'house'); }, { color: 'green', icon: 'harvest' });
+        if (vx.puls && Math.floor(time * 3) % 2) { c.fillStyle = C.sun; c.fillRect(p.x + 2, yy - 2, p.w - 4, 1); c.fillRect(p.x + 2, yy + 23, p.w - 4, 1); c.fillRect(p.x + 2, yy - 2, 1, 26); c.fillRect(p.x + p.w - 3, yy - 2, 1, 26); }
+        yy += 26;
+      }
       if (news) { button(c, p.x + 4, yy, p.w - 8, 22, t('Skörda i växthuset'), () => { M.hide(); G.goto('house'); }, { color: 'green', icon: 'harvest', dot: true }); yy += 26; }
       if (r.daily) {
         button(c, p.x + 4, yy, (p.w - 12) >> 1, 22, t('Dela'), () => G.shareDaily(r), { color: 'blue', icon: 'share' });

@@ -206,6 +206,13 @@ export const TX = {
   "Öppnas vid {0} stjärnor. Du har {1}.": "Terbuka di {0} bintang. Kamu punya {1}.",
   "Prova: tryck på den som blinkar.": "Coba: ketuk yang berkedip.",
   "{0} av {1} droppar": "{0} dari {1} tetes",
+  "Du har frön! Plantera i växthuset": "Kamu punya benih! Tanam di rumah kaca",
+  "Lås upp {0} i växthuset": "Buka {0} di rumah kaca",
+  "Välj sort. Siffran är priset i frön.": "Pilih tanaman. Angkanya adalah harga dalam benih.",
+  "Skörda!": "Panen!",
+  "Det här är mitt växthus! Tryck på solrosen för att välja den.": "Ini rumah kacaku! Ketuk bunga matahari untuk memilihnya.",
+  "Tryck på en tom låda, så planterar jag den.": "Ketuk kotak kosong, nanti aku tanam.",
+  "Nu växer den. Jag säger till när den är mogen, och då skördar du frön.": "Sekarang tumbuh. Nanti aku kabari saat matang, lalu kamu panen benih.",
 };
 export const ADJ = ['Ceria', 'Cerah', 'Mengantuk', 'Rajin', 'Berani', 'Bijak', 'Usil', 'Baik', 'Lincah', 'Tenang', 'Penasaran', 'Bangga', 'Lembut', 'Gesit', 'Pemalu', 'Beruntung'];
 export const VAXT = ['Bunga Matahari', 'Pakis', 'Jamur', 'Teratai', 'Anggrek', 'Kaktus', 'Tulip'];

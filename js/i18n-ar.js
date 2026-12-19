@@ -206,6 +206,13 @@ export const TX = {
   "Öppnas vid {0} stjärnor. Du har {1}.": "يفتح عند {0} نجمة. لديك {1}.",
   "Prova: tryck på den som blinkar.": "جرّب: المس القطعة التي تومض.",
   "{0} av {1} droppar": "{0} من {1} قطرات",
+  "Du har frön! Plantera i växthuset": "لديك بذور! ازرعها في الدفيئة",
+  "Lås upp {0} i växthuset": "افتح {0} في الدفيئة",
+  "Välj sort. Siffran är priset i frön.": "اختر نبتة. الرقم هو السعر بالبذور.",
+  "Skörda!": "احصد!",
+  "Det här är mitt växthus! Tryck på solrosen för att välja den.": "هذه دفيئتي! المس عباد الشمس لاختياره.",
+  "Tryck på en tom låda, så planterar jag den.": "المس صندوقا فارغا وسأزرعها.",
+  "Nu växer den. Jag säger till när den är mogen, och då skördar du frön.": "الآن تنمو. سأخبرك حين تنضج، ثم تحصد البذور.",
 };
 export const ADJ = ["السعيد", "المشمس", "النعسان", "المجتهد", "الشجاع", "الحكيم", "المشاكس", "اللطيف", "النشيط", "الهادئ", "الفضولي", "الفخور", "الرقيق", "السريع", "الخجول", "المحظوظ"];
 export const VAXT = ["عباد الشمس", "السرخس", "الفطر", "زنبق الماء", "الأوركيد", "الصبار", "التوليب"];

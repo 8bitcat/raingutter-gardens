@@ -217,4 +217,11 @@ export const EN = {
   "sista dagen": "last day",
   "Prova: tryck på den som blinkar.": "Try it: tap the one that blinks.",
   "{0} av {1} droppar": "{0} of {1} drops",
+  "Du har frön! Plantera i växthuset": "You have seeds! Plant them in the greenhouse",
+  "Lås upp {0} i växthuset": "Unlock {0} in the greenhouse",
+  "Välj sort. Siffran är priset i frön.": "Pick a plant. The number is the price in seeds.",
+  "Skörda!": "Harvest!",
+  "Det här är mitt växthus! Tryck på solrosen för att välja den.": "This is my greenhouse! Tap the sunflower to pick it.",
+  "Tryck på en tom låda, så planterar jag den.": "Tap an empty box and I will plant it.",
+  "Nu växer den. Jag säger till när den är mogen, och då skördar du frön.": "Now it grows. I will tell you when it is ripe, and then you harvest seeds.",
 };

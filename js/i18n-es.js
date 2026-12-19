@@ -206,6 +206,13 @@ export const TX = {
   "Öppnas vid {0} stjärnor. Du har {1}.": "Se abre con {0} estrellas. Tienes {1}.",
   "Prova: tryck på den som blinkar.": "Pruébalo: toca la que parpadea.",
   "{0} av {1} droppar": "{0} de {1} gotas",
+  "Du har frön! Plantera i växthuset": "¡Tienes semillas! Plántalas en el invernadero",
+  "Lås upp {0} i växthuset": "Desbloquea {0} en el invernadero",
+  "Välj sort. Siffran är priset i frön.": "Elige una planta. El número es el precio en semillas.",
+  "Skörda!": "¡Cosecha!",
+  "Det här är mitt växthus! Tryck på solrosen för att välja den.": "¡Este es mi invernadero! Toca el girasol para elegirlo.",
+  "Tryck på en tom låda, så planterar jag den.": "Toca una caja vacía y la plantaré.",
+  "Nu växer den. Jag säger till när den är mogen, och då skördar du frön.": "Ahora crece. Te aviso cuando esté madura y cosechas semillas.",
 };
 export const ADJ = ["Alegre", "Radiante", "Durmiente", "Diligente", "Valiente", "Inteligente", "Bromista", "Amable", "Vivaz", "Apacible", "Cotilla", "Noble", "Dulce", "Veloz", "Humilde", "Feliz"];
 export const VAXT = ["Girasol", "Helecho", "Seta", "Nenúfar", "Orquídea", "Cactus", "Tulipán"];

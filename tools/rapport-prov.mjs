@@ -155,6 +155,42 @@ PROV.m6 = async (browser) => {
   await ctx.close();
 };
 
+// u3 + m2 + m3 + u4: vinstrutan leder till växthuset, och guiden där går vidare på riktiga tryck
+PROV.vx = async (browser) => {
+  for (const sz of ['s390', 's430']) {
+    console.log(`vx ${sz}`);
+    const { page, ctx } = await oppna(browser, sz, null);
+    await page.evaluate(() => window.__gh.G.goto('play', { room: 'k1', index: 0 }));
+    await vanta(page, 500);
+    const t0 = await test(page); await tryck(page, t0.xy[0][0] + 3, t0.xy[0][1] + 3);
+    await tryckHit(page, 'r.sh === 28 && r.sw > 100', 'Släpp regnet');
+    await vanta(page, 5200);
+    await bild(page, `vx-${sz}-vinst`);
+    ok((await scen(page)).menu === 'win', `${sz}: vinstrutan`);
+    await tryckHit(page, 'r.h === 28 && r.w > 120', 'Du har frön!');
+    await vanta(page, 500);
+    const s1 = await scen(page);
+    ok(s1.scene === 'house', `${sz}: knappen leder till växthuset (${s1.scene})`);
+    await bild(page, `vx-${sz}-guide1`);
+    const g = () => page.evaluate(() => ({ v: window.__gh.save.tut.vaxthus, plots: window.__gh.save.plots.filter(Boolean).length }));
+    // steg 1: tryck i rummet (inte på solrosen) går inte vidare – sedan solrosens fack (första facket)
+    const hs = await hits(page);
+    const fack = hs.filter((r) => r.sh === 36).sort((a, b) => a.x - b.x);
+    await tryck(page, fack[0].x + fack[0].w / 2, fack[0].y + fack[0].h / 2);
+    await bild(page, `vx-${sz}-guide2`);
+    // steg 2: en tom låda
+    const lador = (await hits(page)).filter((r) => r.sh === 52);
+    await tryck(page, lador[0].x + lador[0].w / 2, lador[0].y + lador[0].h / 2 + 10);
+    const g2 = await g();
+    ok(g2.plots === 1, `${sz}: lådan planterades (${g2.plots})`);
+    await bild(page, `vx-${sz}-guide3`);
+    await tryck(page, 100, 200);
+    const g3 = await g();
+    ok(g3.v === 1, `${sz}: guiden klar efter tre steg (${g3.v})`);
+    await ctx.close();
+  }
+};
+
 const srv = await startServer(PORT);
 const browser = await chromium.launch({ args: ['--use-angle=d3d11'] });
 const valda = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(PROV);

@@ -206,6 +206,13 @@ export const TX = {
   "Öppnas vid {0} stjärnor. Du har {1}.": "Öffnet bei {0} Sternen. Du hast {1}.",
   "Prova: tryck på den som blinkar.": "Probier es: Tippe auf das Teil, das blinkt.",
   "{0} av {1} droppar": "{0} von {1} Tropfen",
+  "Du har frön! Plantera i växthuset": "Du hast Samen! Pflanze sie im Gewächshaus",
+  "Lås upp {0} i växthuset": "{0} im Gewächshaus freischalten",
+  "Välj sort. Siffran är priset i frön.": "Wähle eine Sorte. Die Zahl ist der Preis in Samen.",
+  "Skörda!": "Ernten!",
+  "Det här är mitt växthus! Tryck på solrosen för att välja den.": "Das ist mein Gewächshaus! Tippe auf die Sonnenblume, um sie zu wählen.",
+  "Tryck på en tom låda, så planterar jag den.": "Tippe auf einen leeren Kasten, dann pflanze ich sie.",
+  "Nu växer den. Jag säger till när den är mogen, och då skördar du frön.": "Jetzt wächst sie. Ich sage dir, wenn sie reif ist, dann erntest du Samen.",
 };
 export const ADJ = ["Fröhliche", "Sonnige", "Schläfrige", "Fleißige", "Mutige", "Weise", "Freche", "Liebe", "Muntere", "Ruhige", "Neugierige", "Stolze", "Sanfte", "Flinke", "Schüchterne", "Glückliche"];
 export const VAXT = ["Sonnenblume", "Distel", "Morchel", "Seerose", "Orchidee", "Kaktee", "Tulpe"];

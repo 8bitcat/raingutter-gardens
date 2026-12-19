@@ -206,6 +206,13 @@ export const TX = {
   "Öppnas vid {0} stjärnor. Du har {1}.": "{0} yıldızda açılır. Sende {1} var.",
   "Prova: tryck på den som blinkar.": "Dene: yanıp sönene dokun.",
   "{0} av {1} droppar": "{1} damladan {0}",
+  "Du har frön! Plantera i växthuset": "Tohumların var! Serada ek",
+  "Lås upp {0} i växthuset": "Serada {0} kilidini aç",
+  "Välj sort. Siffran är priset i frön.": "Bir bitki seç. Sayı, tohum cinsinden fiyattır.",
+  "Skörda!": "Hasat!",
+  "Det här är mitt växthus! Tryck på solrosen för att välja den.": "Burası benim seram! Seçmek için ayçiçeğine dokun.",
+  "Tryck på en tom låda, så planterar jag den.": "Boş bir kutuya dokun, ben ekeyim.",
+  "Nu växer den. Jag säger till när den är mogen, och då skördar du frön.": "Şimdi büyüyor. Olgunlaşınca haber veririm, sen de tohum hasat edersin.",
 };
 export const ADJ = ['Neşeli', 'Güneşli', 'Uykulu', 'Çalışkan', 'Cesur', 'Bilge', 'Yaramaz', 'Sevecen', 'Canlı', 'Sakin', 'Meraklı', 'Gururlu', 'Nazik', 'Hızlı', 'Utangaç', 'Şanslı'];
 export const VAXT = ['Ayçiçeği', 'Eğrelti', 'Mantar', 'Nilüfer', 'Orkide', 'Kaktüs', 'Lale'];

@@ -2,7 +2,7 @@
 // skördas för fler frön (regnliljan ger tips). En rad sorter syns överst och låses upp med frön. Köpet
 // «Växthusvåning» ger sex lådor till och dubbel växttakt. Notisen «dina solrosor har blommat» planeras i notify.js
 // (ripeAt).
-import { ui, C, text, tw, nine, button, roundButton, bar, icon, fit, para, fmtTime } from './ui.js';
+import { ui, C, text, tw, nine, button, roundButton, bar, icon, fit, para, paraH, fmtTime, box } from './ui.js';
 import { assets, draw, drawFoot, spr } from './assets.js';
 import { play, music } from './sound.js';
 import { t } from './i18n.js';
@@ -71,6 +71,17 @@ export function makeHouse(G) {
   if (!save.sel || !save.unlocked.includes(save.sel)) save.sel = 'sunflower';
   music('vaxthus');
   G.st8Once?.('vaxthus_oppnat');
+  // Wrens guide första besöket (rapporten m3, grundregel 1c): välj solrosen, tryck på en tom låda, sedan en rad om
+  // att den växer. Varje steg går vidare när spelaren gör saken. Den som redan har planterat får ingen guide.
+  const tutQ = [];
+  let tut = null;
+  if (!save.tut.vaxthus) {
+    if (plots().some(Boolean) || save.harvests) { save.tut.vaxthus = 1; persist(); }
+    else tutQ.push({ s: 'Det här är mitt växthus! Tryck på solrosen för att välja den.', at: 'slot', until: 'sel' }, { s: 'Tryck på en tom låda, så planterar jag den.', at: 'plot', until: 'plant' }, { s: 'Nu växer den. Jag säger till när den är mogen, och då skördar du frön.', at: null, until: 'tap' });
+  }
+  const nextTut = () => { tut = tutQ.shift() || null; if (!tut && !save.tut.vaxthus) { save.tut.vaxthus = 1; persist(); G.st8Once?.('vaxthus_guide'); } };
+  if (tutQ.length) nextTut();
+  const tutDone = (ev) => { if (!tut) return; if (tut.until === ev) nextTut(); else if (ev === 'plant' && tut.until === 'sel') { tutQ.shift(); nextTut(); } };
 
   return {
     name: 'house',
@@ -96,19 +107,28 @@ export function makeHouse(G) {
         if (i >= n) return;
         const p = plots()[i], pw = 32, ph = 18, px = fx0 - (pw >> 1), py = fy - ph;
         draw(c, 'plot', px, py) || (c.fillStyle = '#7c4a2a', c.fillRect(px, py, pw, ph));
-        if (!p) { if (Math.floor(time * 2 + i) % 2) draw(c, 'plot_empty_fx', px, py, 0); }
+        if (!p) {
+          if (Math.floor(time * 2 + i) % 2) draw(c, 'plot_empty_fx', px, py, 0);
+          // tomma lådor lyser medan inget är planterat (rapporten u4: bruna på brunt golv)
+          if ((tut?.at === 'plot' || !plots().some(Boolean)) && Math.floor(time * 3) % 2) { c.fillStyle = C.sun; c.fillRect(px - 1, py - 1, pw + 2, 1); c.fillRect(px - 1, py + ph, pw + 2, 1); c.fillRect(px - 1, py, 1, ph); c.fillRect(px + pw, py, 1, ph); }
+        }
         else {
           const g = growth(p, now), r = g >= 1, fr = r ? 3 + (Math.floor(time * 2 + i) % 2) : Math.min(2, Math.floor(g * 3));
           drawFoot(c, 'gplant_' + p.s, fx0, py + 6, fr) || (c.fillStyle = r ? C.sun : C.green, c.fillRect(fx0 - 4, py - 10 - g * 10, 8, 10 + g * 10));
           if (!r) { const w0 = 26; c.fillStyle = 'rgba(42,28,30,0.7)'; c.fillRect(fx0 - 13, py + ph + 1, w0, 7); c.fillStyle = '#6cc4e4'; c.fillRect(fx0 - 12, py + ph + 2, Math.round((w0 - 2) * g), 5); }
-          else if (Math.floor(time * 3) % 2) draw(c, 'sparkle', fx0 + 6, py - 26, Math.floor(time * 6));
+          else {
+            if (Math.floor(time * 3) % 2) draw(c, 'sparkle', fx0 + 6, py - 26, Math.floor(time * 6));
+            // «Skörda!» över mogna plantor (rapporten u4)
+            const sk = t('Skörda!'), kw = tw(sk, 'small') + 6, ky = py - 40 - (Math.floor(time * 2) % 2);
+            box(c, fx0 - (kw >> 1), ky, kw, 10, C.sun, C.ink); text(c, sk, fx0, ky + 2, { font: 'small', align: 'center', color: C.ink });
+          }
         }
         ui.hit(px - 2, py - 26, pw + 4, ph + 34, () => {
           const q = plots()[i];
           if (!q) {
             const s = SP[save.sel];
             if (save.seeds < s.cost) { play('fel'); say(t('Du behöver {0} frön. Klara fler tak!', s.cost)); return; }
-            plant(i, save.sel); play('plant'); say(t('{0} planterad. Klar om {1}.', t(s.name), fmtLeft(s.min * MIN / speed())));
+            plant(i, save.sel); play('plant'); tutDone('plant'); say(t('{0} planterad. Klar om {1}.', t(s.name), fmtLeft(s.min * MIN / speed())));
             G.st8Once?.('forsta_plantering');
             if (!freePlots() && !owns('floor') && !save.offered.floor && save.wins >= 10) { save.offered.floor = 1; persist(); G.menus.show('shop', 'floor'); }
           } else if (ripe(q)) {
@@ -144,11 +164,13 @@ export function makeHouse(G) {
         if (own) { draw(c, 'icon_g_' + s.id, x + 7, rowY + 4) || draw(c, 'icon_' + s.id, x + 7, rowY + 4); text(c, String(s.cost), x + sw / 2, rowY + 25, { font: 'small', align: 'center', color: C.ink }); }
         else { icon(c, 's_lock', x + 10, rowY + 5); text(c, String(s.unlock), x + sw / 2, rowY + 25, { font: 'small', align: 'center', color: save.seeds >= s.unlock ? C.green3 : C.grey }); }
         ui.hit(x, rowY, Math.min(sw, step), 36, () => {
-          if (own) { save.sel = s.id; persist(); play('click'); say(t('{0}: {1} min, ger {2} frön', t(s.name), Math.round(s.min / speed()), s.yield) + (s.hints ? t(' och {0} tips', s.hints) : '')); }
+          if (own) { save.sel = s.id; persist(); play('click'); tutDone('sel'); say(t('{0}: {1} min, ger {2} frön', t(s.name), Math.round(s.min / speed()), s.yield) + (s.hints ? t(' och {0} tips', s.hints) : '')); }
           else if (unlockSpecies(s.id)) { play('kvarter'); G.menus.reward({ sprite: 'gplant_' + s.id, frame: 3, title: t('Ny sort: {0}', t(s.name)), text: s.hints ? t('Regnliljan ger tips när du skördar den.') : t('Plantera den i en ledig låda.') }); }
           else { play('fel'); say(t('{0} kostar {1} frön att låsa upp.', t(s.name), s.unlock)); }
         }, { sound: false });
       });
+      // rubrik under sortraden (rapporten u4): siffran är priset, både för att plantera och för att låsa upp
+      { const lb = t('Välj sort. Siffran är priset i frön.'), lw = Math.min(W - 8, tw(lb, 'small') + 8); box(c, (W - lw) >> 1, rowY + 37, lw, 10, '#d87a40', C.ink); text(c, fit(lb, lw - 4, 'small'), W >> 1, rowY + 39, { font: 'small', align: 'center', color: C.paper }); }
       roundButton(c, 4, y0, 'back', () => G.goto('start'), { sound: 'close' });
       const title = t('Växthuset'), wT = tw(title, 'big') + 20;
       nine(c, 'panel_wood', (W - wT) >> 1, y0, wT, 24, (cc, X, Y, W2, H2) => { cc.fillStyle = '#d87a40'; cc.fillRect(X, Y, W2, H2); });
@@ -160,6 +182,19 @@ export function makeHouse(G) {
       // hjälptext under rummet
       const ty = top1 + h1 + 6;
       para(c, two ? t('Allt växer dubbelt så fort med den nya våningen.') : t('Tryck på en låda för att plantera. Mogna plantor skördas med ett tryck.'), 8, ty, W - 16, { align: 'center', font: 'small', color: C.cream2 });
+      if (tut && !G.menus.open) {
+        const msg = t(tut.s), bw = W - 16, th = paraH(msg, bw - 56) + 22, yy = H - ui.safeB - th - 2;
+        nine(c, 'bubble', 8, yy, bw, th, (cc, X, Y, W2, H2) => { cc.fillStyle = C.cream; cc.fillRect(X, Y, W2, H2); });
+        draw(c, 'wren_face_happy', 13, yy + 5);
+        para(c, msg, 56, yy + 6, bw - 56, { color: C.ink });
+        if (tut.until === 'tap') { text(c, t('Tryck för att fortsätta'), 8 + bw - 6, yy + th - 9, { font: 'small', align: 'right', color: C.grey }); ui.hit(0, 0, W, H, () => nextTut(), { sound: 'click' }); }
+        else { text(c, t('Hoppa över'), 8 + bw - 6, yy + th - 9, { font: 'small', align: 'right', color: C.grey }); ui.hit(8 + bw - 72, yy + th - 22, 76, 26, () => { tutQ.length = 0; nextTut(); }, { sound: 'click' }); }
+        // pekaren: ringen runt solrosens fack eller den första tomma lådan
+        let px = null, py = null;
+        if (tut.at === 'slot') { const i = SL.findIndex((q) => q.id === 'sunflower'); px = sx + i * step + 5; py = rowY + 8; }
+        else if (tut.at === 'plot') { const i = plots().slice(0, n).findIndex((q) => !q); if (i >= 0) { px = spots[i][0] - 10; py = spots[i][1] - 22; } }
+        if (px !== null && Math.floor(time * 3) % 2) draw(c, 'hint_ring', px, py, Math.floor(time * 6));
+      }
       if (toast) { toast.life -= dt; if (toast.life <= 0) toast = null; else { const w0 = Math.min(W - 8, tw(toast.s) + 16); nine(c, 'panel_dark', (W - w0) >> 1, top1 + 8, w0, 17, (cc, X, Y, W2, H2) => { cc.fillStyle = C.ink; cc.fillRect(X, Y, W2, H2); }); text(c, fit(toast.s, W - 20), W >> 1, top1 + 13, { align: 'center', color: C.cream }); } }
     },
   };
