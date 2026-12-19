@@ -117,7 +117,7 @@ export function makeMenus(G) {
         nine(c, 'panel_seed', p.x, yy, p.w, 40, (cc, X, Y, W2, H2) => { cc.fillStyle = C.sun; cc.fillRect(X, Y, W2, H2); });
         icon(c, 'raincoat', p.x + 5, yy + 4);
         para(c, t('Fastnat? Regnrocken ger 10 tips och 300 frön.'), p.x + 24, yy + 5, p.w - 30, { font: 'small', color: C.ink, lh: 8 });
-        button(c, p.x + p.w - 58, yy + 20, 54, 17, priceText('raincoat') || t('Visa'), () => { save.offered['rc_' + r.key] = 1; persist(); M.show('shop', 'raincoat'); }, { color: 'yellow', font: 'small' });
+        button(c, p.x + p.w - 58, yy + 16, 54, 22, priceText('raincoat') || t('Visa'), () => { save.offered['rc_' + r.key] = 1; persist(); M.show('shop', 'raincoat'); }, { color: 'yellow', font: 'small' });
         yy += 46;
       }
       button(c, p.x, yy, (p.w - 4) >> 1, 24, t('Tips'), () => { M.hide(); G.scene.restart?.(); G.scene.hint?.(); }, { color: 'blue', icon: 'hint' });
@@ -229,7 +229,7 @@ export function makeMenus(G) {
     // språkväljaren: alla 15 språk, det valda markerat; ett tryck byter och laddar om
     sprak(c) {
       dim(c);
-      const w = PW(), rowH = 22, vis = Math.min(SPRAK.length, Math.floor((ui.H - ui.safeT - ui.safeB - 70) / rowH)), h = 36 + vis * rowH, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Språk'), close);
+      const w = PW(), rowH = 27, vis = Math.min(SPRAK.length, Math.floor((ui.H - ui.safeT - ui.safeB - 70) / rowH)), h = 36 + vis * rowH, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Språk'), close);
       const sc = ui.scroll('sprak', p.x, p.y, p.w, vis * rowH, SPRAK.length * rowH);
       ui.clip(c, p.x, p.y, p.w, vis * rowH);
       SPRAK.forEach(([id, namn], i) => {
@@ -237,8 +237,8 @@ export function makeMenus(G) {
         if (yy < p.y - rowH || yy > p.y + vis * rowH) return;
         const valt = id === LANG;
         if (valt) { c.fillStyle = C.cream2; c.fillRect(p.x + 2, yy + 1, p.w - 4, rowH - 2); }
-        text(c, namn, p.x + 10, yy + 7, { color: C.ink });
-        if (valt) text(c, '✓', p.x + p.w - 16, yy + 7, { color: C.green3 });
+        text(c, namn, p.x + 10, yy + 9, { color: C.ink });
+        if (valt) text(c, '✓', p.x + p.w - 16, yy + 9, { color: C.green3 });
         c.fillStyle = C.cream2; c.fillRect(p.x + 6, yy + rowH - 1, p.w - 12, 1);
         ui.hit(p.x, yy, p.w, rowH, () => { if (!valt) setLang(id); else M.hide(); });
       });
@@ -303,9 +303,9 @@ export function makeMenus(G) {
       text(c, t('Skriv din väns kod'), p.x + p.w / 2, p.y + 2, { align: 'center', color: C.ink });
       const bw = 20;
       for (let i = 0; i < 6; i++) { const bx = Math.round(p.x + p.w / 2 - 3 * (bw + 2) + i * (bw + 2)); nine(c, 'panel_dark', bx, p.y + 16, bw, 24, (cc, X, Y, W2, H2) => { cc.fillStyle = C.ink; cc.fillRect(X, Y, W2, H2); }); if (fr.code[i]) text(c, fr.code[i], bx + bw / 2, p.y + 22, { font: 'big', align: 'center', color: C.sun2 }); }
-      const keys = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', cols = 8, kw = Math.floor(p.w / cols), ky = p.y + 50;
+      const keys = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', cols = 6, kw = Math.floor(p.w / cols), ky = p.y + 50;   // sex i bredd: 44 pt breda tangenter (rapporten u5)
       [...keys].forEach((k, i) => { const kx = p.x + Math.round((p.w - cols * kw) / 2) + (i % cols) * kw, yy = ky + ((i / cols) | 0) * 24; button(c, kx, yy, kw - 1, 22, k, () => { if (fr.code.length < 6) fr.code += k; }, { color: 'cream', font: 'med' }); });
-      const by = ky + 4 * 24 + 6;
+      const by = ky + Math.ceil(keys.length / cols) * 24 + 6;
       button(c, p.x, by, 44, 22, '', () => { fr.code = fr.code.slice(0, -1); }, { color: 'cream', icon: 'arrow_l' });
       button(c, p.x + 48, by, p.w - 96, 22, t('Lägg till'), async () => {
         if (busy) return; busy = true; const r = await addFriend(fr.code); busy = false;

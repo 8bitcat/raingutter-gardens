@@ -219,7 +219,8 @@ export function panel(ctx, x, y, w, h, title, onClose, kind = 'panel_paper') {
     text(ctx, title, x + (w >> 1), y - 3, { font: 'big', align: 'center', color: C.paper, shadow: C.warm });
     top = y + 20;
   }
-  if (onClose) roundButton(ctx, x + w - 19, y - 9, 'close', onClose, { sound: 'close' });
+  // ✕ alltid minst 2 bildpunkter innanför skärmkanten (rapporten u5: vid 430 låg den kant i kant)
+  if (onClose) roundButton(ctx, Math.min(x + w - 19, ui.W - 30), y - 9, 'close', onClose, { sound: 'close' });
   return { x: x + 9, y: top, w: w - 18, h: y + h - top - 9 };
 }
 export function bar(ctx, x, y, w, v, h = 8) {

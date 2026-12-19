@@ -208,6 +208,30 @@ PROV.u2 = async (browser) => {
   }
 };
 
+// u5: krysset innanför kanten, språklistan, vänkodens tangenter, Regnrockens pris (mått från tryckytorna)
+PROV.u5 = async (browser) => {
+  for (const sz of ['s390', 's430']) {
+    const { page, ctx } = await oppna(browser, sz, MITT);
+    const pt = await page.evaluate(() => 390 / window.innerWidth * 0 + window.innerWidth / window.__gh.ui.W);   // punkter per bildpunkt
+    for (const m of ['settings', 'sprak', 'shop', 'gift']) {
+      await page.evaluate((m) => { window.__gh.G.goto('start'); window.__gh.G.menus.show(m); }, m);
+      await vanta(page, 500);
+      const W = await page.evaluate(() => window.__gh.ui.W);
+      const hs = await hits(page);
+      const ut = hs.filter((r) => r.x < 0 || r.x + r.w > W);
+      ok(!ut.length, `${sz} ${m}: inga tryckytor utanför skärmen (${ut.length})`);
+      if (m === 'sprak') { const rad = hs.filter((r) => r.sh === 27); ok(rad.every((r) => r.h * pt >= 43), `${sz}: språkraderna ${Math.round(rad[0].h * pt)} pt`); }
+      await bild(page, `u5-${sz}-${m}`);
+    }
+    await page.evaluate(() => { window.__gh.G.goto('start'); window.__gh.G.menus.show('friends'); window.__gh.G.menus._.fr.adding = true; });
+    await vanta(page, 500);
+    const k = (await hits(page)).filter((r) => r.sh === 28 && r.sw < 50 && r.sw >= 26);
+    ok(k.length >= 30 && k.every((r) => r.w * pt >= 44 && r.h * pt >= 44), `${sz}: vänkodens tangenter ${k.length} st, ${Math.round(k[0]?.w * pt)}×${Math.round(k[0]?.h * pt)} pt`);
+    await bild(page, `u5-${sz}-vankod`);
+    await ctx.close();
+  }
+};
+
 const srv = await startServer(PORT);
 const browser = await chromium.launch({ args: ['--use-angle=d3d11'] });
 const valda = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(PROV);

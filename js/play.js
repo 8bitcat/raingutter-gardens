@@ -272,7 +272,7 @@ export function makePlay(G, spec) {
       if (tapRing) { const el = time - tapRing.t0; if (el > 0.3) tapRing = null; else draw(c, 'tap_ring', bx + tapRing.x * TS - 2, by + tapRing.y * TS - 2, Math.floor(el / 0.3 * 4)); }
       if (hintRing) { const el = time - hintRing.t0, p = P.pieces[hintRing.i]; if (el > 2.4) hintRing = null; else draw(c, 'hint_ring', bx + p.x * TS - 2, by + p.y * TS - 2, Math.floor(time * 6)) || (c.strokeStyle = C.sun, c.strokeRect(bx + p.x * TS - 1.5, by + p.y * TS - 1.5, 19, 19)); }
       // Wren på taket
-      const wx = Math.max(10, bx - 12), wy = Lo.roofY + 3;
+      const wx = Math.max(16, bx - 12), wy = Lo.roofY + 3;   // en bit in från skärmkanten (rapporten u5)
       const wm = phase === 'bloom' ? 'cheer' : phase === 'rain' ? 'umbrella' : 'idle';
       skugga(c, wx, wy - 1, 6, 2);
       drawFoot(c, 'wren', wx, wy, animFrame('wren', wm, time));
