@@ -14,3 +14,4 @@ app/ios/App/build/
 *.log
 __pycache__/
 app/store/*.mp4
+work/
