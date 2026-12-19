@@ -108,3 +108,6 @@
 - 19 dec: självuppdatering 1.0.6 med rapportens u1–u5, m1–m7, a1–a2. **Valt:** taket ritas i skala S+1 bara i
   spelscenen (menyerna behåller S, tryckytorna räknas om i ui.xf). Dagens skur låses till tak 5 i stället för ett
   lätt dagens tak (billigast och inga nya banor). Vänkodens tangenter sex i bredd. Prov: `node tools/rapport-prov.mjs`.
+- 19 dec: självuppdatering 1.0.7 med rapportens p3–p5 och a3–a6. **Valt:** butik_oppnad:<plats>, erbjudande_visat:<köp>_<plats>,
+  kop:<köp>. Regnrocken i «Tipsen är slut» från tak 6 (förlustrutan oförändrad, tak 10). Stormkvarterets provtak = storm:0,
+  erbjuds en gång efter tre stjärnor i Luckhusen (från tak 5 där). Wren har inget ledset läge: hon använder «turn» och en svettdroppe.
