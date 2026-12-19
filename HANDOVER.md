@@ -52,10 +52,14 @@
 
 ## Väntar på
 - **Apple:** granskningen av 1.1. Det är det enda som stoppar p1 och p2.
-- **Inget annat:**
-  - inga egna vakter, loopar, cron-jobb eller bakgrundsskal (det timvisa cron-jobbet är borttaget)
-  - inga köjobb (job-000270 är klart)
-  - inget på grafikkortet
+- **Väntskriptet (19 dec 19:10) gör p1 och p2 själv:** `tools/vanta-och-skicka.sh`, startat dolt via
+  `tools/vanta-och-skicka.cmd`, med loggen `vanta-och-skicka.log` i roten.
+  - Det kollar 1.1 var 30:e minut med `app/tools/vanta-lage.mjs`. Det tar hänsyn till asc-paus.json och gör ett anrop.
+  - När 1.1 är ute gör det steg 1 ovan, kollar att 1.2 har bygge 5 och skickar in. Sedan kör det asc-testflight.
+  - PPO skickas på **1.2** när 1.2 är ute (inte 1.1, som skulle avbrytas när 1.2 släpps), och startas när testet är godkänt.
+  - Står det «STOPP» i loggen ska en session ta över. Kolla med `tasklist | grep bash` att skriptet lever.
+    Stängs fönstret: starta om med `.cmd`. Skriptet hoppar över inskicket om 1.2 redan är inskickad.
+- **Inget annat:** inga köjobb och inget på grafikkortet.
 
 ## Fallgropar
 - Det fanns redan en `js/namn.js` (ordlistan för spelarnamnen). Modulen för appnamnet heter därför `js/appnamn.js`.

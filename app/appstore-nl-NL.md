@@ -52,13 +52,15 @@ Gemaakt door 8bitcat.
 
 **What's New**
 ```
-Nu in 15 talen: het spel volgt de taal van je telefoon, en je kunt die wijzigen in de instellingen.
+Raingutter Gardens heet nu Let It Rain. Dezelfde gezellige regenpuzzels, nieuwe naam.
 
-Kerstbuien: vanaf 19 december sneeuwt het 14 dagen lang op de daken. Haal elke dag een kerstcadeau op, voltooi de dagelijkse uitdaging en kweek een witte kerstroos in de kas.
+Drie nieuwe wijken: het Pomphuis, waar pompen het water door een buis omhoog brengen, de Vorstwijk, waar kachels het ijs laten smelten, en de Stoomheuvel, waar ketels de regen in stoom veranderen.
 
-Game Center: 22 prestaties en drie ranglijsten, waaronder de snelste Dagelijkse bui.
+Storm van de week: elke week één lastig dak, met een eigen ranglijst in Game Center.
 
-Deel het spel direct vanuit het spel met een vriend, plus nieuwe graphics en nieuwe muziek in de hele stad.
+Bouw je eigen dak en stuur de code naar een vriend.
+
+Wrens kledingkast: drie nieuwe regenjassen met bijpassende laarzen. De buren bestellen nu bij je kas, en de stad bloeit op met elk dak dat je redt.
 ```
 
 **Keywords**

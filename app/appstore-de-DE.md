@@ -52,13 +52,15 @@ Von 8bitcat.
 
 **What's New**
 ```
-Jetzt in 15 Sprachen: Das Spiel folgt der Sprache deines Handys, und du kannst sie in den Einstellungen ändern.
+Raingutter Gardens heißt jetzt Let It Rain. Dieselben gemütlichen Regenrätsel, neuer Name.
 
-Weihnachtsschauer: Ab dem 19. Dezember schneit es 14 Tage lang auf den Dächern. Hol dir jeden Tag ein Weihnachtsgeschenk, schaffe die Tagesaufgabe und zieh eine weiße Christrose im Gewächshaus.
+Drei neue Viertel: das Pumpenhaus, wo Pumpen das Wasser durch ein Rohr nach oben heben, das Frostviertel, wo Öfen das Eis schmelzen, und der Dampfhügel, wo Kessel den Regen in Dampf verwandeln.
 
-Game Center: 22 Erfolge und drei Bestenlisten, darunter der schnellste Tagesschauer.
+Sturm der Woche: jede Woche ein schweres Dach mit eigener Bestenliste in Game Center.
 
-Teile das Spiel direkt aus dem Spiel mit Freunden, dazu neue Grafik und neue Musik in der ganzen Stadt.
+Baue dein eigenes Dach und schicke den Code an einen Freund.
+
+Wrens Kleiderschrank: drei neue Regenmäntel mit passenden Stiefeln. Die Nachbarn bestellen jetzt aus deinem Gewächshaus, und die Stadt erblüht mit jedem Dach, das du rettest.
 ```
 
 **Keywords**

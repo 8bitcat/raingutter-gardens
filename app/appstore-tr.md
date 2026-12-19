@@ -52,13 +52,15 @@ Hesap gerekmez. Satın alımlar isteğe bağlıdır: ana oyundaki bütün çatı
 
 **What's New**
 ```
-Artık 15 dilde: oyun telefonunun dilini kullanır, istersen ayarlardan değiştirebilirsin.
+Raingutter Gardens artık Let It Rain adını taşıyor. Aynı rahatlatıcı yağmur bulmacaları, yeni bir isim.
 
-Yılbaşı Yağmurları: 19 Aralık'tan itibaren 14 gün boyunca çatılara kar yağıyor. Her gün bir yılbaşı hediyesi al, günün görevini tamamla ve serada beyaz bir Noel gülü yetiştir.
+Üç yeni mahalle: pompaların suyu bir borudan yukarı taşıdığı Pompa Evi, sobaların buzu erittiği Ayaz Mahallesi ve kazanların yağmuru buhara çevirdiği Buhar Tepesi.
 
-Game Center: 22 başarım ve en hızlı günün sağanağı dahil üç lider tablosu.
+Haftanın Fırtınası: her hafta zor bir çatı ve Game Center'da kendi sıralaması.
 
-Oyunu doğrudan oyunun içinden bir arkadaşınla paylaş, ayrıca bütün şehirde yeni görseller ve yeni müzikler.
+Kendi çatını yap ve kodunu bir arkadaşına gönder.
+
+Wren'in Gardırobu: uyumlu çizmeleriyle üç yeni yağmurluk. Komşular artık seranından sipariş veriyor ve kurtardığın her çatıyla şehir çiçek açıyor.
 ```
 
 **Keywords**

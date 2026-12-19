@@ -52,13 +52,15 @@ Créé par 8bitcat.
 
 **What's New**
 ```
-Maintenant en 15 langues : le jeu suit la langue de ton téléphone, et tu peux la changer dans les réglages.
+Raingutter Gardens s'appelle désormais Let It Rain. Les mêmes puzzles de pluie douillets, un nouveau nom.
 
-Averses de Noël : dès le 19 décembre, il neige sur les toits pendant 14 jours. Récupère un cadeau de Noël chaque jour, réussis le défi du jour et fais pousser une rose de Noël blanche dans la serre.
+Trois nouveaux quartiers : la Maison des pompes, où des pompes font monter l'eau dans un tuyau, le Quartier du Givre, où des poêles font fondre la glace, et la Colline à Vapeur, où des chaudières changent la pluie en vapeur.
 
-Game Center : 22 succès et trois classements, dont l'Averse du jour la plus rapide.
+Orage de la semaine : un toit difficile chaque semaine, avec son propre classement Game Center.
 
-Partage le jeu avec un ami directement depuis le jeu, avec de nouveaux graphismes et de la nouvelle musique dans toute la ville.
+Construis ton propre toit et envoie le code à un ami.
+
+Garde-robe de Wren : trois nouveaux imperméables avec des bottes assorties. Les voisins passent maintenant commande à ta serre, et la ville fleurit à chaque toit que tu sauves.
 ```
 
 **Keywords**

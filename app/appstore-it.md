@@ -52,13 +52,15 @@ Creato da 8bitcat.
 
 **What's New**
 ```
-Ora in 15 lingue: il gioco segue la lingua del telefono e puoi cambiarla nelle impostazioni.
+Raingutter Gardens ora si chiama Let It Rain. Gli stessi rilassanti puzzle di pioggia, con un nuovo nome.
 
-Piogge di Natale: dal 19 dicembre nevica sui tetti per 14 giorni. Ritira un regalo di Natale ogni giorno, completa la sfida del giorno e fai crescere una rosa di Natale bianca nella serra.
+Tre nuovi quartieri: la Casa delle pompe, dove le pompe sollevano l'acqua lungo un tubo, il Quartiere del Gelo, dove le stufe sciolgono il ghiaccio, e la Collina del Vapore, dove le caldaie trasformano la pioggia in vapore.
 
-Game Center: 22 obiettivi e tre classifiche, tra cui la Pioggia del giorno più veloce.
+Tempesta della settimana: un tetto difficile ogni settimana, con la sua classifica in Game Center.
 
-Condividi il gioco con un amico direttamente dal gioco, con nuova grafica e nuova musica in tutta la città.
+Costruisci il tuo tetto e invia il codice a un amico.
+
+Guardaroba di Wren: tre nuovi impermeabili con stivali abbinati. Ora i vicini ordinano dalla tua serra, e la città fiorisce a ogni tetto che salvi.
 ```
 
 **Keywords**

@@ -52,13 +52,15 @@ Creado por 8bitcat.
 
 **What's New**
 ```
-Ahora en 15 idiomas: el juego sigue el idioma de tu teléfono y puedes cambiarlo en los ajustes.
+Raingutter Gardens ahora se llama Let It Rain. Los mismos puzles de lluvia acogedores, con nuevo nombre.
 
-Lluvias de Navidad: desde el 19 de diciembre nieva en los tejados durante 14 días. Recoge un regalo de Navidad cada día, supera el reto diario y cultiva una rosa de Navidad blanca en el invernadero.
+Tres barrios nuevos: la Casa de bombas, donde las bombas suben el agua por una tubería; el Barrio Escarcha, donde las estufas derriten el hielo, y la Colina del Vapor, donde las calderas convierten la lluvia en vapor.
 
-Game Center: 22 logros y tres clasificaciones, incluido el Chaparrón diario más rápido.
+Tormenta de la semana: un tejado difícil cada semana, con su propia clasificación en Game Center.
 
-Comparte el juego con un amigo desde el propio juego, con gráficos y música nuevos por toda la ciudad.
+Construye tu propio tejado y envía el código a un amigo.
+
+Armario de Wren: tres impermeables nuevos con botas a juego. Los vecinos ahora hacen pedidos a tu invernadero, y la ciudad florece con cada tejado que salvas.
 ```
 
 **Keywords**

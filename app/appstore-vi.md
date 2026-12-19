@@ -52,13 +52,15 @@ Thực hiện bởi 8bitcat.
 
 **What's New**
 ```
-Nay có 15 ngôn ngữ: game theo ngôn ngữ của điện thoại, và bạn có thể đổi trong phần cài đặt.
+Raingutter Gardens nay đổi tên thành Let It Rain. Vẫn là những câu đố mưa ấm cúng, với tên mới.
 
-Mưa Lễ Hội: từ ngày 19 tháng 12, tuyết rơi trên các mái nhà trong 14 ngày. Nhận quà lễ hội mỗi ngày, hoàn thành thử thách hằng ngày và trồng một bông Hồng Noel trắng trong nhà kính.
+Ba khu phố mới: Nhà bơm, nơi máy bơm đưa nước lên qua ống, Khu Sương Giá, nơi lò sưởi làm tan băng, và Đồi Hơi Nước, nơi nồi hơi biến mưa thành hơi nước.
 
-Game Center: 22 thành tích và ba bảng xếp hạng, có cả Mưa mỗi ngày nhanh nhất.
+Bão của tuần: mỗi tuần một mái nhà khó, với bảng xếp hạng riêng trong Game Center.
 
-Chia sẻ game với bạn bè ngay trong game, cùng hình ảnh mới và nhạc mới khắp thành phố.
+Tự xây mái nhà của bạn và gửi mã cho bạn bè.
+
+Tủ đồ của Wren: ba chiếc áo mưa mới cùng đôi ủng hợp màu. Hàng xóm giờ đặt hàng từ nhà kính của bạn, và thành phố nở hoa với mỗi mái nhà bạn cứu.
 ```
 
 **Keywords**

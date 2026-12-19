@@ -52,13 +52,15 @@ Dibuat oleh 8bitcat.
 
 **What's New**
 ```
-Kini dalam 15 bahasa: game mengikuti bahasa ponselmu, dan kamu bisa menggantinya di pengaturan.
+Raingutter Gardens kini bernama Let It Rain. Teka-teki hujan yang sama santainya, dengan nama baru.
 
-Hujan Liburan: mulai 19 Desember, salju turun di atap selama 14 hari. Ambil hadiah liburan setiap hari, selesaikan tantangan harian, dan tanam Mawar Natal putih di rumah kaca.
+Tiga kampung baru: Rumah Pompa, tempat pompa mengangkat air lewat pipa, Kampung Embun Beku, tempat tungku mencairkan es, dan Bukit Uap, tempat ketel mengubah hujan menjadi uap.
 
-Game Center: 22 pencapaian dan tiga papan peringkat, termasuk Hujan Harian tercepat.
+Badai Minggu Ini: satu atap sulit setiap minggu, dengan papan peringkat sendiri di Game Center.
 
-Bagikan game ini ke teman langsung dari dalam game, plus gambar baru dan musik baru di seluruh kota.
+Bangun atapmu sendiri dan kirim kodenya ke teman.
+
+Lemari Wren: tiga jas hujan baru dengan sepatu bot yang serasi. Para tetangga kini memesan dari rumah kacamu, dan kota bermekaran di setiap atap yang kamu selamatkan.
 ```
 
 **Keywords**

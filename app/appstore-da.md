@@ -52,13 +52,15 @@ Lavet af 8bitcat.
 
 **What's New**
 ```
-Nu på 15 sprog: spillet følger telefonens sprog, og du kan skifte i indstillingerne.
+Raingutter Gardens hedder nu Let It Rain. De samme hyggelige regnpuslespil, nyt navn.
 
-Julebygerne: fra 19. december sner det på tagene i 14 dage. Hent en julegave hver dag, klar dagens udfordring og dyrk en hvid julerose i drivhuset.
+Tre nye kvarterer: Pumpehuset, hvor pumper løfter vandet op gennem et rør, Frostkvarteret, hvor brændeovne smelter isen, og Dampbakken, hvor kedler gør regnen til damp.
 
-Game Center: 22 præstationer og tre ranglister, blandt andet den hurtigste Dagens byge.
+Ugens storm: et svært tag hver uge med sin egen rangliste i Game Center.
 
-Del spillet med en ven direkte fra spillet, plus ny grafik og ny musik i hele byen.
+Byg dit eget tag, og send koden til en ven.
+
+Wrens garderobe: tre nye regnfrakker med matchende gummistøvler. Naboerne bestiller nu fra dit drivhus, og byen blomstrer for hvert tag, du redder.
 ```
 
 **Keywords**

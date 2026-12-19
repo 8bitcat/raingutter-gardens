@@ -52,13 +52,15 @@ Stworzone przez 8bitcat.
 
 **What's New**
 ```
-Teraz w 15 językach: gra używa języka telefonu, a zmienisz go w ustawieniach.
+Raingutter Gardens nazywa się teraz Let It Rain. Te same przytulne deszczowe łamigłówki, nowa nazwa.
 
-Świąteczne Opady: od 19 grudnia przez 14 dni na dachy pada śnieg. Odbieraj świąteczny prezent każdego dnia, ukończ wyzwanie dnia i wyhoduj w szklarni białą różę świąteczną.
+Trzy nowe dzielnice: Pompownia, gdzie pompy podnoszą wodę rurą, Mroźna Dzielnica, gdzie piecyki topią lód, i Parowe Wzgórze, gdzie kotły zamieniają deszcz w parę.
 
-Game Center: 22 osiągnięcia i trzy rankingi, w tym najszybsza Ulewa dnia.
+Burza tygodnia: co tydzień jeden trudny dach z własnym rankingiem w Game Center.
 
-Poleć grę znajomemu prosto z gry, a do tego nowa grafika i nowa muzyka w całym mieście.
+Zbuduj własny dach i wyślij kod znajomemu.
+
+Szafa Wren: trzy nowe płaszcze przeciwdeszczowe z pasującymi kaloszami. Sąsiedzi zamawiają teraz z twojej szklarni, a miasto rozkwita z każdym uratowanym dachem.
 ```
 
 **Keywords**

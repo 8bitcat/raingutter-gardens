@@ -52,13 +52,15 @@ Gjort av 8bitcat.
 
 **What's New**
 ```
-Nu på 15 språk: spelet följer telefonens språk, och du kan byta i inställningarna.
+Raingutter Gardens heter nu Let It Rain. Samma mysiga regnpussel, nytt namn.
 
-Julskurarna: från 19 december snöar det på taken i 14 dagar. Hämta en julgåva varje dag, klara dagens utmaning och odla en vit julros i växthuset.
+Tre nya kvarter: Pumphuset, där pumpar lyfter vattnet genom ett rör, Frostkvarteret, där kaminer smälter isen, och Ångbacken, där pannor gör regnet till ånga.
 
-Game Center: 22 prestationer och tre topplistor, bland annat snabbaste tiden på dagens skur.
+Veckans storm: ett svårt tak varje vecka, med en egen topplista i Game Center.
 
-Dela spelet med en vän direkt från spelet, och nya bilder och ny musik i hela staden.
+Bygg ditt eget tak och skicka koden till en vän.
+
+Wrens garderob: tre nya regnrockar med stövlar som passar. Grannarna beställer nu från ditt växthus, och staden blommar för varje tak du räddar.
 ```
 
 **Keywords**

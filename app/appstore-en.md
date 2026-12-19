@@ -52,13 +52,15 @@ Made by 8bitcat.
 
 **What's New**
 ```
-Now in 15 languages: the game follows your phone's language, and you can change it in the settings.
+Raingutter Gardens is now Let It Rain. Same cozy rain puzzles, new name.
 
-Holiday Showers: from December 19 it snows on the roofs for 14 days. Claim a holiday gift every day, finish the daily challenge and grow a white Christmas rose in the greenhouse.
+Three new districts: the Pump House, where pumps lift the water up a pipe, the Frost Quarter, where stoves melt the ice, and Steam Hill, where boilers turn the rain into steam.
 
-Game Center: 22 achievements and three leaderboards, including the fastest Daily Shower.
+Storm of the Week: one tough roof every week, with its own Game Center leaderboard.
 
-Share the game with a friend right from the game, plus new art and new music all over town.
+Build your own roof and send the code to a friend.
+
+Wren's Wardrobe: three new raincoats with matching boots. The neighbors now place orders from your greenhouse, and the town blooms with every roof you save.
 ```
 
 **Keywords**

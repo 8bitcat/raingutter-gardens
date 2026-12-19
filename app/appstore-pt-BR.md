@@ -52,13 +52,15 @@ Feito por 8bitcat.
 
 **What's New**
 ```
-Agora em 15 idiomas: o jogo segue o idioma do seu celular, e você pode mudar nos ajustes.
+Raingutter Gardens agora se chama Let It Rain. Os mesmos quebra-cabeças aconchegantes de chuva, com nome novo.
 
-Chuvas de Natal: a partir de 19 de dezembro neva nos telhados por 14 dias. Pegue um presente de Natal por dia, complete o desafio diário e cultive uma rosa-de-natal branca na estufa.
+Três bairros novos: a Casa das Bombas, onde bombas levam a água por um cano, o Bairro da Geada, onde fogareiros derretem o gelo, e a Colina do Vapor, onde caldeiras transformam a chuva em vapor.
 
-Game Center: 22 conquistas e três rankings, incluindo a Chuva do dia mais rápida.
+Tempestade da semana: um telhado difícil toda semana, com seu próprio ranking no Game Center.
 
-Compartilhe o jogo com um amigo direto do jogo, com nova arte e nova música por toda a cidade.
+Construa seu próprio telhado e envie o código para um amigo.
+
+Guarda-roupa da Wren: três capas de chuva novas com botas combinando. Os vizinhos agora fazem pedidos à sua estufa, e a cidade floresce a cada telhado que você salva.
 ```
 
 **Keywords**
