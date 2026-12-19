@@ -218,6 +218,8 @@ export const TX = {
   "Gåva": "Cadeau",
   "Butik": "Winkel",
   "Meny": "Menu",
+  "Klara {0} tak till, så öppnas dagens skur.": "Los nog {0} daken op om de dagbui te openen.",
+  "Öppnas efter tak {0} ({1}/{0})": "Opent na dak {0} ({1}/{0})",
 };
 export const ADJ = ["Blije", "Zonnige", "Slaperige", "IJverige", "Dappere", "Wijze", "Brutale", "Lieve", "Vrolijke", "Kalme", "Nieuwsgierige", "Trotse", "Zachte", "Snelle", "Verlegen", "Gelukkige"];
 export const VAXT = ["Zonnebloem", "Varen", "Paddenstoel", "Waterlelie", "Orchidee", "Cactus", "Tulp"];

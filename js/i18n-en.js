@@ -229,4 +229,6 @@ export const EN = {
   "Gåva": "Gift",
   "Butik": "Shop",
   "Meny": "Menu",
+  "Klara {0} tak till, så öppnas dagens skur.": "Solve {0} more roofs to open the daily shower.",
+  "Öppnas efter tak {0} ({1}/{0})": "Opens after roof {0} ({1}/{0})",
 };

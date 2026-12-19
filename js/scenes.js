@@ -3,7 +3,8 @@ import { ui, C, text, tw, nine, button, roundButton, bar, icon, fit, para } from
 import { assets, draw, spr } from './assets.js';
 import { play, music } from './sound.js';
 import { t } from './i18n.js';
-import { save, persist, KVARTER, levelCount, levelStars, levelOpen, roomStars, roomSolved, totalStars, nextLevel, dailyDone, dayNo } from './state.js';
+import { save, persist, KVARTER, levelCount, levelStars, levelOpen, roomStars, roomSolved, totalStars, totalSolved, nextLevel, dailyDone, dayNo } from './state.js';
+const DAGENS_EFTER = 5;
 import { giftReady, streakNow, gv } from './gavor.js';
 import { pendingItems } from './house.js';
 import { roomOwned } from './kop.js';
@@ -40,7 +41,10 @@ export function makeStart(G) {
       // Julskurarna i den tomma himlen under logotypen, inte tätt över Spela (rapporten u2)
       if (jul || eventSoon()) { const left = daysLeft(), ey = Math.min(by - 30, (lg ? ly + lg.h : ly + 40) + 26); button(c, bx + 10, ey, bw - 20, 26, t('Julskurarna'), () => G.menus.show('event'), { color: 'terra', icon: 'snow', font: 'med', sub: jul ? (left === 1 ? t('sista dagen') : t('{0} dagar kvar', left)) : t('Börjar {0}', datumText(handelse().start)), dot: jul ? eventSomething() || !eventSeen() : !eventSeen(), sound: 'open' }); }
       const dd = dailyDone();
-      button(c, bx, by + 36, bw, 26, t('Dagens skur'), () => G.goto('play', { daily: dayNo() }), { color: dd ? 'cream' : 'blue', icon: dd ? 'check' : 'calendar', font: 'med', dot: !dd });
+      // dagens skur öppnas efter tak 5 (rapporten m5: nya spelare hamnade på svåra tak med blad och luckor dag 1)
+      const tl = totalSolved(), las = tl < DAGENS_EFTER && !dd;
+      if (las) button(c, bx, by + 36, bw, 26, t('Dagens skur'), () => { play('fel'); G.flash = { s: t('Klara {0} tak till, så öppnas dagens skur.', DAGENS_EFTER - tl), life: 2 }; }, { color: 'cream', icon: 's_lock', font: 'med', sub: t('Öppnas efter tak {0} ({1}/{0})', DAGENS_EFTER, tl), sound: false });
+      else button(c, bx, by + 36, bw, 26, t('Dagens skur'), () => G.goto('play', { daily: dayNo() }), { color: dd ? 'cream' : 'blue', icon: dd ? 'check' : 'calendar', font: 'med', dot: !dd });
       // text under de runda knapparna (rapporten u2: sex knappar utan text, kartan och växthuset såg likadana ut)
       const icons = [['city', () => G.goto('map'), false, 'Karta'], ['home', () => G.goto('house'), pendingItems() > 0, 'Växthus'], ['gift', () => G.menus.show('gift'), giftReady(), 'Gåva'], ['shop', () => G.menus.show('shop'), false, 'Butik'], ['friends', () => G.menus.show('friends'), false, 'Vänner'], ['gear', () => G.menus.show('settings'), false, 'Meny']];
       const gap = Math.min(8, Math.floor((W - 8 - icons.length * 24) / (icons.length - 1))), tot = icons.length * 24 + (icons.length - 1) * gap, ix = (W - tot) >> 1, iy = by + 70;

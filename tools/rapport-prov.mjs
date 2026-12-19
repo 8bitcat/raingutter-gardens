@@ -232,6 +232,18 @@ PROV.u5 = async (browser) => {
   }
 };
 
+// m5: dagens skur är låst för nya spelare tills tak 5
+PROV.m5 = async (browser) => {
+  const { page, ctx } = await oppna(browser, 's390', null);
+  await page.evaluate(() => window.__gh.G.goto('start'));
+  await vanta(page, 500);
+  await bild(page, 'm5-ny');
+  const r = (await hits(page)).filter((h) => h.sw > 120 && h.sh < 32).sort((a, b) => b.y - a.y)[0];
+  await tryck(page, r.x + r.w / 2, r.y + r.h / 2);
+  const sc5 = await scen(page); ok(sc5.scene === 'start', `ny spelare: dagens skur öppnas inte (${sc5.scene}, ${JSON.stringify(r)})`);
+  await ctx.close();
+};
+
 const srv = await startServer(PORT);
 const browser = await chromium.launch({ args: ['--use-angle=d3d11'] });
 const valda = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(PROV);

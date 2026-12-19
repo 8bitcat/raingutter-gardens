@@ -218,6 +218,8 @@ export const TX = {
   "Gåva": "Gave",
   "Butik": "Butik",
   "Meny": "Menu",
+  "Klara {0} tak till, så öppnas dagens skur.": "Klar {0} tage mere, så åbner dagens byge.",
+  "Öppnas efter tak {0} ({1}/{0})": "Åbner efter tag {0} ({1}/{0})",
 };
 export const ADJ = ["Glade", "Solrige", "Søvnige", "Flittige", "Modige", "Kloge", "Frække", "Søde", "Friske", "Rolige", "Nysgerrige", "Stolte", "Blide", "Kvikke", "Generte", "Heldige"];
 export const VAXT = ["Solsikke", "Bregne", "Fluesvamp", "Åkande", "Orkidé", "Kaktus", "Tulipan"];

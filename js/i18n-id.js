@@ -218,6 +218,8 @@ export const TX = {
   "Gåva": "Hadiah",
   "Butik": "Toko",
   "Meny": "Menu",
+  "Klara {0} tak till, så öppnas dagens skur.": "Selesaikan {0} atap lagi untuk membuka hujan harian.",
+  "Öppnas efter tak {0} ({1}/{0})": "Buka setelah atap {0} ({1}/{0})",
 };
 export const ADJ = ['Ceria', 'Cerah', 'Mengantuk', 'Rajin', 'Berani', 'Bijak', 'Usil', 'Baik', 'Lincah', 'Tenang', 'Penasaran', 'Bangga', 'Lembut', 'Gesit', 'Pemalu', 'Beruntung'];
 export const VAXT = ['Bunga Matahari', 'Pakis', 'Jamur', 'Teratai', 'Anggrek', 'Kaktus', 'Tulip'];

@@ -218,6 +218,8 @@ export const TX = {
   "Gåva": "Quà",
   "Butik": "Cửa hàng",
   "Meny": "Menu",
+  "Klara {0} tak till, så öppnas dagens skur.": "Giải thêm {0} mái nhà để mở cơn mưa hôm nay.",
+  "Öppnas efter tak {0} ({1}/{0})": "Mở sau mái {0} ({1}/{0})",
 };
 export const ADJ = ["Vui Vẻ", "Rạng Rỡ", "Buồn Ngủ", "Chăm Chỉ", "Dũng Cảm", "Thông Thái", "Tinh Nghịch", "Tốt Bụng", "Tươi Tắn", "Điềm Tĩnh", "Tò Mò", "Tự Hào", "Hiền Lành", "Nhanh Nhẹn", "Nhút Nhát", "May Mắn"];
 export const VAXT = ["Hoa Hướng Dương", "Dương Xỉ", "Cây Nấm", "Hoa Súng", "Hoa Lan", "Xương Rồng", "Hoa Tulip"];
