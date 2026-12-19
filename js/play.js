@@ -273,9 +273,12 @@ export function makePlay(G, spec) {
       if (hintRing) { const el = time - hintRing.t0, p = P.pieces[hintRing.i]; if (el > 2.4) hintRing = null; else draw(c, 'hint_ring', bx + p.x * TS - 2, by + p.y * TS - 2, Math.floor(time * 6)) || (c.strokeStyle = C.sun, c.strokeRect(bx + p.x * TS - 1.5, by + p.y * TS - 1.5, 19, 19)); }
       // Wren på taket
       const wx = Math.max(16, bx - 12), wy = Lo.roofY + 3;   // en bit in från skärmkanten (rapporten u5)
-      const wm = phase === 'bloom' ? 'cheer' : phase === 'rain' ? 'umbrella' : 'idle';
+      // när skuren misslyckas tittar Wren sig omkring, med en svettdroppe (rapporten a5)
+      const sad = (phase === 'fail' || phase === 'failed') && time - phaseT < 2.2;
+      const wm = phase === 'bloom' ? 'cheer' : phase === 'rain' ? 'umbrella' : sad ? 'turn' : 'idle';
       skugga(c, wx, wy - 1, 6, 2);
       drawFoot(c, 'wren', wx, wy, animFrame('wren', wm, time));
+      if (sad) { const sy = wy - 34 + Math.round((time - phaseT) * 6) % 4; c.fillStyle = C.ink; c.fillRect(wx + 7, sy, 3, 4); c.fillRect(wx + 8, sy - 1, 1, 1); c.fillStyle = '#6cc4e4'; c.fillRect(wx + 8, sy + 1, 1, 2); }
       // regnet över allt
       // (före skuren bara ett tunt duggregn, så att det syns att knappen släpper det riktiga regnet)
       const rn = spr('rain_fx');

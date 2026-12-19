@@ -65,7 +65,7 @@ export function unlockSpecies(sid) {
 
 export function makeHouse(G) {
   let time = 0, toast = null;
-  const fx = [];                       // frön som flyger upp vid skörd
+  const fx = [], puff = [];            // frön som flyger upp vid skörd, jordpuff vid plantering
   const wren = { x: 60, dir: 1, mode: 'walk', t0: 0 };
   const say = (s) => { toast = { s, life: 2.6 }; };
   if (!save.sel || !save.unlocked.includes(save.sel)) save.sel = 'sunflower';
@@ -128,7 +128,9 @@ export function makeHouse(G) {
           if (!q) {
             const s = SP[save.sel];
             if (save.seeds < s.cost) { play('fel'); say(t('Du behöver {0} frön. Klara fler tak!', s.cost)); return; }
-            plant(i, save.sel); play('plant'); tutDone('plant'); say(t('{0} planterad. Klar om {1}.', t(s.name), fmtLeft(s.min * MIN / speed())));
+            plant(i, save.sel); play('plant'); tutDone('plant');
+            // jordpuff när lådan planteras (rapporten a6)
+            for (let k = 0; k < 8; k++) puff.push({ x: fx0, y: py + 4, vx: Math.cos(k * 0.785) * 26, vy: Math.sin(k * 0.785) * 14 - 10, life: 0.45 }); say(t('{0} planterad. Klar om {1}.', t(s.name), fmtLeft(s.min * MIN / speed())));
             G.st8Once?.('forsta_plantering');
             if (!freePlots() && !owns('floor') && !save.offered.floor && save.wins >= 10) { save.offered.floor = 1; persist(); G.st8Once?.('erbjudande_visat:floor_vaxthus'); G.menus.show('shop', 'floor'); }
           } else if (ripe(q)) {
@@ -148,6 +150,8 @@ export function makeHouse(G) {
         else if (time - wren.t0 > 3) { wren.mode = 'walk'; wren.t0 = time; }
         drawFoot(c, 'wren', ox + Math.round(wren.x), top1 + h1 - 8, animFrameSafe('wren', wren.mode, time - wren.t0), wren.dir < 0);
       }
+      for (const f of puff) { f.life -= dt; f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 40 * dt; if (f.life > 0) { c.fillStyle = f.life > 0.2 ? '#a46a3a' : '#7c4a2a'; c.fillRect(Math.round(f.x), Math.round(f.y), 2, 2); } }
+      for (let i = puff.length - 1; i >= 0; i--) if (puff[i].life <= 0) puff.splice(i, 1);
       // flygande frön
       for (const f of fx) { f.life -= dt; f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 160 * dt; if (f.life > 0) draw(c, 'seed_fx', f.x, f.y, Math.floor(time * 10)) || (c.fillStyle = C.sun, c.fillRect(f.x, f.y, 2, 2)); }
       for (let i = fx.length - 1; i >= 0; i--) if (fx[i].life <= 0) fx.splice(i, 1);

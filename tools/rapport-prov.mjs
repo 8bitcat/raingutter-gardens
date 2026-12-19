@@ -71,7 +71,7 @@ const PROV = {
       await vanta(page, 4500);
       const sc = await scen(page);
       ok(sc.menu === 'win', `${sz}: Taket räddat! (${sc.menu})`);
-      ok(S.hs > 0 || sz === 'x', `${sz}: scenen ritas i större skala (grund S=${S.base}, scenens ytor ${S.hs})`);
+      ok(S.hs > 0 || sz === 'se' /* provet lägger på en notch som SE saknar */, `${sz}: scenen ritas i större skala (grund S=${S.base}, scenens ytor ${S.hs})`);
       await bild(page, `u1-${sz}-3`);
       await ctx.close();
     }
@@ -297,6 +297,40 @@ PROV.p5 = async (browser) => {
   const sp = await page.evaluate(() => window.__gh.G.scene?.spec);
   ok(sp?.room === 'storm' && sp.index === 0, `Prova gratis startar Stormkvarterets första tak (${JSON.stringify(sp)})`);
   await bild(page, 'p5-storm');
+  await ctx.close();
+};
+
+// a3–a6: bilder mitt i rörelserna (pausad klocka i sidan: requestAnimationFrame körs, så korta väntor)
+PROV.anim = async (browser) => {
+  const sv = JSON.parse(JSON.stringify(MITT)); sv.plots = [];
+  const { page, ctx } = await oppna(browser, 's390', sv);
+  // gåvan: ta emot och fånga vändningen och fröna
+  await page.evaluate(() => { localStorage.removeItem('raingutter.gavor'); window.__gh.G.goto('start'); });
+  await vanta(page, 500);
+  await page.evaluate(() => window.__gh.G.menus.show('gift'));
+  await vanta(page, 80); await bild(page, 'a3-ruta-glider');
+  await vanta(page, 400);
+  { const r = (await hits(page)).filter((h) => h.sh === 28 && h.sw > 120).pop(); const [sx, sy] = await page.evaluate(([x, y]) => { const ui = window.__gh.ui, d = window.devicePixelRatio, cw = Math.round(window.innerWidth * d), OX = Math.floor((cw - ui.W * ui.S) / 2); return [(x * ui.S + OX) / d, (y * ui.S) / d]; }, [r.x + r.w / 2, r.y + r.h / 2]); await page.touchscreen.tap(sx, sy); }
+  await vanta(page, 60); await bild(page, 'a6-gava-1');
+  await vanta(page, 250); await bild(page, 'a4-fron-1');
+  await vanta(page, 900);
+  // kartan: byt kvarter
+  await page.evaluate(() => { window.__gh.G.menus.hide(); window.__gh.G.goto('map', 'k1'); });
+  await vanta(page, 400);
+  await page.evaluate(() => window.__gh.G.scene.swipe?.(-1));
+  await vanta(page, 70); await bild(page, 'a3-karta');
+  // växthuset: plantera
+  await page.evaluate(() => { const s = window.__gh.save; s.tut.vaxthus = 1; window.__gh.G.goto('house'); });
+  await vanta(page, 500);
+  const l = (await hits(page)).filter((r) => r.sh === 52)[0];
+  { const [sx, sy] = await page.evaluate(([x, y]) => { const ui = window.__gh.ui, d = window.devicePixelRatio, cw = Math.round(window.innerWidth * d), OX = Math.floor((cw - ui.W * ui.S) / 2); return [(x * ui.S + OX) / d, (y * ui.S) / d]; }, [l.x + l.w / 2, l.y + l.h / 2 + 10]); await page.touchscreen.tap(sx, sy); }
+  await vanta(page, 90); await bild(page, 'a6-puff');
+  // misslyckad skur: Wren
+  await page.evaluate(() => window.__gh.G.goto('play', { room: 'k1', index: 3 }));
+  await vanta(page, 500);
+  await tryckHit(page, 'r.sh === 28 && r.sw > 100', 'Släpp regnet');
+  for (let i = 0; i < 120; i++) { const p = (await test(page)).phase; if (p === 'fail') break; await vanta(page, 100); }
+  await vanta(page, 300); await bild(page, 'a5-wren');
   await ctx.close();
 };
 

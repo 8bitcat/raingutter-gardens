@@ -169,7 +169,7 @@ export const ui = {
   clip(ctx, x, y, w, h) { ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); clipStack.push([x, y, w, h]); },
   unclip(ctx) { ctx.restore(); clipStack.pop(); },
 };
-function xfR(x, y, w, h, f, opt) { const { k, dx } = ui.xf; return { x: x * k + dx, y: y * k, w: w * k, h: h * k, f, opt, src: { x, y, w, h } }; }
+function xfR(x, y, w, h, f, opt) { const { k, dx, dy = 0 } = ui.xf; return { x: x * k + dx, y: y * k + dy, w: w * k, h: h * k, f, opt, src: { x, y, w, h } }; }
 const isDownAt = (x, y, w, h) => { const d = down?.src || down; return !!(d && d.x === x && d.y === y && d.w === w && d.h === h); };
 
 // ---------- knappar ----------
@@ -233,5 +233,5 @@ export function stars(ctx, x, y, n, big = false) {
   const sz = big ? 24 : 16;
   for (let i = 0; i < 3; i++) icon(ctx, (big ? 'star_big' : 'star') + (i < n ? '' : '_empty'), x + i * (sz + 1), y);
 }
-export const dim = (ctx, a = 0.5) => { ctx.fillStyle = `rgba(42,28,30,${a})`; ctx.fillRect(0, 0, ui.W, ui.H); };
+export const dim = (ctx, a = 0.5) => { ctx.fillStyle = `rgba(42,28,30,${a})`; ctx.fillRect(0, -40, ui.W, ui.H + 80); };   // lite utanför: rutan kan glida (menus.js)
 export const fmtTime = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;

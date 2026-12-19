@@ -3,7 +3,7 @@
 // På breda skärmar (dator, liggande) ritas spelet i en mittkolumn.
 // Scenerna: start → stadskartan → taket (pusslet), och växthuset. Ovanpå ligger rutorna i menus.js.
 import { ui, C, text, tw, nine } from './ui.js';
-import { loadAssets } from './assets.js';
+import { loadAssets, draw } from './assets.js';
 import { unlockAudio, play, loop } from './sound.js';
 import { t, LANG } from './i18n.js';
 import { save, persist, KVARTER, levelCount, levelStars, levelOpen, nextLevel, dayNo, totalStars, totalSolved, roomSolved } from './state.js';
@@ -90,6 +90,8 @@ const G = {
   // statistikhändelser som bara ska räknas en gång per installation
   st8Once(h) { const f = (save.sent ||= {}); if (f[h]) return; f[h] = 1; persist(); st8(h); },
   goto(name, arg) {
+    if (G.sceneName) G.fadeT = 0.2;   // scenbytet tonas in från mörkt (rapporten a3)
+    G.seedChip = null;
     if (G.menus?.open !== 'reward') G.menus?.hide();   // en belöningsruta (nytt rum, köp) följer med till nästa scen
     G.sceneName = name;
     if (name === 'play') G.scene = makePlay(G, arg);
@@ -110,6 +112,12 @@ const G = {
     return G.nextSpec();
   },
   pendingItems,
+  // frön som flyger i en båge (rapporten a4). add > 0: räknaren på startskärmen räknar upp medan de landar
+  flyers: [],
+  fly(x0, y0, x1, y1, n, add = 0) {
+    if (add) G.seedShow = (G.seedShow ?? save.seeds - add);
+    for (let i = 0; i < n; i++) G.flyers.push({ x0: x0 + (i - n / 2) * 3, y0, x1, y1, t: -i * 0.07, add: add / n });
+  },
   onWin(r) {
     eventWin();   // dagens utmaning i Julskurarna (räknar bara medan händelsen pågår)
     gcKolla(); if (r.daily) gcDagens(r.secs, r.stars);
@@ -191,12 +199,22 @@ function frame(now) {
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, ui.W, ui.H); ctx.clip();
   if (!SP) G.scene?.draw(ctx, dt);
   G.menus.draw(ctx, dt);
+  // flygande frön
+  for (const f of G.flyers) {
+    f.t += dt; if (f.t < 0) continue;
+    const q = Math.min(1, f.t / 0.6), x = f.x0 + (f.x1 - f.x0) * q, y = f.y0 + (f.y1 - f.y0) * q - Math.sin(q * Math.PI) * 30;
+    draw(ctx, 'seed_fx', Math.round(x) - 2, Math.round(y) - 2, Math.floor(f.t * 10)) || (ctx.fillStyle = C.sun, ctx.fillRect(Math.round(x), Math.round(y), 3, 3));
+    if (q >= 1 && !f.done) { f.done = 1; if (f.add && G.seedShow !== undefined) G.seedShow += f.add; play('drop'); }
+  }
+  G.flyers = G.flyers.filter((f) => !f.done);
+  if (!G.flyers.length && G.seedShow !== undefined) G.seedShow = undefined;
   if (G.flash) {
     G.flash.life -= dt;
     if (G.flash.life <= 0) G.flash = null;
     else { const w0 = tw(G.flash.s) + 16; nine(ctx, 'panel_dark', (ui.W - w0) >> 1, ui.H - ui.safeB - 26, w0, 17); text(ctx, G.flash.s, ui.W >> 1, ui.H - ui.safeB - 21, { align: 'center', color: C.cream }); }
   }
   ctx.restore();
+  if (G.fadeT > 0) { G.fadeT -= dt; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(30,20,22,${Math.max(0, G.fadeT / 0.2) * 0.85})`; ctx.fillRect(0, 0, canvas.width, canvas.height); }
   // stadens småljud: en droppe då och då
   ambT -= dt; if (ambT <= 0) { ambT = 9 + Math.random() * 14; play('drip'); }
   requestAnimationFrame(frame);

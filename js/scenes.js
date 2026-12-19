@@ -56,8 +56,9 @@ export function makeStart(G) {
       { const ss = sN === 1 ? t('1 dag i rad') : t('{0} dagar i rad', sN), w = tw(ss, 'small') + 22; nine(c, 'panel_glass', 4, cy, w, 20, (cc, X, Y, W2, H2) => { cc.fillStyle = 'rgba(220,236,240,0.7)'; cc.fillRect(X, Y, W2, H2); }); flame(c, 9, cy + 4, sN > 0); text(c, ss, 21, cy + 8, { font: 'small', color: C.ink }); ui.hit(4, cy, w, 20, () => G.menus.show('gift'), { sound: 'open' }); }
       const st = String(totalStars()), sw = tw(st) + 30;
       chip(W - sw - 4, sw, 'star', st, () => G.goto('map'));
-      const sd = String(save.seeds), sdw = tw(sd) + 30;
+      const sd = String(Math.round(G.seedShow ?? save.seeds)), sdw = tw(String(save.seeds)) + 30;
       chip(W - sw - sdw - 8, sdw, 'seed', sd, () => G.goto('house'));
+      G.seedChip = [W - sw - sdw - 8 + 9, cy + 8];   // hit flyger fröna (G.fly)
       text(c, 'v' + VERSION, W - 3, H - ui.safeB - 7, { font: 'small', align: 'right', color: 'rgba(42,28,30,0.55)' });
     },
   };
@@ -81,7 +82,8 @@ export function makeMap(G, startKv = null) {
   let time = 0;
   let ri = Math.max(0, KVARTER.findIndex((r) => r.id === (startKv || save.lastKv || G.nextSpec()?.room || 'k1')));
   music('meny');
-  const go = (d) => { ri = Math.max(0, Math.min(KVARTER.length - 1, ri + d)); save.lastKv = KVARTER[ri].id; persist(); };
+  let slide = null;   // kvarteret glider in från sidan (rapporten a3)
+  const go = (d) => { const r0 = ri; ri = Math.max(0, Math.min(KVARTER.length - 1, ri + d)); if (ri !== r0) slide = { d: Math.sign(d), t0: time }; save.lastKv = KVARTER[ri].id; persist(); };
   return {
     name: 'map',
     draw(c, dt) {
@@ -92,7 +94,8 @@ export function makeMap(G, startKv = null) {
       // kvarterets skylt
       const pw = Math.min(W - 12, 220), px = (W - pw) >> 1, py = y0 + 28;
       const mapTop = py + 52, mp = spr('map_' + kv.id), mw = mp?.w || 264, mh = mp?.h || 360;
-      const avail = H - ui.safeB - mapTop - 4, sc = 1, mx = Math.round((W - mw) / 2), my = mapTop + Math.max(0, Math.floor((avail - mh) / 2));
+      const sq = slide ? Math.min(1, (time - slide.t0) / 0.22) : 1, sOff = sq < 1 ? Math.round((1 - (1 - (1 - sq) ** 3)) * slide.d * 70) : 0;
+      const avail = H - ui.safeB - mapTop - 4, sc = 1, mx = Math.round((W - mw) / 2) + sOff, my = mapTop + Math.max(0, Math.floor((avail - mh) / 2));
       if (mp) draw(c, 'map_' + kv.id, mx, my); else { c.fillStyle = '#4e6e86'; c.fillRect(mx, my, mw, mh); }
       if (kv.id === 'storm' && Math.floor(time * 0.7) % 7 === 0) draw(c, 'lightning', mx + 180, my + 10, Math.floor(time * 10) % 3);
       // noderna
