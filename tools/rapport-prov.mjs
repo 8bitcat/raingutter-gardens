@@ -98,7 +98,7 @@ PROV.m1 = async (browser) => {
 };
 
 // spelare som kommit en bit (guiden klar), för prov på senare tak
-const MITT = { v: 1, stars: { 'k1:0': 3, 'k1:1': 3 }, tries: {}, hints: 3, seeds: 120, plots: [], unlocked: ['sunflower'], daily: {}, days: [], tut: { guide: 1, regn: 8, leafL: 1, hatch: 1, spout: 1, can: 1 }, wins: 2, cur: null, offered: {}, sent: {} };
+const MITT = { v: 1, stars: { k1: [3, 3] }, tries: {}, hints: 3, seeds: 120, plots: [], unlocked: ['sunflower'], daily: {}, days: [], tut: { guide: 1, regn: 8, leafL: 1, hatch: 1, spout: 1, can: 1 }, wins: 2, cur: null, offered: {}, sent: {} };
 // a1 + a2 + m7: molnet efter vinsten, dropparna i blomningen, låst bit efter tipset
 PROV.a1 = async (browser) => {
   const { page, ctx } = await oppna(browser, 's390', MITT);
@@ -241,6 +241,22 @@ PROV.m5 = async (browser) => {
   const r = (await hits(page)).filter((h) => h.sw > 120 && h.sh < 32).sort((a, b) => b.y - a.y)[0];
   await tryck(page, r.x + r.w / 2, r.y + r.h / 2);
   const sc5 = await scen(page); ok(sc5.scene === 'start', `ny spelare: dagens skur öppnas inte (${sc5.scene}, ${JSON.stringify(r)})`);
+  await ctx.close();
+};
+
+// p3: var butiken öppnas och vilka erbjudanden som syns
+PROV.p3 = async (browser) => {
+  const sv = JSON.parse(JSON.stringify(MITT)); sv.stars = { k1: Array(12).fill(3) };
+  const { page, ctx } = await oppna(browser, 's390', sv);
+  await page.evaluate(() => { window.__st8 = []; window.stats8 = { h: (n) => window.__st8.push(n), start() {} }; });
+  const tl = await page.evaluate(() => { const g = window.__gh; return g.G.menus && (window.__ts = 1); });
+  await page.evaluate(() => { window.__gh.G.goto('play', { room: 'k1', index: 3 }); window.__gh.G.menus.show('lose', { tries: 4, key: 'k1:3', pots: [1], need: [6], kinds: ['rose'], spec: { room: 'k1', index: 3 } }); });
+  await vanta(page, 500);
+  await bild(page, 'p3-forlust');
+  await tryckHit(page, 'r.sh === 28 && r.sw === 54', 'Regnrockens pris');
+  await vanta(page, 300);
+  const st = await page.evaluate(() => window.__st8);
+  ok(st.some((n) => n.startsWith('erbjudande_visat:raincoat')) && st.includes('butik_oppnad:forlust'), `händelser: ${st.join(', ')}`);
   await ctx.close();
 };
 

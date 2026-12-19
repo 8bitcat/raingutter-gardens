@@ -130,7 +130,7 @@ export function makeHouse(G) {
             if (save.seeds < s.cost) { play('fel'); say(t('Du behöver {0} frön. Klara fler tak!', s.cost)); return; }
             plant(i, save.sel); play('plant'); tutDone('plant'); say(t('{0} planterad. Klar om {1}.', t(s.name), fmtLeft(s.min * MIN / speed())));
             G.st8Once?.('forsta_plantering');
-            if (!freePlots() && !owns('floor') && !save.offered.floor && save.wins >= 10) { save.offered.floor = 1; persist(); G.menus.show('shop', 'floor'); }
+            if (!freePlots() && !owns('floor') && !save.offered.floor && save.wins >= 10) { save.offered.floor = 1; persist(); G.st8Once?.('erbjudande_visat:floor_vaxthus'); G.menus.show('shop', 'floor'); }
           } else if (ripe(q)) {
             const h = harvest(i); play('harvest');
             for (let k = 0; k < 6; k++) fx.push({ x: fx0, y: py - 10, vx: (k - 2.5) * 12, vy: -50 - k * 6, life: 1 });

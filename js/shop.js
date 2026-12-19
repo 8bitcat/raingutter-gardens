@@ -33,12 +33,13 @@ export async function buy(k) {
   if (!p) return 'error';
   if (p.once && kop.own[k]) return 'owned';
   const NP = plug();
+  st8('kop_forsok:' + k);
   if (!NP) { if (TEST) { grantProduct(k); st8('kop'); return 'ok'; } return 'web'; }
   kopPagar = true;
   try {
     const tx = await NP.purchaseProduct({ productIdentifier: PFX + k, productType: 'inapp', quantity: 1, isConsumable: consumable(k) });
     if (!book(tx) && !tx?.transactionId) grantProduct(k);
-    st8('kop');
+    st8('kop'); st8('kop:' + k);   // vilket köp (rapporten p3)
     return 'ok';
   } catch (e) {
     const m = String(e?.message || e || '');

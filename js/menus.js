@@ -28,7 +28,9 @@ export function makeMenus(G) {
   const queue = [];
   const M = {
     get open() { return cur; },
-    show(name, a = null) { if (cur && name === 'reward') { queue.push(a); return; } if (cur === 'reward' && arg) queue.unshift(arg); /* en belöningsruta som täcks av en annan ruta visas efteråt */ cur = name; arg = a; t0 = time; msg = null; if (name !== 'win') play('open'); if (name === 'friends') refreshFriends(); if (name === 'shop') G.st8Once?.('butik_oppnad'); },
+    show(name, a = null) { if (cur && name === 'reward') { queue.push(a); return; }
+      // var butiken öppnades (rapporten p3): förra rutan eller scenen, «butik_oppnad:forlust» osv.
+      if (name === 'shop') { const pl = { lose: 'forlust', nohints: 'tips_slut', reward: 'erbjudande', win: 'vinst' }[cur] || { house: 'vaxthus', map: 'karta', play: 'tak', start: 'start' }[G.sceneName] || 'annat'; G.st8Once?.('butik_oppnad:' + pl); } if (cur === 'reward' && arg) queue.unshift(arg); /* en belöningsruta som täcks av en annan ruta visas efteråt */ cur = name; arg = a; t0 = time; msg = null; if (name !== 'win') play('open'); if (name === 'friends') refreshFriends(); if (name === 'shop') G.st8Once?.('butik_oppnad'); },
     hide() { cur = null; arg = null; if (queue.length) M.show('reward', queue.shift()); },
     reward(r) { if (cur) queue.push(r); else M.show('reward', r); },
     draw(c, dt) { time += dt; if (cur && DRAW[cur]) { ui.block(); /* tryck bredvid rutan får inte nå knapparna under */ DRAW[cur](c); } },
@@ -114,6 +116,7 @@ export function makeMenus(G) {
       let yy = p.y + 34;
       if (torra.length) { text(c, fit(torra.join(', '), p.w, 'small'), p.x + p.w / 2, yy - 2, { font: 'small', align: 'center', color: C.terra2 }); yy += 12; }
       if (offer) {
+        G.st8Once?.('erbjudande_visat:raincoat_forlust');
         nine(c, 'panel_seed', p.x, yy, p.w, 40, (cc, X, Y, W2, H2) => { cc.fillStyle = C.sun; cc.fillRect(X, Y, W2, H2); });
         icon(c, 'raincoat', p.x + 5, yy + 4);
         para(c, t('Fastnat? Regnrocken ger 10 tips och 300 frön.'), p.x + 24, yy + 5, p.w - 30, { font: 'small', color: C.ink, lh: 8 });
@@ -331,6 +334,7 @@ export function makeMenus(G) {
       const w = 180, offer = totalSolved() >= 10, h = offer ? 132 : 104, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Tipsen är slut'), close);
       icon(c, 'hint', p.x + p.w / 2 - 8, p.y);
       para(c, t('Regnliljor i växthuset och dagens gåva ger nya tips.'), p.x, p.y + 20, p.w, { align: 'center', color: C.ink });
+      if (offer) G.st8Once?.('erbjudande_visat:raincoat_tips_slut');
       if (offer) button(c, p.x + 6, p.y + p.h - 50, p.w - 12, 22, t('Regnrock: 10 tips'), () => M.show('shop', 'raincoat'), { color: 'yellow', icon: 'raincoat', font: 'med' });
       button(c, p.x + 30, p.y + p.h - 24, p.w - 60, 22, t('Till växthuset'), () => { M.hide(); G.goto('house'); }, { font: 'med', color: 'green', icon: 'home' });
     },
