@@ -133,6 +133,40 @@ const H = (page) => page.evaluate(async () => { const m = await import('./js/han
   ok(errs.length === 0, 'inga fel i konsolen (engelska)' + (errs.length ? ':\n  ' + errs.join('\n  ') : ''));
   await ctx.close();
 }
+// 4) Vårskurarna (rapporten s2): handelse.json:s lista väljer vårhändelsen när julen är slut
+{
+  const { ctx, page } = await oppna('2027-02-05T09:00:00');
+  const h = await page.evaluate(async () => { const m = await import('./js/handelse.js'); await m.hamtaHandelse(); return { id: m.handelse().id, snart: m.eventSoon(), namn: m.tema().namn }; });
+  ok(h.id === 'var27' && h.snart && h.namn === 'Vårskurarna', `5 feb: nästa händelse är Vårskurarna (${JSON.stringify(h)})`);
+  await page.evaluate(() => window.__rg.G.menus.show('event'));
+  await sleep(400);
+  await page.screenshot({ path: 'shots/var-1-fore-meny.png' });
+  await ctx.close();
+}
+{
+  const { ctx, page, errs } = await oppna('2027-02-20T10:00:00');
+  await page.evaluate(async () => { await (await import('./js/handelse.js')).hamtaHandelse(); });
+  await sleep(1500);
+  const h = await H(page);
+  ok(h.aktiv && h.dag === 5, `20 feb: Vårskurarna pågår (dag ${h.dag + 1})`);
+  await page.screenshot({ path: 'shots/var-2-start.png' });
+  await page.evaluate(() => { const e = window.__rg.save; e.event = { id: 'var27', gava: {}, utm: { 0: 1, 1: 1, 2: 1, 3: 1 }, n: { 5: 3 } }; });
+  const c = await page.evaluate(async () => (await import('./js/handelse.js')).claimChallenge());
+  ok(c && c.ros && (await page.evaluate(() => window.__rg.save.unlocked.includes('tulip'))), 'femte vårutmaningen låser upp tulpanen');
+  await page.evaluate(() => window.__rg.G.menus.show('event'));
+  await sleep(500);
+  await page.screenshot({ path: 'shots/var-3-meny.png' });
+  const n = await page.evaluate(async () => (await import('./js/notify.js'))._notis.plan().find((x) => x.open === 'handelse')?.body);
+  ok(/vårgåva/.test(n || ''), 'notisen i morgon gäller vårgåvan: ' + n);
+  await page.evaluate(() => { window.__rg.G.menus.hide(); window.__rg.save.seeds = 900; window.__rg.G.goto('house'); });
+  await sleep(500);
+  const hs = await page.evaluate(async () => { const m = await import('./js/house.js'); const ok1 = m.plant(0, 'tulip', Date.now() - 2 * 3600e3); m.plant(1, 'tulip', Date.now() - 1800e3); return { ok1, ids: m.shownSpecies().map((s) => s.id) }; });
+  ok(hs.ok1 && hs.ids.includes('tulip') && !hs.ids.includes('christmasrose'), 'tulpanen syns i växthuset och går att plantera: ' + hs.ids.join(','));
+  await sleep(400);
+  await page.screenshot({ path: 'shots/var-4-vaxthus.png' });
+  ok(errs.length === 0, 'inga fel i konsolen (vår)' + (errs.length ? ':\n  ' + errs.join('\n  ') : ''));
+  await ctx.close();
+}
 await browser.close(); try { srv.close?.(); } catch { /* ok */ }
 console.log(fel.length ? `\n${fel.length} FEL` : '\ninga fel');
 process.exit(fel.length ? 1 : 0);

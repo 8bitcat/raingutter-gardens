@@ -223,6 +223,17 @@ export const TX = {
   "Gillar du svåra tak?": "Zor çatıları sever misin?",
   "Stormkvarteret har 30 till. Prova det första gratis!": "Fırtına Mahallesi'nde 30 tane daha var. İlkini ücretsiz dene!",
   "Prova gratis": "Ücretsiz dene",
+  "Vårskurarna": "Bahar Yağmurları",
+  "Dagens vårgåva": "Günün bahar hediyesi",
+  "Vårskurarna börjar {0}. I {1} dagar finns en vårgåva varje dag, en utmaning om dagen och en tulpan till växthuset.": "Bahar Yağmurları {0} tarihinde başlıyor. {1} gün boyunca her gün bir hediye, günlük bir görev ve sera için bir lale var.",
+  "Vårskurarna är över. Tack för att du var med!": "Bahar Yağmurları bitti. Katıldığın için teşekkürler!",
+  "Tulpanen växer nu i ditt växthus. Den finns kvar efter våren.": "Lale artık serande büyüyor. Bahardan sonra da kalıyor.",
+  "Tulpanen växer i ditt växthus!": "Lale serande büyüyor!",
+  "Tulpanen: klara {0} utmaningar": "Lale: {0} görevi tamamla",
+  "Tulpan": "Lale",
+  "tulpaner": "lale",
+  "Dagens vårgåva väntar i Vårskurarna. Det blommar på taken!": "Günün bahar hediyesi Bahar Yağmurları'nda seni bekliyor. Çatılar çiçek açıyor!",
+  "Vårskurarna har börjat! En vårgåva varje dag och en tulpan till växthuset.": "Bahar Yağmurları başladı! Her gün bir hediye ve sera için bir lale.",
 };
 export const ADJ = ['Neşeli', 'Güneşli', 'Uykulu', 'Çalışkan', 'Cesur', 'Bilge', 'Yaramaz', 'Sevecen', 'Canlı', 'Sakin', 'Meraklı', 'Gururlu', 'Nazik', 'Hızlı', 'Utangaç', 'Şanslı'];
 export const VAXT = ['Ayçiçeği', 'Eğrelti', 'Mantar', 'Nilüfer', 'Orkide', 'Kaktüs', 'Lale'];

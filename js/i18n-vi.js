@@ -223,6 +223,17 @@ export const TX = {
   "Gillar du svåra tak?": "Bạn thích mái nhà khó?",
   "Stormkvarteret har 30 till. Prova det första gratis!": "Khu Bão còn 30 mái nữa. Chơi thử mái đầu miễn phí!",
   "Prova gratis": "Thử miễn phí",
+  "Vårskurarna": "Mưa xuân",
+  "Dagens vårgåva": "Quà xuân hôm nay",
+  "Vårskurarna börjar {0}. I {1} dagar finns en vårgåva varje dag, en utmaning om dagen och en tulpan till växthuset.": "Mưa xuân bắt đầu {0}. Trong {1} ngày, mỗi ngày có một món quà, một thử thách và một bông tulip cho nhà kính.",
+  "Vårskurarna är över. Tack för att du var med!": "Mưa xuân đã kết thúc. Cảm ơn bạn đã tham gia!",
+  "Tulpanen växer nu i ditt växthus. Den finns kvar efter våren.": "Tulip giờ mọc trong nhà kính của bạn. Nó vẫn ở lại sau mùa xuân.",
+  "Tulpanen växer i ditt växthus!": "Tulip đang mọc trong nhà kính của bạn!",
+  "Tulpanen: klara {0} utmaningar": "Tulip: hoàn thành {0} thử thách",
+  "Tulpan": "Tulip",
+  "tulpaner": "tulip",
+  "Dagens vårgåva väntar i Vårskurarna. Det blommar på taken!": "Quà xuân hôm nay đang chờ trong Mưa xuân. Các mái nhà đang nở hoa!",
+  "Vårskurarna har börjat! En vårgåva varje dag och en tulpan till växthuset.": "Mưa xuân đã bắt đầu! Mỗi ngày một món quà và một bông tulip cho nhà kính.",
 };
 export const ADJ = ["Vui Vẻ", "Rạng Rỡ", "Buồn Ngủ", "Chăm Chỉ", "Dũng Cảm", "Thông Thái", "Tinh Nghịch", "Tốt Bụng", "Tươi Tắn", "Điềm Tĩnh", "Tò Mò", "Tự Hào", "Hiền Lành", "Nhanh Nhẹn", "Nhút Nhát", "May Mắn"];
 export const VAXT = ["Hoa Hướng Dương", "Dương Xỉ", "Cây Nấm", "Hoa Súng", "Hoa Lan", "Xương Rồng", "Hoa Tulip"];

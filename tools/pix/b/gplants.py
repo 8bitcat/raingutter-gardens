@@ -448,8 +448,50 @@ def christmasrose(stage):
     return out
 
 
+# ------------------------------------------------------------------ tulpanen (Vårskurarna, rapporten s2)
+TUL_OPEN = ['2.3.4', '21234', '22334', '.234.']
+TUL_BUD = ['.3.', '234', 'gGG']
+TUL_LEG = {
+    'r': {'1': 'r1', '2': 'r2', '3': 'r3', '4': 'r4', 'g': 'g3', 'G': 'g5'},
+    'y': {'1': 'y1', '2': 'y2', '3': 'y3', '4': 'y4', 'g': 'g3', 'G': 'g5'},
+    'p': {'1': 'p1', '2': 'p2', '3': 'p3', '4': 'p4', 'g': 'g3', 'G': 'g5'},
+}
+
+
+def tulip(stage):
+    if stage == 0:
+        return finish(sprout('tulip'))
+    g = new(W, H); hd = new(W, H)
+    if stage == 1:
+        path = stem(g, 21, w=1)
+        leaves(g, path, [(0.12, -1, 6.0, 1.9), (0.2, 1, 5.5, 1.9)])
+        return finish(g)
+    tops = [(11.5, 8, 0.0, 'r'), (6.5, 14, -1.2, 'y'), (17.0, 13, 1.2, 'p')] if stage == 3 else [(11.5, 11, 0.0, 'r'), (7.5, 17, -0.8, 'y'), (15.5, 16, 0.8, 'p')]
+    for i, (tx, ty, b, col) in enumerate(tops):
+        p0 = (BX + (i - 1) * 0.4, BY)
+        p2 = (tx, ty)
+        p1 = ((p0[0] + p2[0]) / 2 + b, (p0[1] + p2[1]) / 2)
+        PL.thick_curve(g, p0, p1, p2, 'g3', 'g5', 1)
+        if stage == 2:
+            grid(hd, int(round(tx - 1.5)), ty - 2, TUL_BUD, TUL_LEG[col])
+        else:
+            grid(hd, int(round(tx - 2.5)), ty - 3, TUL_OPEN, TUL_LEG[col])
+    # breda tulpanblad nere vid jorden
+    PL.leaf_at(g, (BX - 0.5, 28.5), -1, 6.5, 1.0, G, width=2.0)
+    PL.leaf_at(g, (BX + 0.5, 28.0), 1, 6.0, 1.0, G, width=2.0)
+    return finish(g, hd, 'inkwarm')
+
+
+def _mini_tulip():
+    s = new(8, 8)
+    grid(s, 1, 1, TUL_OPEN, TUL_LEG['r'])
+    px(s, 3, 5, 'g4'); px(s, 3, 6, 'g4'); px(s, 2, 6, 'g3'); px(s, 4, 7, 'g3')
+    o = new(8, 8); lay(o, s, 'inkwarm')
+    return o
+
+
 KINDS = [('sunflower', sunflower), ('tomato', tomato), ('rose', rose), ('lavender', lavender),
-         ('pumpkin', pumpkin), ('moonflower', moonflower), ('rainlily', rainlily), ('christmasrose', christmasrose)]
+         ('pumpkin', pumpkin), ('moonflower', moonflower), ('rainlily', rainlily), ('christmasrose', christmasrose), ('tulip', tulip)]
 
 SHINE = {
     'sunflower': [(4, 2, 1), (20, 9, 0), (2, 14, 0)],
@@ -460,6 +502,7 @@ SHINE = {
     'moonflower': [(3, 3, 1), (21, 3, 0), (2, 16, 0)],
     'rainlily': [(3, 2, 1), (21, 6, 0), (2, 15, 0)],
     'christmasrose': [(3, 5, 1), (21, 8, 0), (19, 2, 0)],
+    'tulip': [(3, 4, 1), (21, 7, 0), (2, 15, 0)],
 }
 
 
@@ -475,7 +518,7 @@ def frames(kind):
 # ------------------------------------------------------------------ fröpåsar 16x16
 BAG_COL = {'sunflower': ('y2', 'y3', 'y4'), 'tomato': ('r2', 'r3', 'r4'), 'rose': ('p2', 'p3', 'p4'),
            'lavender': ('l2', 'l3', 'l4'), 'pumpkin': ('o2', 'o3', 'cu3'), 'moonflower': ('n2', 'n3', 'n5'),
-           'rainlily': ('w2', 'w3', 'w4'), 'christmasrose': ('g4', 'g5', 'g6')}
+           'rainlily': ('w2', 'w3', 'w4'), 'christmasrose': ('g4', 'g5', 'g6'), 'tulip': ('r2', 'r3', 'r4')}
 
 
 def seedbag(kind):
@@ -505,7 +548,7 @@ def seedbag(kind):
         'rose': lambda: _mini_grid(PL.ROSE_OPEN, 'p5'), 'lavender': lambda: _mini_lav(),
         'pumpkin': lambda: _mini_ball('o2', 'o3', 'cu3', 'cu6', rib=True),
         'moonflower': lambda: _mini_trumpet(), 'rainlily': lambda: _mini_lily(),
-        'christmasrose': lambda: _mini_hellebore(),
+        'christmasrose': lambda: _mini_hellebore(), 'tulip': lambda: _mini_tulip(),
     }[kind]()
     blit(im, pic, 4, 4)
     return im

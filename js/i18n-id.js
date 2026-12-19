@@ -223,6 +223,17 @@ export const TX = {
   "Gillar du svåra tak?": "Suka atap yang sulit?",
   "Stormkvarteret har 30 till. Prova det första gratis!": "Distrik Badai punya 30 lagi. Coba yang pertama gratis!",
   "Prova gratis": "Coba gratis",
+  "Vårskurarna": "Hujan Musim Semi",
+  "Dagens vårgåva": "Hadiah musim semi",
+  "Vårskurarna börjar {0}. I {1} dagar finns en vårgåva varje dag, en utmaning om dagen och en tulpan till växthuset.": "Hujan Musim Semi mulai {0}. Selama {1} hari ada hadiah setiap hari, tantangan harian, dan tulip untuk rumah kaca.",
+  "Vårskurarna är över. Tack för att du var med!": "Hujan Musim Semi sudah selesai. Terima kasih sudah ikut!",
+  "Tulpanen växer nu i ditt växthus. Den finns kvar efter våren.": "Tulip kini tumbuh di rumah kacamu. Tetap ada setelah musim semi.",
+  "Tulpanen växer i ditt växthus!": "Tulip tumbuh di rumah kacamu!",
+  "Tulpanen: klara {0} utmaningar": "Tulip: selesaikan {0} tantangan",
+  "Tulpan": "Tulip",
+  "tulpaner": "tulip",
+  "Dagens vårgåva väntar i Vårskurarna. Det blommar på taken!": "Hadiah musim semi menunggu di Hujan Musim Semi. Atap-atap sedang berbunga!",
+  "Vårskurarna har börjat! En vårgåva varje dag och en tulpan till växthuset.": "Hujan Musim Semi sudah mulai! Hadiah setiap hari dan tulip untuk rumah kaca.",
 };
 export const ADJ = ['Ceria', 'Cerah', 'Mengantuk', 'Rajin', 'Berani', 'Bijak', 'Usil', 'Baik', 'Lincah', 'Tenang', 'Penasaran', 'Bangga', 'Lembut', 'Gesit', 'Pemalu', 'Beruntung'];
 export const VAXT = ['Bunga Matahari', 'Pakis', 'Jamur', 'Teratai', 'Anggrek', 'Kaktus', 'Tulip'];

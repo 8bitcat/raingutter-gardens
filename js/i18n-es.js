@@ -223,6 +223,17 @@ export const TX = {
   "Gillar du svåra tak?": "¿Te gustan los tejados difíciles?",
   "Stormkvarteret har 30 till. Prova det första gratis!": "Barrio Tormenta tiene 30 más. ¡Prueba el primero gratis!",
   "Prova gratis": "Probar gratis",
+  "Vårskurarna": "Lluvias de primavera",
+  "Dagens vårgåva": "Regalo de primavera",
+  "Vårskurarna börjar {0}. I {1} dagar finns en vårgåva varje dag, en utmaning om dagen och en tulpan till växthuset.": "Las Lluvias de primavera empiezan el {0}. Durante {1} días hay un regalo cada día, un reto diario y un tulipán para el invernadero.",
+  "Vårskurarna är över. Tack för att du var med!": "Las Lluvias de primavera han terminado. ¡Gracias por participar!",
+  "Tulpanen växer nu i ditt växthus. Den finns kvar efter våren.": "El tulipán ya crece en tu invernadero. Se queda después de la primavera.",
+  "Tulpanen växer i ditt växthus!": "¡El tulipán crece en tu invernadero!",
+  "Tulpanen: klara {0} utmaningar": "Tulipán: supera {0} retos",
+  "Tulpan": "Tulipán",
+  "tulpaner": "tulipanes",
+  "Dagens vårgåva väntar i Vårskurarna. Det blommar på taken!": "Tu regalo de primavera te espera en Lluvias de primavera. ¡Los tejados florecen!",
+  "Vårskurarna har börjat! En vårgåva varje dag och en tulpan till växthuset.": "¡Empezaron las Lluvias de primavera! Un regalo cada día y un tulipán para el invernadero.",
 };
 export const ADJ = ["Alegre", "Radiante", "Durmiente", "Diligente", "Valiente", "Inteligente", "Bromista", "Amable", "Vivaz", "Apacible", "Cotilla", "Noble", "Dulce", "Veloz", "Humilde", "Feliz"];
 export const VAXT = ["Girasol", "Helecho", "Seta", "Nenúfar", "Orquídea", "Cactus", "Tulipán"];

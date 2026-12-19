@@ -223,6 +223,17 @@ export const TX = {
   "Gillar du svåra tak?": "Hou je van moeilijke daken?",
   "Stormkvarteret har 30 till. Prova det första gratis!": "Stormwijk heeft er nog 30. Probeer de eerste gratis!",
   "Prova gratis": "Gratis proberen",
+  "Vårskurarna": "Lentebuien",
+  "Dagens vårgåva": "Lentecadeau van vandaag",
+  "Vårskurarna börjar {0}. I {1} dagar finns en vårgåva varje dag, en utmaning om dagen och en tulpan till växthuset.": "De Lentebuien beginnen op {0}. {1} dagen lang elke dag een cadeau, een dagelijkse uitdaging en een tulp voor de kas.",
+  "Vårskurarna är över. Tack för att du var med!": "De Lentebuien zijn voorbij. Bedankt voor het meedoen!",
+  "Tulpanen växer nu i ditt växthus. Den finns kvar efter våren.": "De tulp groeit nu in je kas. Hij blijft ook na de lente.",
+  "Tulpanen växer i ditt växthus!": "De tulp groeit in je kas!",
+  "Tulpanen: klara {0} utmaningar": "Tulp: haal {0} uitdagingen",
+  "Tulpan": "Tulp",
+  "tulpaner": "tulpen",
+  "Dagens vårgåva väntar i Vårskurarna. Det blommar på taken!": "Je lentecadeau wacht in de Lentebuien. De daken bloeien!",
+  "Vårskurarna har börjat! En vårgåva varje dag och en tulpan till växthuset.": "De Lentebuien zijn begonnen! Elke dag een cadeau en een tulp voor de kas.",
 };
 export const ADJ = ["Blije", "Zonnige", "Slaperige", "IJverige", "Dappere", "Wijze", "Brutale", "Lieve", "Vrolijke", "Kalme", "Nieuwsgierige", "Trotse", "Zachte", "Snelle", "Verlegen", "Gelukkige"];
 export const VAXT = ["Zonnebloem", "Varen", "Paddenstoel", "Waterlelie", "Orchidee", "Cactus", "Tulp"];

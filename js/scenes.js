@@ -9,7 +9,7 @@ import { giftReady, streakNow, gv } from './gavor.js';
 import { pendingItems } from './house.js';
 import { roomOwned } from './kop.js';
 import { VERSION } from './config.js';
-import { handelse, eventActive, eventSoon, daysLeft, eventSomething, eventSeen } from './handelse.js';
+import { tema, handelse, eventActive, eventSoon, daysLeft, eventSomething, eventSeen } from './handelse.js';
 import { datumText } from './menus.js';
 
 export const kvOpen = (k) => (k.paid ? roomOwned(k.paid) : totalStars() >= k.need);
@@ -26,7 +26,10 @@ export function makeStart(G) {
       if (bg) { const y = H > bg.h ? H - bg.h : Math.min(0, H - bg.h + 10), x = Math.round((W - bg.w) / 2); if (y > 0) c.drawImage(bg.img, 0, 0, bg.w, 1, x, 0, bg.w, y); draw(c, 'title_bg', x, y); for (let k = 0; k < 3; k++) { const ph = (time * 0.5 + k * 0.37) % 1; if (ph < 0.25) draw(c, 'title_glint', x + 70 + k * 47, y + 200 + (k * 41) % 70, Math.floor(ph * 16)); } }
       const jul = eventActive();
       // Julskurarna: snö i stället för regn (1–2 bildpunkter, gräddvitt, olika fart per flinga)
-      if (jul) for (let i = 0; i < 46; i++) { const sp = 9 + (i * 7) % 13, fx = (i * 53 + Math.sin(time * 0.7 + i) * 6) % W, fy = (i * 97 + time * sp) % (H + 8) - 4; const X = Math.round((fx + W) % W), Y = Math.round(fy); c.fillStyle = '#fff8ec'; if (i % 3) c.fillRect(X, Y, 2, 2); else { c.fillRect(X, Y - 1, 1, 3); c.fillRect(X - 1, Y, 3, 1); } }
+      // Vårskurarna: rosa och gula kronblad som singlar och vajar (rapporten s2)
+      const fx0 = jul ? tema().fx : null;
+      if (fx0 === 'petals') for (let i = 0; i < 30; i++) { const sp = 7 + (i * 7) % 9, fx = (i * 53 + Math.sin(time * 1.1 + i) * 9) % W, fy = (i * 97 + time * sp) % (H + 8) - 4, X = Math.round((fx + W) % W), Y = Math.round(fy), fl = Math.floor(time * 3 + i) % 4; c.fillStyle = ['#f4a6b8', '#e87d98', '#ffd970'][i % 3]; c.fillRect(X, Y, fl < 2 ? 2 : 1, fl < 2 ? 1 : 2); c.fillStyle = '#fff8ec'; if (i % 5 === 0) c.fillRect(X, Y, 1, 1); }
+      if (fx0 === 'snow') for (let i = 0; i < 46; i++) { const sp = 9 + (i * 7) % 13, fx = (i * 53 + Math.sin(time * 0.7 + i) * 6) % W, fy = (i * 97 + time * sp) % (H + 8) - 4; const X = Math.round((fx + W) % W), Y = Math.round(fy); c.fillStyle = '#fff8ec'; if (i % 3) c.fillRect(X, Y, 2, 2); else { c.fillRect(X, Y - 1, 1, 3); c.fillRect(X - 1, Y, 3, 1); } }
       const rn = jul ? null : spr('rain_fx'); if (rn) { const o = Math.floor(time * 4) % 4; for (let y = -64 + Math.floor((time * 70) % 64); y < H; y += 64) for (let x = 0; x < W; x += 64) draw(c, 'rain_fx', x, y, o); }
       // logotypen
       const lg = spr('logo'), ly = ui.safeT + 30 + Math.round(Math.sin(time * 1.2) * 1.5);
@@ -39,7 +42,7 @@ export function makeStart(G) {
       button(c, bx, by, bw, 32, t('Spela'), () => G.playNext(), { color: 'yellow', icon: 'play', sub: nx ? t(KVARTER.find((r) => r.id === nx.room).name) + ' · ' + t('Tak {0}', nx.index + 1) : null });
       // skylten för Julskurarna (pågår, eller börjar inom 14 dagar)
       // Julskurarna i den tomma himlen under logotypen, inte tätt över Spela (rapporten u2)
-      if (jul || eventSoon()) { const left = daysLeft(), ey = Math.min(by - 30, (lg ? ly + lg.h : ly + 40) + 26); button(c, bx + 10, ey, bw - 20, 26, t('Julskurarna'), () => G.menus.show('event'), { color: 'terra', icon: 'snow', font: 'med', sub: jul ? (left === 1 ? t('sista dagen') : t('{0} dagar kvar', left)) : t('Börjar {0}', datumText(handelse().start)), dot: jul ? eventSomething() || !eventSeen() : !eventSeen(), sound: 'open' }); }
+      if (jul || eventSoon()) { const left = daysLeft(), ey = Math.min(by - 30, (lg ? ly + lg.h : ly + 40) + 26); button(c, bx + 10, ey, bw - 20, 26, t(tema().namn), () => G.menus.show('event'), { color: tema().fx === 'petals' ? 'green' : 'terra', icon: tema().ikon, font: 'med', sub: jul ? (left === 1 ? t('sista dagen') : t('{0} dagar kvar', left)) : t('Börjar {0}', datumText(handelse().start)), dot: jul ? eventSomething() || !eventSeen() : !eventSeen(), sound: 'open' }); }
       const dd = dailyDone();
       // dagens skur öppnas efter tak 5 (rapporten m5: nya spelare hamnade på svåra tak med blad och luckor dag 1)
       const tl = totalSolved(), las = tl < DAGENS_EFTER && !dd;

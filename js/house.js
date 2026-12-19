@@ -22,6 +22,8 @@ export const SPECIES = [
   { id: 'moonflower', name: 'Månblomma', plural: 'månblommor', unlock: 900, cost: 80, min: 720, yield: 560 },
   // händelsens sort (Julskurarna, js/handelse.js): låses upp av fem klarade utmaningar, aldrig med frön
   { id: 'christmasrose', name: 'Julros', plural: 'julrosor', unlock: 0, cost: 20, min: 90, yield: 160, event: true },
+  // Vårskurarnas sort (rapporten s2)
+  { id: 'tulip', name: 'Tulpan', plural: 'tulpaner', unlock: 0, cost: 20, min: 90, yield: 160, event: true },
 ];
 // sorterna som syns i valraden: händelsens sort först när man har den
 export const shownSpecies = () => SPECIES.filter((s) => !s.event || save.unlocked.includes(s.id));
@@ -55,6 +57,7 @@ export function harvest(i, now = Date.now()) {
   const s = SP[p.s]; plots()[i] = null;
   save.seeds += s.yield; save.hints += s.hints || 0; save.harvests = (save.harvests | 0) + 1;
   if (s.id === 'christmasrose') save.julrosor = (save.julrosor | 0) + 1;
+  if (s.id === 'tulip') save.tulpaner = (save.tulpaner | 0) + 1;
   persist(); gcKolla();
   return { seeds: s.yield, hints: s.hints || 0, s };
 }

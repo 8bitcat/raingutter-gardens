@@ -223,6 +223,17 @@ export const TX = {
   "Gillar du svåra tak?": "هل تحب الأسطح الصعبة؟",
   "Stormkvarteret har 30 till. Prova det första gratis!": "حي العواصف فيه 30 سطحا آخر. جرّب الأول مجانا!",
   "Prova gratis": "جرّب مجانا",
+  "Vårskurarna": "أمطار الربيع",
+  "Dagens vårgåva": "هدية الربيع لليوم",
+  "Vårskurarna börjar {0}. I {1} dagar finns en vårgåva varje dag, en utmaning om dagen och en tulpan till växthuset.": "تبدأ أمطار الربيع في {0}. طوال {1} يوما هناك هدية كل يوم، وتحد يومي، وزهرة توليب للدفيئة.",
+  "Vårskurarna är över. Tack för att du var med!": "انتهت أمطار الربيع. شكرا لمشاركتك!",
+  "Tulpanen växer nu i ditt växthus. Den finns kvar efter våren.": "زهرة التوليب تنمو الآن في دفيئتك. وتبقى بعد الربيع.",
+  "Tulpanen växer i ditt växthus!": "زهرة التوليب تنمو في دفيئتك!",
+  "Tulpanen: klara {0} utmaningar": "التوليب: أكمل {0} تحديات",
+  "Tulpan": "توليب",
+  "tulpaner": "زهور التوليب",
+  "Dagens vårgåva väntar i Vårskurarna. Det blommar på taken!": "هدية الربيع تنتظرك في أمطار الربيع. الأسطح تزهر!",
+  "Vårskurarna har börjat! En vårgåva varje dag och en tulpan till växthuset.": "بدأت أمطار الربيع! هدية كل يوم وزهرة توليب للدفيئة.",
 };
 export const ADJ = ["السعيد", "المشمس", "النعسان", "المجتهد", "الشجاع", "الحكيم", "المشاكس", "اللطيف", "النشيط", "الهادئ", "الفضولي", "الفخور", "الرقيق", "السريع", "الخجول", "المحظوظ"];
 export const VAXT = ["عباد الشمس", "السرخس", "الفطر", "زنبق الماء", "الأوركيد", "الصبار", "التوليب"];

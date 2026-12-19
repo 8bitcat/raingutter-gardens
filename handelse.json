@@ -1,5 +1,9 @@
 {
   "id": "jul26",
   "start": "2026-12-19",
-  "dagar": 14
+  "dagar": 14,
+  "tema": "jul",
+  "lista": [
+    { "id": "var27", "start": "2027-02-15", "dagar": 14, "tema": "var" }
+  ]
 }

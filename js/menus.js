@@ -15,7 +15,7 @@ import { APP_STORE_ID, VERSION, WEB } from './config.js';
 import { nextUnlock, SPECIES } from './house.js';
 import { gcKolla } from './prestationer.js';
 import { gcShow, gcState } from './gamecenter.js';
-import { handelse, eventActive, eventSoon, eventDayNo, daysLeft, daysUntil, giftReadyEv, claimGift, giftFor, challenge, claimChallenge, challengesDone, roseOwned, GOAL, PRIZE, ROSE_AT, markSeen } from './handelse.js';
+import { tema, handelse, eventActive, eventSoon, eventDayNo, daysLeft, daysUntil, giftReadyEv, claimGift, giftFor, challenge, claimChallenge, challengesDone, roseOwned, GOAL, PRIZE, ROSE_AT, markSeen } from './handelse.js';
 
 const MAN = { sv: ['jan', 'feb', 'mars', 'april', 'maj', 'juni', 'juli', 'aug', 'sep', 'okt', 'nov', 'dec'], en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] };
 // «19 dec» / «Dec 19»
@@ -362,10 +362,10 @@ export function makeMenus(G) {
     event(c) {
       dim(c); markSeen();
       const H0 = handelse(), act = eventActive(), soon = eventSoon();
-      const w = PW(), h = act ? 196 : 150, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Julskurarna'), close, 'panel_paper');
+      const w = PW(), h = act ? 196 : 150, [x, y] = center(w, h), p = panel(c, x, y, w, h, t(tema().namn), close, 'panel_paper');
       for (let i = 0; i < 14; i++) { const fx = (i * 37 + time * (8 + (i % 3) * 3)) % (w - 6), fy = (i * 23 + time * (10 + (i % 4) * 2)) % (h - 6); c.fillStyle = C.paper; c.fillRect(Math.round(x + 3 + fx), Math.round(y + 3 + fy), 1, 1); }
       if (!act) {
-        para(c, soon ? t('Julskurarna börjar {0}. I {1} dagar finns en julgåva varje dag, en utmaning om dagen och en julros till växthuset.', datumText(H0.start), H0.dagar) : t('Julskurarna är över. Tack för att du var med!'), p.x + 2, p.y + 4, p.w - 4, { align: 'center', color: C.ink });
+        para(c, soon ? t(tema().snart, datumText(H0.start), H0.dagar) : t(tema().over), p.x + 2, p.y + 4, p.w - 4, { align: 'center', color: C.ink });
         if (soon) text(c, daysUntil() === 1 ? t('I morgon!') : t('Om {0} dagar', daysUntil()), p.x + p.w / 2, p.y + 62, { font: 'big', align: 'center', color: C.terra2 });
         button(c, p.x + 30, p.y + p.h - 26, p.w - 60, 22, t('Fint!'), close, { font: 'med' });
         return;
@@ -380,7 +380,7 @@ export function makeMenus(G) {
       const g = giftFor(d), gr = giftReadyEv();
       nine(c, 'panel_seed', p.x, yy, p.w, 46, (cc, X, Y, W2, H2) => { cc.fillStyle = C.cream; cc.fillRect(X, Y, W2, H2); });
       icon(c, 'gift', p.x + 5, yy + 5);
-      text(c, t('Dagens julgåva'), p.x + 24, yy + 6, { color: C.ink });
+      text(c, t(tema().gava), p.x + 24, yy + 6, { color: C.ink });
       text(c, [g.seeds ? t('+{0} frön', g.seeds) : '', g.tips ? t('{0} tips', g.tips) : ''].filter(Boolean).join(' • '), p.x + 24, yy + 18, { font: 'small', color: C.green3 });
       if (gr) button(c, p.x + p.w - 66, yy + 18, 62, 22, t('Ta emot'), () => { const r = claimGift(); if (!r) return; play('gift'); say([r.seeds ? t('+{0} frön', r.seeds) : '', r.tips ? t('{0} tips', r.tips) : ''].filter(Boolean).join(' • ')); G.st8Once?.('jul_gava'); }, { font: 'med', color: 'yellow' });
       else { icon(c, 'check', p.x + p.w - 22, yy + 20); text(c, t('Ny i morgon'), p.x + p.w - 26, yy + 32, { font: 'small', align: 'right', color: C.grey }); }
@@ -393,15 +393,15 @@ export function makeMenus(G) {
       text(c, fit(t('Rädda {0} tak i dag', GOAL), p.w - 30, 'small'), p.x + 24, yy + 18, { font: 'small', color: C.green3 });
       text(c, `${ch.n}/${ch.mal}`, p.x + p.w - 6, yy + 6, { align: 'right', color: C.ink }); bar(c, p.x + 6, yy + 34, p.w - 80, ch.n / ch.mal);
       if (ch.tagen) { icon(c, 'check', p.x + p.w - 22, yy + 36); }
-      else if (ch.klar) button(c, p.x + p.w - 66, yy + 32, 62, 22, t('Hämta'), () => { const r = claimChallenge(); if (!r) return; play('star'); say(t('+{0} frön', r.seeds) + ' • ' + t('{0} tips', r.tips)); G.st8Once?.('jul_utmaning'); if (r.ros) M.reward({ sprite: 'gplant_christmasrose', frame: 3, title: t('Ny sort: {0}', t('Julros')), text: t('Julrosen växer nu i ditt växthus. Den finns kvar efter julen.'), go: () => G.goto('house') }); }, { font: 'med', color: 'yellow', dot: true });
+      else if (ch.klar) button(c, p.x + p.w - 66, yy + 32, 62, 22, t('Hämta'), () => { const r = claimChallenge(); if (!r) return; play('star'); say(t('+{0} frön', r.seeds) + ' • ' + t('{0} tips', r.tips)); G.st8Once?.(tema().fx === 'petals' ? 'var_utmaning' : 'jul_utmaning'); if (r.ros) M.reward({ sprite: 'gplant_' + tema().sort, frame: 3, title: t('Ny sort: {0}', t(tema().sortNamn)), text: t(tema().ny), go: () => G.goto('house') }); }, { font: 'med', color: 'yellow', dot: true });
       else button(c, p.x + p.w - 66, yy + 32, 62, 22, t('Spela'), () => { M.hide(); G.playNext(); }, { font: 'med', icon: 'play' });
       text(c, t('Belöning: {0} frön och {1} tips', PRIZE.seeds, PRIZE.tips), p.x + 6, yy + 43, { font: 'small', color: C.grey });
       // 3) julrosen
       yy += 62;
       const k = Math.min(ROSE_AT, challengesDone());
-      draw(c, 'icon_g_christmasrose', p.x + 4, yy + 2) || icon(c, 'plant', p.x + 4, yy + 2);
-      if (roseOwned()) para(c, t('Julrosen växer i ditt växthus!'), p.x + 26, yy + 5, p.w - 30, { color: C.ink });
-      else { text(c, fit(t('Julrosen: klara {0} utmaningar', ROSE_AT), p.w - 30, 'small'), p.x + 26, yy + 2, { font: 'small', color: C.ink }); bar(c, p.x + 26, yy + 12, p.w - 60, k / ROSE_AT); text(c, `${k}/${ROSE_AT}`, p.x + p.w - 4, yy + 12, { font: 'small', align: 'right', color: C.ink }); }
+      draw(c, 'icon_g_' + tema().sort, p.x + 4, yy + 2) || icon(c, 'plant', p.x + 4, yy + 2);
+      if (roseOwned()) para(c, t(tema().har), p.x + 26, yy + 5, p.w - 30, { color: C.ink });
+      else { text(c, fit(t(tema().mal, ROSE_AT), p.w - 30, 'small'), p.x + 26, yy + 2, { font: 'small', color: C.ink }); bar(c, p.x + 26, yy + 12, p.w - 60, k / ROSE_AT); text(c, `${k}/${ROSE_AT}`, p.x + p.w - 4, yy + 12, { font: 'small', align: 'right', color: C.ink }); }
       msgLine(c, p.x, y + h + 4, p.w);
     },
 

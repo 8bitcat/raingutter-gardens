@@ -223,6 +223,17 @@ export const TX = {
   "Gillar du svåra tak?": "Lubisz trudne dachy?",
   "Stormkvarteret har 30 till. Prova det första gratis!": "Dzielnica Burzy ma jeszcze 30. Wypróbuj pierwszy za darmo!",
   "Prova gratis": "Wypróbuj",
+  "Vårskurarna": "Wiosenne deszcze",
+  "Dagens vårgåva": "Wiosenny prezent",
+  "Vårskurarna börjar {0}. I {1} dagar finns en vårgåva varje dag, en utmaning om dagen och en tulpan till växthuset.": "Wiosenne deszcze zaczynają się {0}. Przez {1} dni codziennie prezent, wyzwanie dnia i tulipan do szklarni.",
+  "Vårskurarna är över. Tack för att du var med!": "Wiosenne deszcze się skończyły. Dzięki za udział!",
+  "Tulpanen växer nu i ditt växthus. Den finns kvar efter våren.": "Tulipan rośnie teraz w twojej szklarni. Zostanie też po wiośnie.",
+  "Tulpanen växer i ditt växthus!": "Tulipan rośnie w twojej szklarni!",
+  "Tulpanen: klara {0} utmaningar": "Tulipan: ukończ {0} wyzwań",
+  "Tulpan": "Tulipan",
+  "tulpaner": "tulipany",
+  "Dagens vårgåva väntar i Vårskurarna. Det blommar på taken!": "Wiosenny prezent czeka w Wiosennych deszczach. Dachy kwitną!",
+  "Vårskurarna har börjat! En vårgåva varje dag och en tulpan till växthuset.": "Wiosenne deszcze się zaczęły! Prezent każdego dnia i tulipan do szklarni.",
 };
 export const ADJ = ['Wesoły', 'Słoneczny', 'Śpiący', 'Pracowity', 'Dzielny', 'Mądry', 'Psotny', 'Miły', 'Żwawy', 'Spokojny', 'Ciekawski', 'Dumny', 'Łagodny', 'Szybki', 'Nieśmiały', 'Szczęśliwy'];
 export const VAXT = ['Słonecznik', 'Paprotnik', 'Grzybek', 'Nenufar', 'Storczyk', 'Kaktus', 'Tulipan'];

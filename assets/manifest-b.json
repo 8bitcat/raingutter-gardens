@@ -264,6 +264,25 @@
     ]
    }
   },
+  "gplant_tulip": {
+   "file": "gplants/gplant_tulip.png",
+   "w": 24,
+   "h": 32,
+   "frames": 5,
+   "fps": 2,
+   "anims": {
+    "grow": [
+     0,
+     4,
+     1
+    ],
+    "ripe": [
+     3,
+     2,
+     2
+    ]
+   }
+  },
   "icon_g_christmasrose": {
    "file": "gplants/icon_g_christmasrose.png",
    "w": 16,
@@ -301,6 +320,11 @@
   },
   "icon_g_tomato": {
    "file": "gplants/icon_g_tomato.png",
+   "w": 16,
+   "h": 16
+  },
+  "icon_g_tulip": {
+   "file": "gplants/icon_g_tulip.png",
    "w": 16,
    "h": 16
   },

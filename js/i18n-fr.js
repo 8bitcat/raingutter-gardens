@@ -223,6 +223,17 @@ export const TX = {
   "Gillar du svåra tak?": "Tu aimes les toits difficiles ?",
   "Stormkvarteret har 30 till. Prova det första gratis!": "Quartier de l'Orage en a 30 de plus. Essaie le premier gratuitement !",
   "Prova gratis": "Essayer",
+  "Vårskurarna": "Averses de printemps",
+  "Dagens vårgåva": "Cadeau du printemps",
+  "Vårskurarna börjar {0}. I {1} dagar finns en vårgåva varje dag, en utmaning om dagen och en tulpan till växthuset.": "Les Averses de printemps commencent le {0}. Pendant {1} jours, un cadeau chaque jour, un défi quotidien et une tulipe pour la serre.",
+  "Vårskurarna är över. Tack för att du var med!": "Les Averses de printemps sont finies. Merci d'avoir participé !",
+  "Tulpanen växer nu i ditt växthus. Den finns kvar efter våren.": "La tulipe pousse maintenant dans ta serre. Elle reste après le printemps.",
+  "Tulpanen växer i ditt växthus!": "La tulipe pousse dans ta serre !",
+  "Tulpanen: klara {0} utmaningar": "Tulipe : réussis {0} défis",
+  "Tulpan": "Tulipe",
+  "tulpaner": "tulipes",
+  "Dagens vårgåva väntar i Vårskurarna. Det blommar på taken!": "Ton cadeau du printemps t'attend dans les Averses de printemps. Les toits fleurissent !",
+  "Vårskurarna har börjat! En vårgåva varje dag och en tulpan till växthuset.": "Les Averses de printemps ont commencé ! Un cadeau chaque jour et une tulipe pour la serre.",
 };
 export const ADJ = ["Hilare", "Solaire", "Somnambule", "Infatigable", "Brave", "Sage", "Espiègle", "Aimable", "Alerte", "Paisible", "Fantasque", "Superbe", "Tendre", "Rapide", "Timide", "Magique"];
 export const VAXT = ["Tournesol", "Fougère", "Champignon", "Nénuphar", "Orchidée", "Cactus", "Tulipe"];

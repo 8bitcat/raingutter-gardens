@@ -12,7 +12,7 @@ import { streakNow, giftReady } from './gavor.js';
 import { dailyDone } from './state.js';
 import { ripeAt } from './house.js';
 import { hello } from './vanner.js';
-import { handelse, eventActive, eventDayNo } from './handelse.js';
+import { tema, handelse, eventActive, eventDayNo } from './handelse.js';
 
 const KEY = 'raingutter.notis';
 const plugins = () => { try { return window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins || {} : {}; } catch { return {}; } };
@@ -64,9 +64,9 @@ export function plan(now = Date.now()) {
   if (!todayTaken && n >= 2 && new Date(now).getHours() < 19) out.push({ id: IDS.streak, prio: 0, t: at(0, 19, 30), body: t('Din svit på {0} dagar går ut i kväll. Ett tryck på dagens gåva räddar den!', n) });
   // Julskurarna: i morgon är dagens julgåva texten; före start en notis på morgonen första dagen
   const evMorgon = eventActive(now + DAY) || eventDayNo(now + DAY) === 0;
-  out.push({ id: IDS.tomorrow, prio: 1, t: at(1, usualHour()), body: evMorgon ? t('Dagens julgåva väntar i Julskurarna. Det snöar på taken!') : pick(0), open: evMorgon ? 'handelse' : null });
+  out.push({ id: IDS.tomorrow, prio: 1, t: at(1, usualHour()), body: evMorgon ? t(tema().notisMorgon) : pick(0), open: evMorgon ? 'handelse' : null });
   const dStart = -eventDayNo(now);
-  if (dStart >= 2 && dStart <= 14) out.push({ id: IDS.event, prio: 0, t: at(dStart, 10), body: t('Julskurarna har börjat! En julgåva varje dag och en julros till växthuset.'), open: 'handelse' });
+  if (dStart >= 2 && dStart <= 14) out.push({ id: IDS.event, prio: 0, t: at(dStart, 10), body: t(tema().notisStart), open: 'handelse' });
   if (todayTaken && n >= 2) out.push({ id: IDS.streak, prio: 0, t: at(1, 19, 30), body: t('Din svit på {0} dagar går ut i kväll. Ett tryck på dagens gåva räddar den!', n) });
   out.push({ id: IDS.back3, prio: 2, t: at(3, 17), body: pick(1) });
   out.push({ id: IDS.back7, prio: 3, t: at(7, 17, 30), body: t('Wren undrar var du är. Ditt växthus och en gåva väntar.') });

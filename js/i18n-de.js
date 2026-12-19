@@ -223,6 +223,17 @@ export const TX = {
   "Gillar du svåra tak?": "Magst du schwere Dächer?",
   "Stormkvarteret har 30 till. Prova det första gratis!": "Sturmviertel hat 30 weitere. Probier das erste gratis!",
   "Prova gratis": "Gratis testen",
+  "Vårskurarna": "Frühlingsschauer",
+  "Dagens vårgåva": "Frühlingsgeschenk",
+  "Vårskurarna börjar {0}. I {1} dagar finns en vårgåva varje dag, en utmaning om dagen och en tulpan till växthuset.": "Die Frühlingsschauer beginnen am {0}. {1} Tage lang gibt es jeden Tag ein Geschenk, eine Tagesaufgabe und eine Tulpe fürs Gewächshaus.",
+  "Vårskurarna är över. Tack för att du var med!": "Die Frühlingsschauer sind vorbei. Danke fürs Mitmachen!",
+  "Tulpanen växer nu i ditt växthus. Den finns kvar efter våren.": "Die Tulpe wächst jetzt in deinem Gewächshaus. Sie bleibt auch nach dem Frühling.",
+  "Tulpanen växer i ditt växthus!": "Die Tulpe wächst in deinem Gewächshaus!",
+  "Tulpanen: klara {0} utmaningar": "Tulpe: {0} Aufgaben schaffen",
+  "Tulpan": "Tulpe",
+  "tulpaner": "Tulpen",
+  "Dagens vårgåva väntar i Vårskurarna. Det blommar på taken!": "Dein Frühlingsgeschenk wartet bei den Frühlingsschauern. Auf den Dächern blüht es!",
+  "Vårskurarna har börjat! En vårgåva varje dag och en tulpan till växthuset.": "Die Frühlingsschauer haben begonnen! Jeden Tag ein Geschenk und eine Tulpe fürs Gewächshaus.",
 };
 export const ADJ = ["Fröhliche", "Sonnige", "Schläfrige", "Fleißige", "Mutige", "Weise", "Freche", "Liebe", "Muntere", "Ruhige", "Neugierige", "Stolze", "Sanfte", "Flinke", "Schüchterne", "Glückliche"];
 export const VAXT = ["Sonnenblume", "Distel", "Morchel", "Seerose", "Orchidee", "Kaktee", "Tulpe"];

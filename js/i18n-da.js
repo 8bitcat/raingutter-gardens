@@ -223,6 +223,17 @@ export const TX = {
   "Gillar du svåra tak?": "Kan du lide svære tage?",
   "Stormkvarteret har 30 till. Prova det första gratis!": "Stormkvarteret har 30 mere. Prøv det første gratis!",
   "Prova gratis": "Prøv gratis",
+  "Vårskurarna": "Forårsbygerne",
+  "Dagens vårgåva": "Dagens forårsgave",
+  "Vårskurarna börjar {0}. I {1} dagar finns en vårgåva varje dag, en utmaning om dagen och en tulpan till växthuset.": "Forårsbygerne starter {0}. I {1} dage er der en forårsgave hver dag, en daglig udfordring og en tulipan til drivhuset.",
+  "Vårskurarna är över. Tack för att du var med!": "Forårsbygerne er slut. Tak fordi du var med!",
+  "Tulpanen växer nu i ditt växthus. Den finns kvar efter våren.": "Tulipanen vokser nu i dit drivhus. Den bliver efter foråret.",
+  "Tulpanen växer i ditt växthus!": "Tulipanen vokser i dit drivhus!",
+  "Tulpanen: klara {0} utmaningar": "Tulipan: klar {0} udfordringer",
+  "Tulpan": "Tulipan",
+  "tulpaner": "tulipaner",
+  "Dagens vårgåva väntar i Vårskurarna. Det blommar på taken!": "Dagens forårsgave venter i Forårsbygerne. Det blomstrer på tagene!",
+  "Vårskurarna har börjat! En vårgåva varje dag och en tulpan till växthuset.": "Forårsbygerne er begyndt! En forårsgave hver dag og en tulipan til drivhuset.",
 };
 export const ADJ = ["Glade", "Solrige", "Søvnige", "Flittige", "Modige", "Kloge", "Frække", "Søde", "Friske", "Rolige", "Nysgerrige", "Stolte", "Blide", "Kvikke", "Generte", "Heldige"];
 export const VAXT = ["Solsikke", "Bregne", "Fluesvamp", "Åkande", "Orkidé", "Kaktus", "Tulipan"];

@@ -223,6 +223,17 @@ export const TX = {
   "Gillar du svåra tak?": "Gosta de telhados difíceis?",
   "Stormkvarteret har 30 till. Prova det första gratis!": "Bairro da Tempestade tem mais 30. Experimente o primeiro grátis!",
   "Prova gratis": "Testar grátis",
+  "Vårskurarna": "Chuvas de primavera",
+  "Dagens vårgåva": "Presente de primavera",
+  "Vårskurarna börjar {0}. I {1} dagar finns en vårgåva varje dag, en utmaning om dagen och en tulpan till växthuset.": "As Chuvas de primavera começam em {0}. Durante {1} dias há um presente por dia, um desafio diário e uma tulipa para a estufa.",
+  "Vårskurarna är över. Tack för att du var med!": "As Chuvas de primavera acabaram. Obrigado por participar!",
+  "Tulpanen växer nu i ditt växthus. Den finns kvar efter våren.": "A tulipa já cresce na tua estufa. Fica depois da primavera.",
+  "Tulpanen växer i ditt växthus!": "A tulipa cresce na tua estufa!",
+  "Tulpanen: klara {0} utmaningar": "Tulipa: completa {0} desafios",
+  "Tulpan": "Tulipa",
+  "tulpaner": "tulipas",
+  "Dagens vårgåva väntar i Vårskurarna. Det blommar på taken!": "O presente de primavera espera por ti nas Chuvas de primavera. Os telhados estão em flor!",
+  "Vårskurarna har börjat! En vårgåva varje dag och en tulpan till växthuset.": "Começaram as Chuvas de primavera! Um presente por dia e uma tulipa para a estufa.",
 };
 export const ADJ = ["Alegre", "Radiante", "Soneca", "Diligente", "Valente", "Inteligente", "Moleque", "Gentil", "Vivaz", "Zen", "Xereta", "Nobre", "Doce", "Veloz", "Humilde", "Feliz"];
 export const VAXT = ["Girassol", "Samambaia", "Cogumelo", "Vitória-régia", "Orquídea", "Cacto", "Tulipa"];
