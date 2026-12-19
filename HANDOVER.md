@@ -17,7 +17,9 @@
    - `asc-app.mjs nyversion --version 1.2`
    - `info`: namnet och undertiteln går in i appInfo-lokaliseringarna. Kolla att alla 15 får «Let It Rain: Pipe Puzzle».
    - `version`, `bilder --om` och `granskning`
-   - `bygge` kopplar bygge 4.
+   - `bygge` kopplar **bygge 5** (19 dec, VALID, IN_BETA_TESTING, Carl INSTALLED): webbkod 1.0.12 med Vårskurarna,
+     veckans storm, grannarnas beställningar och Wrens garderob, så att granskaren ser köpet `coats` i bygget.
+     Köpet `coats` (READY_TO_SUBMIT) följer med i samma inskick av sig självt (`skicka`).
    - **Game Center (19 dec):** topplistan `raingutter.veckans` (Veckans storm, s6) är skapad och ska granskas med 1.2:
      `asc-gamecenter.mjs version --version 1.2` och `asc-gamecenter.mjs inskick --version 1.2` före `skicka`.
    - `skicka` skickar med AFTER_APPROVAL.
