@@ -4,7 +4,7 @@ import { assets, draw, spr } from './assets.js';
 import { play, music } from './sound.js';
 import { t } from './i18n.js';
 import { save, persist, KVARTER, levelCount, levelStars, levelOpen, roomStars, roomSolved, totalStars, totalSolved, nextLevel, dailyDone, dayNo, veckaDone } from './state.js';
-const DAGENS_EFTER = 5, VECKA_EFTER = 15;
+const DAGENS_EFTER = 5, VECKA_EFTER = 15, BYGG_EFTER = 10;   // Egna tak (rapporten s7) efter tio klarade tak
 import { giftReady, streakNow, gv } from './gavor.js';
 import { pendingItems } from './house.js';
 import { roomOwned } from './kop.js';
@@ -85,7 +85,7 @@ export function makeStart(G) {
         if (vk) button(c, bx + bw - vw, by + 36, vw, 26, vl, () => G.menus.show('vecka'), { color: vd ? 'cream' : 'terra', icon: 'storm', font: 'small', dot: !vd, sound: 'open' });
       }
       // text under de runda knapparna (rapporten u2: sex knappar utan text, kartan och växthuset såg likadana ut)
-      const icons = [['city', () => G.goto('map'), false, 'Karta'], ['home', () => G.goto('house'), pendingItems() > 0, 'Växthus'], ['gift', () => G.menus.show('gift'), giftReady(), 'Gåva'], ['shop', () => G.menus.show('shop'), false, 'Butik'], ['friends', () => G.menus.show('friends'), false, 'Vänner'], ['gear', () => G.menus.show('settings'), false, 'Meny']];
+      const icons = [['city', () => G.goto('map'), false, 'Karta'], ['home', () => G.goto('house'), pendingItems() > 0, 'Växthus'], ['gift', () => G.menus.show('gift'), giftReady(), 'Gåva'], ['shop', () => G.menus.show('shop'), false, 'Butik'], ['friends', () => G.menus.show('friends'), false, 'Vänner'], ...(tl >= BYGG_EFTER ? [['build', () => G.menus.show('egen'), !save.sent?.eget_tak_bygg, 'Bygg']] : []), ['gear', () => G.menus.show('settings'), false, 'Meny']];
       const gap = Math.min(8, Math.floor((W - 8 - icons.length * 24) / (icons.length - 1))), tot = icons.length * 24 + (icons.length - 1) * gap, ix = (W - tot) >> 1, iy = by + 70;
       nine(c, 'panel_glass', ix - 6, iy - 5, tot + 12, 42, (cc, X, Y, W2, H2) => { cc.fillStyle = 'rgba(220,236,240,0.7)'; cc.fillRect(X, Y, W2, H2); });
       icons.forEach(([nm, f, dot, lb], i) => { const x = ix + i * (24 + gap); roundButton(c, x, iy, nm, f, { dot, sound: 'open' }); text(c, fit(t(lb), 24 + gap, 'small'), x + 12, iy + 27, { font: 'small', align: 'center', color: C.ink }); ui.hit(x - (gap >> 1), iy + 24, 24 + gap, 10, f, { sound: 'open' }); });

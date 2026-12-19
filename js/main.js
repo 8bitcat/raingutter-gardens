@@ -2,6 +2,7 @@
 // (aldrig bråkskala, aldrig suddigt). Stående skärm: ca 206–264 spelpixlar bred (taket är 176) och minst 330 hög.
 // På breda skärmar (dator, liggande) ritas spelet i en mittkolumn.
 // Scenerna: start → stadskartan → taket (pusslet), och växthuset. Ovanpå ligger rutorna i menus.js.
+import { avkoda as avkodaTak } from './egen.js';
 import { ui, C, text, tw, nine } from './ui.js';
 import { loadAssets, draw, wrenRock } from './assets.js';
 import { unlockAudio, play, loop } from './sound.js';
@@ -119,6 +120,7 @@ const G = {
     for (let i = 0; i < n; i++) G.flyers.push({ x0: x0 + (i - n / 2) * 3, y0, x1, y1, t: -i * 0.07, add: add / n });
   },
   onWin(r) {
+    if (r.egen) { G.menus.show('egenvinst', r); return; }   // eget tak (rapporten s7): inga stjärnor i kartan
     eventWin();   // dagens utmaning i Julskurarna (räknar bara medan händelsen pågår)
     gcKolla(); if (r.vecka) gcVecka(r.secs, r.stars); else if (r.daily) gcDagens(r.secs, r.stars);
     if (save.wins === 1) st8('forsta_vinst');
@@ -172,6 +174,8 @@ const G = {
     return lista;
   },
   deepLink(o) {
+    // ett delat eget tak: raingutter://tak/<kod> (rapporten s7)
+    if (o.startsWith('tak/')) { const L = avkodaTak(o.slice(4)); if (L) G.goto('play', { egen: { L, kod: o.slice(4) } }); else G.goto('start'); return; }
     if (o === 'gava') { G.goto('start'); G.menus.show('gift'); } else if (o === 'handelse') { G.goto('start'); G.menus.show('event'); } else if (o === 'vanner') { G.goto('start'); G.menus.show('friends'); } else if (o === 'vaxthus') G.goto('house'); else if (o === 'vecka') { G.goto('start'); G.menus.show('vecka'); } else G.goto('play', { daily: dayNo() });
   },
 };
@@ -275,7 +279,7 @@ hamtaHandelse();                                    // händelsens datum från s
 // djuplänkar raingutter://handelse | gava | vaxthus | vanner | dagens (App Store-händelsen, Info.plist har schemat):
 // appUrlOpen när appen redan kör, getLaunchUrl när länken startade den
 {
-  const lank = (u) => { const m = /^raingutter:\/\/([a-z]+)/i.exec(String(u || '')); if (m && window.__gh.ready) G.deepLink(m[1].toLowerCase()); else if (m) G.vantandeLank = m[1].toLowerCase(); };
+  const lank = (u) => { const m = /^raingutter:\/\/([a-z]+)(?:\/([0-9A-Za-z-]+))?/i.exec(String(u || '')); const o = m ? m[1].toLowerCase() + (m[2] ? '/' + m[2] : '') : null; if (o && window.__gh.ready) G.deepLink(o); else if (o) G.vantandeLank = o; };
   try { const A = window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins?.App : null; if (A) { A.addListener?.('appUrlOpen', (e) => lank(e?.url))?.catch?.(() => {}); A.getLaunchUrl?.().then((r) => lank(r?.url)).catch(() => {}); } } catch { /* ingen app */ }
   try { const q = new URLSearchParams(location.search).get('lank'); if (q) lank('raingutter://' + q); } catch { /* ok */ }
 }

@@ -15,6 +15,7 @@ import { APP_STORE_ID, VERSION, WEB } from './config.js';
 import { nextUnlock, SPECIES } from './house.js';
 import { gcKolla } from './prestationer.js';
 import { gcShow, gcState } from './gamecenter.js';
+import { utkast as egenUtkast, avkoda as egenAvkoda, hittaKod as egenHitta, tom as egenTomt, sparaUtkast as egenSpara } from './egen.js';
 import { tema, handelse, eventActive, eventSoon, eventDayNo, daysLeft, daysUntil, giftReadyEv, claimGift, giftFor, challenge, claimChallenge, challengesDone, roseOwned, GOAL, PRIZE, ROSE_AT, markSeen } from './handelse.js';
 
 const MAN = { sv: ['jan', 'feb', 'mars', 'april', 'maj', 'juni', 'juli', 'aug', 'sep', 'okt', 'nov', 'dec'], en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] };
@@ -62,7 +63,7 @@ export function makeMenus(G) {
       b(0, t('Fortsätt'), close);
       b(1, t('Börja om taket'), () => { G.scene.restart?.(); M.hide(); }, { color: 'cream', icon: 'retry' });
       b(2, t('Inställningar'), () => M.show('settings'), { color: 'cream', icon: 'gear' });
-      b(3, t('Till kartan'), () => { M.hide(); G.goto(G.scene?.spec?.daily !== undefined ? 'start' : 'map', G.scene?.spec?.room); }, { color: 'terra', icon: 'city' });
+      b(3, G.scene?.spec?.egen ? t('Till start') : t('Till kartan'), () => { M.hide(); G.goto(G.scene?.spec?.daily !== undefined || G.scene?.spec?.egen ? 'start' : 'map', G.scene?.spec?.room); }, { color: 'terra', icon: 'city' });
     },
 
     win(c) {
@@ -118,7 +119,7 @@ export function makeMenus(G) {
     },
 
     lose(c) {
-      const r = arg, w = PW(), offer = r.tries >= 4 && totalSolved() >= 10 && !save.offered['rc_' + r.key] && !r.daily;
+      const r = arg, w = PW(), offer = r.tries >= 4 && totalSolved() >= 10 && !save.offered['rc_' + r.key] && !r.daily && !r.egen;
       // vilka krukor som fick för lite (rapporten m6): «Ros: 3 av 7 droppar»
       const torra = (r.need || []).map((nd, i) => (r.pots[i] < nd ? `${t(SPECIES.find((s) => s.id === r.kinds[i])?.name || '')}: ${t('{0} av {1} droppar', r.pots[i], nd)}` : null)).filter(Boolean).slice(0, 2);
       const h = (offer ? 168 : 128) + (torra.length ? 12 : 0), [x, y] = center(w, h);
@@ -134,6 +135,12 @@ export function makeMenus(G) {
         para(c, t('Fastnat? Regnrocken ger 10 tips och 300 frön.'), p.x + 24, yy + 5, p.w - 30, { font: 'small', color: C.ink, lh: 8 });
         button(c, p.x + p.w - 58, yy + 16, 54, 22, priceText('raincoat') || t('Visa'), () => { save.offered['rc_' + r.key] = 1; persist(); M.show('shop', 'raincoat'); }, { color: 'yellow', font: 'small' });
         yy += 46;
+      }
+      if (r.egen) {
+        // eget tak: inga tips; mitt tak går tillbaka till bygget, en väns till start
+        button(c, p.x, yy, p.w, 24, t('Försök igen'), () => { M.hide(); G.scene.restart?.(); }, { color: 'yellow', icon: 'retry' });
+        button(c, p.x + 20, yy + 28, p.w - 40, 20, r.egen.mine ? t('Tillbaka till bygget') : t('Till start'), () => { M.hide(); r.egen.mine ? G.goto('play', { egen: { L: egenUtkast(), edit: true } }) : G.goto('start'); }, { color: 'cream', font: 'med' });
+        return;
       }
       button(c, p.x, yy, (p.w - 4) >> 1, 24, t('Tips'), () => { M.hide(); G.scene.restart?.(); G.scene.hint?.(); }, { color: 'blue', icon: 'hint' });
       button(c, p.x + ((p.w + 4) >> 1), yy, (p.w - 4) >> 1, 24, t('Försök igen'), () => { M.hide(); G.scene.restart?.(); }, { color: 'yellow', icon: 'retry' });
@@ -367,6 +374,42 @@ export function makeMenus(G) {
       if (offer) G.st8Once?.('erbjudande_visat:raincoat_tips_slut');
       if (offer) button(c, p.x + 6, p.y + p.h - 50, p.w - 12, 22, t('Regnrock: 10 tips'), () => M.show('shop', 'raincoat'), { color: 'yellow', icon: 'raincoat', font: 'med' });
       button(c, p.x + 30, p.y + p.h - 24, p.w - 60, 22, t('Till växthuset'), () => { M.hide(); G.goto('house'); }, { font: 'med', color: 'green', icon: 'home' });
+    },
+
+    // Bygg ditt eget tak (rapporten s7): bygga, spela en väns kod
+    egen(c) {
+      dim(c);
+      const w = PW(), h = 168, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Egna tak'), close);
+      icon(c, 'build', p.x + p.w / 2 - 8, p.y);
+      para(c, t('Bygg ett eget tak och dela koden. Din vän får försöka rädda det.'), p.x + 2, p.y + 20, p.w - 4, { align: 'center', color: C.ink });
+      button(c, p.x + 6, p.y + 62, p.w - 12, 26, t('Bygg ett tak'), () => { M.hide(); G.st8Once?.('eget_tak_bygg'); G.goto('play', { egen: { L: egenUtkast(), edit: true } }); }, { color: 'yellow', icon: 'build' });
+      button(c, p.x + 6, p.y + 92, p.w - 12, 26, t('Spela en väns kod'), () => {
+        let s = null; try { s = window.prompt(t('Klistra in koden från din vän'), ''); } catch { /* ok */ }
+        if (!s) return;
+        const L = egenAvkoda(s);
+        if (!L) { play('fel'); say(t('Den koden fungerar inte. Kopiera hela meddelandet och försök igen.')); return; }
+        M.hide(); G.st8Once?.('eget_tak_kod'); G.goto('play', { egen: { L, kod: egenHitta(s) } });
+      }, { color: 'blue', icon: 'friends' });
+      msgLine(c, p.x, p.y + 124, p.w);
+    },
+    egenTom(c) {
+      dim(c);
+      const w = 170, h = 100, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Börja om?'), close);
+      para(c, t('Allt på taket tas bort.'), p.x, p.y + 6, p.w, { align: 'center', color: C.ink });
+      button(c, p.x, p.y + p.h - 24, (p.w - 4) >> 1, 22, t('Nej'), close, {});
+      button(c, p.x + ((p.w + 4) >> 1), p.y + p.h - 24, (p.w - 4) >> 1, 22, t('Ja'), () => { M.hide(); const L = egenTomt(); egenSpara(L); G.goto('play', { egen: { L, edit: true } }); }, { color: 'terra' });
+    },
+    // ett eget tak räddat: mitt tak kan delas, en väns tak leder till bygget
+    egenvinst(c) {
+      const r = arg, w = PW(), mine = !!r.egen?.mine, h = mine ? 176 : 150, [x, y] = center(w, h);
+      dim(c, 0.35);
+      const p = panel(c, x, y, w, h, t('Taket räddat!'), null, 'panel_paper');
+      stars(c, p.x + p.w / 2 - 25, p.y + 4, r.stars);
+      para(c, mine ? (r.egen.latt ? t('Ditt tak fungerar, men alla lägen räddar det. Gör det svårare, eller dela det ändå.') : t('Ditt tak fungerar! Dela koden, så får en vän försöka.')) : t('Du räddade din väns tak på {0}.', fmtTime(r.secs)), p.x + 2, p.y + 30, p.w - 4, { align: 'center', color: C.ink });
+      let yy = p.y + p.h - (mine ? 80 : 54);
+      if (mine) { button(c, p.x + 6, yy, p.w - 12, 24, t('Dela koden'), () => { G.st8Once?.('eget_tak_delat'); G.share(t('Klarar du mitt tak i Raingutter Gardens? Öppna Egna tak och klistra in koden: {0}', r.egen.kod)); }, { color: 'yellow', icon: 'share' }); yy += 28; }
+      button(c, p.x + 6, yy, p.w - 12, 22, mine ? t('Bygg vidare') : t('Bygg ett eget tak'), () => { M.hide(); G.goto('play', { egen: { L: egenUtkast(), edit: true } }); }, { color: 'cream', icon: 'build', font: 'med' });
+      button(c, p.x + 6, yy + 26, p.w - 12, 22, t('Till start'), () => { M.hide(); G.goto('start'); }, { color: 'cream', icon: 'home', font: 'med' });
     },
 
     // Veckans storm (rapporten s6): ett svårt tak i veckan, samma för alla, med tiden i Game Center

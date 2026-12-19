@@ -433,6 +433,73 @@ PROV.s5 = async (browser) => {
     await ctx.close();
   }
 };
+// s7: bygg ett eget tak med riktiga tryck, prova det, dela koden, och en vän spelar koden (inklistrad och som länk)
+PROV.s7 = async (browser) => {
+  const sv = JSON.parse(JSON.stringify(MITT)); sv.stars = { k1: Array(12).fill(3) }; sv.wins = 12; sv.tut.vaxthus = 1;
+  const { page, ctx } = await oppna(browser, 's390', sv);
+  await page.evaluate(() => window.__gh.G.goto('start'));
+  await vanta(page, 700);
+  await bild(page, 's7-start');
+  // de runda knapparna: Bygg är den sjätte
+  const runda = (await hits(page)).filter((h) => h.sw === 28 && h.sh === 28 && h.y > 300).sort((a, b) => a.x - b.x);
+  ok(runda.length === 7, `startskärmen har 7 runda knappar med Bygg (${runda.length})`);
+  if (runda[5]) await tryck(page, runda[5].x + 14, runda[5].y + 14);
+  await vanta(page, 400);
+  ok((await scen(page)).menu === 'egen', `Bygg öppnar Egna tak (${(await scen(page)).menu})`);
+  await bild(page, 's7-meny');
+  const menyKnapp = async (pg, fran, namn) => { const hs = (await hits(pg)).filter((h) => h.sw > 150 && h.sh >= 26 && h.sh <= 32); const r = hs[hs.length - fran]; if (!r) { ok(false, 'hittar ingen tryckyta: ' + namn); return; } await tryck(pg, r.x + r.w / 2, r.y + r.h / 2); };
+  await menyKnapp(page, 2, 'Bygg ett tak');
+  await vanta(page, 600);
+  let t0 = await test(page);
+  ok(t0?.phase === 'edit', `byggläget öppnas (${t0?.phase})`);
+  const cell = async (tx, ty) => { const q = await test(page); await tryck(page, (q.bx + tx * 16 + 8) * q.k + q.dx, (q.by + ty * 16 + 8) * q.k); };
+  const verktyg = async (i) => { const vs = (await hits(page)).filter((h) => h.sw === 30).sort((a, b) => a.y - b.y || a.x - b.x); await tryck(page, vs[i].x + 15, vs[i].y + 13); };
+  // verktygen utan andra kvarter: moln, ränna, mur, kruka, sudda
+  await verktyg(1); await cell(3, 5); await cell(3, 5); await cell(4, 5);
+  await verktyg(3); await cell(2, 12); await cell(5, 12);
+  await verktyg(4); await cell(3, 12);
+  await bild(page, 's7-bygget');
+  const m = await page.evaluate(() => window.__gh.G.scene.spec.egen.L.m);
+  ok(m[5].slice(2, 6) === '.rR.' && m[12].slice(0, 7) === '..1..1.', `taket byggs med tryck (${m[5]} / ${m[12]})`);
+  await tryckHit(page, 'r.sh >= 26 && r.sh <= 32 && r.sw > 100', 'Prova taket');
+  for (let i = 0; i < 60; i++) { if ((await page.evaluate(() => window.__gh.G.scene?.spec?.egen?.mine))) break; await vanta(page, 100); }
+  const k = await page.evaluate(() => window.__gh.G.scene?.spec?.egen?.kod);
+  ok(/^T[0-9A-Za-z]+-[0-9A-Z]+$/.test(k || ''), `Prova taket bevisar det och ger en kod (${k})`);
+  await bild(page, 's7-prova');
+  await page.evaluate(() => { window.__gh.G.scene.solve(); window.__gh.G.scene.release(); });
+  for (let i = 0; i < 150; i++) { if ((await scen(page)).menu === 'egenvinst') break; await vanta(page, 100); }
+  await vanta(page, 500);
+  ok((await scen(page)).menu === 'egenvinst', `vinsten visar rutan för mitt tak (${(await scen(page)).menu})`);
+  await bild(page, 's7-vinst');
+  { const hs = (await hits(page)).filter((h) => h.sw > 150 && h.sh >= 22 && h.sh <= 30); const r = hs[hs.length - 3]; if (r) await tryck(page, r.x + r.w / 2, r.y + r.h / 2); else ok(false, 'hittar ingen tryckyta: Dela koden'); }
+  await vanta(page, 400);
+  const delat = await page.evaluate(() => window.__gh.shared || '');
+  ok(delat.includes(k), `delningen har koden (${delat.slice(0, 90)})`);
+  const stj = await page.evaluate(() => JSON.stringify(window.__gh.save.stars));
+  ok(stj === JSON.stringify({ k1: Array(12).fill(3) }), 'eget tak ändrar inte stjärnorna i kartan');
+  await ctx.close();
+  // vännen: klistrar in hela meddelandet
+  for (const via of ['kod', 'lank']) {
+    const o = await oppna(browser, 's390', sv, via === 'lank' ? `&lank=tak/${k}` : '');
+    o.page.on('dialog', (d) => d.accept(delat));
+    if (via === 'kod') {
+      await o.page.evaluate(() => window.__gh.G.menus.show('egen'));
+      await vanta(o.page, 400);
+      await menyKnapp(o.page, 1, 'Spela en väns kod');
+    }
+    await vanta(o.page, 1500);
+    const e = await o.page.evaluate(() => { const s = window.__gh.G.scene?.spec?.egen; return s ? { mine: !!s.mine, kod: s.kod } : null; });
+    ok(e && !e.mine && e.kod === k, `${via}: vännens tak öppnas (${JSON.stringify(e)})`);
+    if (via === 'kod') await bild(o.page, 's7-van');
+    const q = await test(o.page);
+    for (const [x, y] of q.xy) await tryck(o.page, x, y);   // startläget Rr → lösningen rR
+    await tryckHit(o.page, 'r.sh === 28 && r.sw > 100', 'Släpp regnet');
+    for (let i = 0; i < 150; i++) { if ((await scen(o.page)).menu === 'egenvinst') break; await vanta(o.page, 100); }
+    ok((await scen(o.page)).menu === 'egenvinst', `${via}: vännen räddar taket (${(await scen(o.page)).menu})`);
+    if (via === 'kod') await bild(o.page, 's7-van-vinst');
+    await o.ctx.close();
+  }
+};
 // s3: grannarnas beställningar i växthuset
 PROV.s3 = async (browser) => {
   for (const sz of ['s390', 'se']) {

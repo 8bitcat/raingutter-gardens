@@ -724,6 +724,22 @@ def icons16():
         'VWW99........',
         'W99..........'], ink='ink')
 
+    # build: en hammare (Bygg ditt eget tak, rapporten s7)
+    I['build'] = render([
+        '...gVVVVW....',
+        '..gVVVVVW9...',
+        '.gVVVVVVW90..',
+        '.VVVVVVVW90..',
+        '..99AeW900...',
+        '.....AeB.....',
+        '.....AeB.....',
+        '.....AeB.....',
+        '.....AeB.....',
+        '.....AeB.....',
+        '.....AeB.....',
+        '.....eEB.....',
+        '.....EBF.....'], ink='ink')
+
     # retry: rund pil (procedurell ring, öppen uppe till höger, pilspets som pekar uppåt i högra änden)
     def ring_arrow(mirror=False):
         n = 14; cxr, cyr = 6.5, 7.5
@@ -806,7 +822,7 @@ ORDER16 = ['star', 'star_empty', 'drop', 'can', 'raincoat', 'storm', 'floor', 's
            'play', 'pause', 'calendar', 'streak', 'gift', 'friends', 'share', 'shop', 'book', 'check', 'cross', 'music',
            'sound', 'bell', 'globe', 'restore', 'heart', 'clock', 'trophy', 'arrow_l', 'arrow_r', 'info', 'more',
            'home', 'city', 'retry', 'rain', 'hint', 'crown', 'snow', 'mail', 'plus', 'umbrella', 'harvest', 'plant',
-           'trowel']
+           'trowel', 'build']
 ORDERBIG = ['star_big', 'star_big_empty']
 ORDERS = ['s_star', 's_drop', 's_lock', 's_check', 's_clock', 's_streak', 's_seed']
 

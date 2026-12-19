@@ -7,6 +7,7 @@ import { play, music, loop } from './sound.js';
 import { t } from './i18n.js';
 import { parse, makeSim, strStates, CPT, CELL } from './sim.js';
 import { save, persist, KVARTER, getLevel, getDaily, getVecka, recordWin, addTry, levelCount, dayNo } from './state.js';
+import { VERKTYG, lagg, sparaUtkast, utkast, bevisa, kod as takKod, EW, EH, MAX_BITAR } from './egen.js';
 
 const TS = 16;
 const PIECE_SOUND = { gutter: 'turn', leafL: 'leaf', leafR: 'leaf', hatch: 'hatch', spout: 'spin', pump: 'hatch', heater: 'hatch', kettle: 'spin' };
@@ -26,23 +27,26 @@ export function makePlay(G, spec) {
   // veckans storm (rapporten s6) går samma väg som dagens skur (tillbaka till start, ingen karta)
   const vecka = spec.vecka !== undefined;
   const daily = spec.daily !== undefined || vecka;
-  const L = vecka ? getVecka(spec.vecka) : daily ? getDaily(spec.daily) : getLevel(spec.room, spec.index);
-  const key = vecka ? 'vecka' : daily ? 'daily' : spec.room + ':' + spec.index;
+  // eget tak (rapporten s7): byggläget (edit) eller ett byggt tak som spelas (mitt eget eller en väns kod)
+  const egen = spec.egen || null, edit = !!egen?.edit;
+  const L = egen ? egen.L : vecka ? getVecka(spec.vecka) : daily ? getDaily(spec.daily) : getLevel(spec.room, spec.index);
+  const key = egen ? 'egen' : vecka ? 'vecka' : daily ? 'daily' : spec.room + ':' + spec.index;
+  let tool = egen?.tool || 'R', proving = null;
   const P = parse(L);
   const sol = L.sol ? strStates(P, L.sol) : null;
   let states = P.pieces.map((p) => p.s0);
   const vis = P.pieces.map((p) => p.s0);          // utritat läge (tonas mot states)
   const locked = new Set();
-  let sim = null, phase = 'setup', time = 0, acc = 0, phaseT = 0, hintsUsed = 0, secs = 0, result = null;
+  let sim = null, phase = edit ? 'edit' : 'setup', time = 0, acc = 0, phaseT = 0, hintsUsed = 0, secs = 0, result = null;
   const fx = [], petals = [];
   const fullT = [];
   let lastSnd = {}, tapRing = null, hintRing = null, lastAct = 0, lastLo = null, lastXf = null, loose = null;
-  const kv = daily ? null : KVARTER.find((k) => k.id === spec.room);
+  const kv = daily || egen ? null : KVARTER.find((k) => k.id === spec.room);
   const seed = 777;   // samma frö som bangeneratorn bevisade lösningen med (tools/banor.mjs)
   // Wrens pratbubbla
   let tut = null;
   const tutQ = [];
-  if (!daily && spec.room === 'k1' && spec.index === 0 && !save.tut.guide) {
+  if (edit) { /* inga tips i byggläget */ } else if (!daily && !egen && spec.room === 'k1' && spec.index === 0 && !save.tut.guide) {
     tutQ.push({ s: 'Hej, jag är Wren! Regnet hamnar fel på det här taket. Tryck på kopparrännan så att den vrids mot krukan.', at: 'piece', until: 'toggle' });
     tutQ.push({ s: 'Bra! Nu leder rännan vattnet rätt. Tryck på Släpp regnet.', at: 'rain', until: 'rain' });
     tutQ.push({ s: 'Titta hur vattnet rinner! När krukan är full blommar taket.', at: 'pots', until: 'tap', small: true });
@@ -58,13 +62,13 @@ export function makePlay(G, spec) {
   const tutDone = (ev, ty) => { if (tut && tut.until === ev && (!tut.ty || tut.ty === ty || (tut.ty === 'leafL' && ty === 'leafR'))) nextTut(); };
 
   music('tak');
-  if (!daily) save.cur = { key }; persist();
+  if (!daily && !egen) save.cur = { key }; persist();
   G.st8Once?.('forsta_tak_startat');
 
   // ---------- layout ----------
   const lay = () => {
     const W = ui.W, H = ui.H, BW = P.w * TS, BH = P.h * TS;
-    const top = ui.safeT + 30, bottom = H - ui.safeB - 52;
+    const top = ui.safeT + 30, bottom = H - ui.safeB - (edit ? 92 : 52);
     const free = bottom - top - BH - TS;
     const bx = Math.round((W - BW) / 2), by = top + Math.max(4, Math.floor(free / 2));
     return { W, H, BW, BH, bx, by, roofY: by + BH, barY: Math.max(by + BH + TS + 2, bottom) };
@@ -107,6 +111,44 @@ export function makePlay(G, spec) {
     G.st8Once?.('forsta_tips');
   }
 
+  // ---------- byggläget (rapporten s7) ----------
+  const TOOL_SPR = { R: ['gutter', 0], B: ['leaf_r', 3], H: ['hatch', 0], S: ['spout', 0], K: ['heater', 3], i: ['ice', 0], V: ['kettle', 0], '#': ['brick_a', 0] };
+  function drawEdit(c, Lo) {
+    const W = Lo.W, yb = Lo.barY;
+    // rutnätet: tunna linjer, så att det syns var en bit hamnar
+    c.globalAlpha = 0.18; c.fillStyle = '#fff8ec';
+    for (let x = 0; x <= EW; x++) c.fillRect(Lo.bx + x * TS, Lo.by, 1, Lo.BH);
+    for (let y = 0; y <= EH; y++) c.fillRect(Lo.bx, Lo.by + y * TS, Lo.BW, 1);
+    c.globalAlpha = 1;
+    const tools = VERKTYG.filter((v) => !v.kv || save.opened?.[v.kv]);
+    const cols = Math.min(6, tools.length), bw = 30, gap = 2, tot = cols * bw + (cols - 1) * gap, x0 = (W - tot) >> 1;
+    tools.forEach((v, i) => {
+      const x = x0 + (i % cols) * (bw + gap), y = yb + Math.floor(i / cols) * 28, sel = v.id === tool;
+      button(c, x, y, bw, 26, '', () => { tool = v.id; if (egen) egen.tool = v.id; }, { color: sel ? 'yellow' : 'cream', sound: 'click' });
+      const sp = TOOL_SPR[v.id];
+      if (sp) draw(c, sp[0], x + 7, y + 4, sp[1]);
+      else icon(c, v.id === 'moln' ? 'rain' : v.id === 'kruka' ? 'plant' : 'close', x + 7, y + 4);
+    });
+    const vt = tools.find((v) => v.id === tool);
+    const nb = P.pieces.length, rad = yb + Math.ceil(tools.length / cols) * 28 + 2;
+    text(c, fit(`${t(vt?.namn || '')} · ${t('Bitar {0}/{1}', nb, MAX_BITAR)}`, W - 16, 'small'), W / 2, rad, { font: 'small', align: 'center', color: C.paper, outline: C.ink });
+    const by2 = rad + 11;
+    button(c, 8, by2, 60, 26, t('Töm'), () => G.menus.show('egenTom'), { color: 'cream', icon: 'retry', font: 'med' });
+    button(c, 72, by2, W - 80, 26, proving !== null ? t('Räknar … {0} %', Math.round(proving * 100)) : t('Prova taket'), prova, { color: 'yellow', icon: 'play' });
+  }
+  async function prova() {
+    if (proving !== null) return;
+    if (!P.pots.length) { play('fel'); G.flash = { s: t('Ställ minst en kruka på taket längst ner.'), life: 2 }; return; }
+    if (!P.pieces.length) { play('fel'); G.flash = { s: t('Lägg minst en bit som går att vrida.'), life: 2 }; return; }
+    proving = 0;
+    const r = await bevisa(L, (q) => { proving = q; });
+    proving = null;
+    if (G.scene?.P !== P) return;   // spelaren har lämnat bygget
+    if (!r.ok) { play('fel'); G.flash = { s: r.fel === 'tva' ? t('Taket går inte att klara med tre stjärnor. Ändra något.') : t('Inget läge räddar taket. Ändra något.'), life: 2.6 }; return; }
+    G.st8Once?.('eget_tak_bevisat');
+    G.goto('play', { egen: { L: r.L, mine: true, kod: takKod(r.L), latt: r.latt } });
+  }
+
   function finish() {
     const r = sim.result();
     loop('flow', 0);
@@ -116,15 +158,15 @@ export function makePlay(G, spec) {
       // dropparna som är kvar faller färdigt och tonas bort (rapporten a2: de hängde stilla under regnbågen)
       const Lo = lay();
       loose = sim.drops.map((d) => ({ x: Lo.bx + d.x * CELL, y: Lo.by + d.y * CELL, vy: Math.max(60, (d.vy || 0) * 40) }));
-      const rec = recordWin(vecka ? 'vecka' : daily ? 'daily' : spec.room, vecka ? spec.vecka : daily ? spec.daily : spec.index, r.stars, secs);
-      result = { ...r, ...rec, spec, daily, vecka, secs, hints: hintsUsed, key, L };
+      const rec = egen ? {} : recordWin(vecka ? 'vecka' : daily ? 'daily' : spec.room, vecka ? spec.vecka : daily ? spec.daily : spec.index, r.stars, secs);
+      result = { ...r, ...rec, spec, daily, vecka, egen, secs, hints: hintsUsed, key, L };
       for (let k = 0; k < 40; k++) petals.push({ x: Math.random() * ui.W, y: -10 - Math.random() * 120, vx: (Math.random() - 0.5) * 20, vy: 20 + Math.random() * 30, s: Math.random() < 0.5 ? 'petal_p' : 'petal_y', ph: Math.random() * 6 });
     } else {
       phase = 'fail'; phaseT = time;
-      const tries = addTry(key);
+      const tries = egen ? 1 : addTry(key);
       play('fel');
       const pt = sim.targets.filter((g) => !g.can);
-      result = { ...r, tries, key, spec, daily, vecka, need: pt.map((g) => g.need), kinds: pt.map((g) => g.kind) };
+      result = { ...r, tries, key, spec, daily, vecka, egen, need: pt.map((g) => g.need), kinds: pt.map((g) => g.kind) };
     }
   }
 
@@ -322,7 +364,7 @@ export function makePlay(G, spec) {
       // regnet över allt
       // (före skuren bara ett tunt duggregn, så att det syns att knappen släpper det riktiga regnet)
       const rn = spr('rain_fx');
-      if (rn && phase !== 'bloom') { const o = Math.floor(time * 4) % 4; c.globalAlpha = phase === 'setup' ? 0.25 : 1; for (let y = -64 + Math.floor((time * 90) % 64); y < H; y += 64) for (let x = 0; x < W; x += 64) draw(c, 'rain_fx', x, y, o); c.globalAlpha = 1; }
+      if (rn && phase !== 'bloom') { const o = Math.floor(time * 4) % 4; c.globalAlpha = phase === 'setup' || phase === 'edit' ? 0.25 : 1; for (let y = -64 + Math.floor((time * 90) % 64); y < H; y += 64) for (let x = 0; x < W; x += 64) draw(c, 'rain_fx', x, y, o); c.globalAlpha = 1; }
       // kronblad och regnbåge när taket är räddat
       if (phase === 'bloom') {
         const el = time - phaseT;
@@ -339,15 +381,19 @@ export function makePlay(G, spec) {
 
       // ---------- överst: tillbaka, rubrik, stjärnor, tips ----------
       const y0 = ui.safeT + 3;
-      roundButton(c, 4, y0, 'pause', () => G.menus.show('pause'), { sound: 'open' });
-      const title = vecka ? t('Veckans storm') : daily ? t('Dagens skur') : t(kv.name), sub = vecka ? `#${spec.vecka + 1}` : daily ? `#${spec.daily + 1}` : t('Tak {0}', spec.index + 1);
+      // eget tak: tillbaka till bygget (mitt tak) eller till start (byggläget, en väns tak har pausrutan)
+      if (edit) roundButton(c, 4, y0, 'back', () => G.goto('start'), { sound: 'close' });
+      else if (egen?.mine) roundButton(c, 4, y0, 'back', () => G.goto('play', { egen: { L: utkast(), edit: true } }), { sound: 'close' });
+      else roundButton(c, 4, y0, 'pause', () => G.menus.show('pause'), { sound: 'open' });
+      const title = egen ? (edit ? t('Bygg ett tak') : egen.mine ? t('Ditt tak') : t('En väns tak')) : vecka ? t('Veckans storm') : daily ? t('Dagens skur') : t(kv.name), sub = egen ? (edit ? t('Tryck på en ruta') : egen.kod || '') : vecka ? `#${spec.vecka + 1}` : daily ? `#${spec.daily + 1}` : t('Tak {0}', spec.index + 1);
       const wT = Math.max(tw(title, 'med'), tw(sub, 'small')) + 18;
       nine(c, 'panel_wood', (W - wT) >> 1, y0, wT, 24, (cc, X, Y, W2, H2) => { cc.fillStyle = '#d87a40'; cc.fillRect(X, Y, W2, H2); });
       text(c, title, W / 2, y0 + 4, { align: 'center', color: C.paper, shadow: C.warm });
       text(c, sub, W / 2, y0 + 15, { font: 'small', align: 'center', color: C.cream2 });
       // med 0 tips visar knappen «+» och öppnar «Tipsen är slut» (rapporten p4)
-      roundButton(c, W - 28, y0, 'hint', () => hint(), { badge: save.hints > 0 ? save.hints : '+', badgeColor: save.hints > 0 ? undefined : C.terra, sound: false });
-      text(c, t('Tips'), W - 14, y0 + 30, { font: 'small', align: 'center', color: C.paper, outline: C.ink });
+      if (!egen) roundButton(c, W - 28, y0, 'hint', () => hint(), { badge: save.hints > 0 ? save.hints : '+', badgeColor: save.hints > 0 ? undefined : C.terra, sound: false });
+      if (!egen) text(c, t('Tips'), W - 14, y0 + 30, { font: 'small', align: 'center', color: C.paper, outline: C.ink });
+      if (edit) { drawEdit(c, Lo); return; }
       // ---------- nedtill: droppar, krukor, knappar ----------
       const yb = Lo.barY;
       const potsFull = tg.filter((g) => !g.can && g.n >= g.need).length, pots = tg.filter((g) => !g.can).length;
@@ -393,6 +439,16 @@ export function makePlay(G, spec) {
     pointerDown(x, y) {
       if (phase === 'bloom' || phase === 'won') return;
       const Lo = lay();
+      if (edit) {
+        // byggläget: verktyget läggs i rutan som trycktes
+        const tx = Math.floor((x - Lo.bx) / TS), ty = Math.floor((y - Lo.by) / TS);
+        if (proving !== null || tx < 0 || ty < 0 || tx >= EW || ty >= EH) return;
+        const r = lagg(L, VERKTYG.find((v) => v.id === tool), tx, ty);
+        if (r.fel) { play('fel'); G.flash = { s: t(r.fel, r.arg), life: 1.8 }; return; }
+        play(tool === 'sudd' ? 'close' : 'click'); sparaUtkast(r.L);
+        G.scene = makePlay(G, { egen: { L: r.L, edit: true, tool } });
+        return;
+      }
       // närmaste bit inom en dryg ruta (bitarna är små på telefonen)
       let best = -1, bd = 1e9;
       P.pieces.forEach((p, i) => { const cx = Lo.bx + p.x * TS + 8, cy = Lo.by + p.y * TS + 8, d = Math.max(Math.abs(x - cx), Math.abs(y - cy)); if (d < 13 && d < bd) { bd = d; best = i; } });
@@ -403,7 +459,7 @@ export function makePlay(G, spec) {
     solve() { if (sol) sol.forEach((v, i) => { if (states[i] !== v && !locked.has(i)) toggle(i, true); }); },
     // testkrok: var bitarna står (mitten i spelpixlar) och vilka som står fel
     // (i grundskalans koordinater även när scenen ritas större, se main.js)
-    _test() { const Lo = lastLo || lay(), f = lastXf || { k: 1, dx: 0 }; return { phase, tut: !!tut, tutAt: tut?.at || null, steam: sim ? sim.drops.filter((d) => d.steam).length : 0, wrong: sol ? sol.map((v, i) => (states[i] !== v ? i : -1)).filter((i) => i >= 0) : [], xy: P.pieces.map((p) => [(Lo.bx + p.x * TS + 8) * f.k + f.dx, (Lo.by + p.y * TS + 8) * f.k]) }; },
+    _test() { const Lo = lastLo || lay(), f = lastXf || { k: 1, dx: 0 }; return { phase, bx: Lo.bx, by: Lo.by, k: f.k, dx: f.dx, tool, tut: !!tut, tutAt: tut?.at || null, steam: sim ? sim.drops.filter((d) => d.steam).length : 0, wrong: sol ? sol.map((v, i) => (states[i] !== v ? i : -1)).filter((i) => i >= 0) : [], xy: P.pieces.map((p) => [(Lo.bx + p.x * TS + 8) * f.k + f.dx, (Lo.by + p.y * TS + 8) * f.k]) }; },
   };
 }
 
