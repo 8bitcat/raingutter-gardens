@@ -263,7 +263,11 @@ export function makePlay(G, spec) {
         const el = time - phaseT;
         const rb = spr('rainbow'); if (rb) { c.globalAlpha = Math.min(1, el * 2); draw(c, 'rainbow', W / 2 - rb.w / 2, by + 10); c.globalAlpha = 1; }
         for (const p of petals) { p.y += p.vy * dt; p.x += (p.vx + Math.sin(time * 2 + p.ph) * 12) * dt; draw(c, p.s, p.x, p.y, Math.floor(time * 6 + p.ph)) || (c.fillStyle = p.s === 'petal_p' ? '#ffb8cc' : C.sun, c.fillRect(p.x, p.y, 2, 2)); }
-        if (el > 1.8 && result) { phase = 'won'; G.onWin(result); }
+        if (el > 1.8 && result) {
+          // guiden räknas klar när skuren är slut, även om spelaren inte tryckte på bubblan (m1: intro_klar räknades för lågt)
+          if (tut?.at === 'pots') { tutQ.length = 0; nextTut(); }
+          phase = 'won'; G.onWin(result);
+        }
       }
       if (phase === 'fail' && time - phaseT > 0.9 && !G.menus.open) { phase = 'failed'; G.menus.show('lose', result); }
 
@@ -299,8 +303,11 @@ export function makePlay(G, spec) {
       // ---------- Wrens pratbubbla ----------
       if (tut && !G.menus.open) {
         const bw = W - 16, th = paraH(t(tut.s), bw - 56) + 22, bxx = 8, byy = Math.max(ui.safeT + 30, by - 4 - (tut.at === 'rain' || tut.at === 'pots' ? 0 : 0));
-        let yy = tut.at === 'rain' || tut.at === 'pots' || tut.at === 'can' ? by + 30 : yb - th - 6;
+        let yy = tut.at === 'rain' || tut.at === 'can' ? by + 30 : yb - th - 6;
         yy = Math.max(ui.safeT + 30, Math.min(yy, yb - th - 4));
+        // steg 3 (titta på vattnet): bubblan över knappraden, som inte behövs medan det regnar, så att rännan och
+        // vattnet syns (rapporten 19 dec, m1: bubblan låg över rännan)
+        if (tut.at === 'pots') yy = H - ui.safeB - th - 2;
         nine(c, 'bubble', bxx, yy, bw, th, (cc, X, Y, W2, H2) => { cc.fillStyle = C.cream; cc.fillRect(X, Y, W2, H2); });
         draw(c, 'wren_face_happy', bxx + 5, yy + 5) || (c.fillStyle = C.sun, c.fillRect(bxx + 6, yy + 6, 36, 36));
         para(c, t(tut.s), bxx + 48, yy + 6, bw - 56, { color: C.ink });

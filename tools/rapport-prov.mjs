@@ -78,6 +78,25 @@ const PROV = {
   },
 };
 
+// m1: steg 3 ligger över knappraden, och guiden räknas klar utan tryck på bubblan
+PROV.m1 = async (browser) => {
+  for (const sz of ['s390', 's430']) {
+    console.log(`m1 ${sz}`);
+    const { page, ctx } = await oppna(browser, sz, null);
+    await page.evaluate(() => window.__gh.G.goto('play', { room: 'k1', index: 0 }));
+    await vanta(page, 500);
+    const t0 = await test(page); await tryck(page, t0.xy[0][0] + 3, t0.xy[0][1] + 3);
+    await tryckHit(page, 'r.sh === 28 && r.sw > 100', 'Släpp regnet');
+    await vanta(page, 900);
+    await bild(page, `m1-${sz}-regn`);
+    await vanta(page, 4200);
+    const g = await page.evaluate(() => ({ guide: window.__gh.save.tut.guide, sent: !!window.__gh.save.sent?.intro_klar, menu: window.__gh.G.menus.open }));
+    ok(g.menu === 'win', `${sz}: vinstrutan kom (${g.menu})`);
+    ok(g.guide === 1 && g.sent, `${sz}: guiden räknas klar utan tryck på bubblan (guide=${g.guide}, intro_klar=${g.sent})`);
+    await ctx.close();
+  }
+};
+
 const srv = await startServer(PORT);
 const browser = await chromium.launch({ args: ['--use-angle=d3d11'] });
 const valda = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(PROV);
