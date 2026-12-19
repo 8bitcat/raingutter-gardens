@@ -114,3 +114,4 @@
 - 2026-12-19: s2 Vårskurarna (15–28 feb 2027) via handelse.json:s lista, med tema (namn, texter, tulpan, kronblad på startskärmen). Rekommenderat val: start 15 feb, 14 dagar, samma belöningar som julen.
 - 2026-12-19: s4 Drizzlewick blommar: alla takträdgårdar börjar torra och slår ut per kvarter (Kopparbacken får de 6 som syns bäst), nya växer upp med glitter. Rekommenderat val: torr stad för nya spelare.
 - 2026-12-19: s6 Veckans storm: knapp «Vecka» bredvid Dagens skur efter 15 tak, 52 tak med få droppar över (js/veckans.js), 60 frön första gången, topplistan raingutter.veckans (veckovis, granskas med 1.2), notis måndag 10:00. Rekommenderade val: öppnas efter 15 tak, 60 frön.
+- 2026-12-19: s3 Grannarnas beställningar i växthuset: en granne i taget beställer 1–3 av en upplåst sort, ger 0,6 × skörden + 20 frön och 1 tips, nästa efter 2 h. Öppnas efter guiden och två skördar. Rekommenderade val: 1 tips per beställning, 2 h paus.
