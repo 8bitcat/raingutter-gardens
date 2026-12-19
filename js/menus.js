@@ -398,7 +398,9 @@ export function makeMenus(G) {
       else icon(c, r.icon || 'gift', x + w / 2 - 8, y + 22 + bob);
       { const tf = tw(r.title, 'big') > w - 12 ? 'med' : 'big'; text(c, fit(r.title, w - 12, tf), x + w / 2, y + (tf === 'big' ? 52 : 55), { font: tf, align: 'center', color: C.ink }); }
       para(c, r.text || '', p.x, y + 70, p.w, { align: 'center', color: C.green3 });
-      button(c, x + 40, y + h - 30, w - 80, 22, r.go ? t('Visa') : t('Fint!'), () => { M.hide(); r.go?.(); }, { font: 'med' });
+      // ett erbjudande (r.later) får «Inte nu» bredvid, och knappen kan ha en egen text (r.goLabel)
+      if (r.later) { button(c, p.x, y + h - 30, (p.w - 4) >> 1, 22, t('Inte nu'), () => M.hide(), { color: 'cream', font: 'med' }); button(c, p.x + ((p.w + 4) >> 1), y + h - 30, (p.w - 4) >> 1, 22, r.goLabel || t('Visa'), () => { M.hide(); r.go?.(); }, { font: 'med', color: 'yellow' }); }
+      else button(c, x + 40, y + h - 30, w - 80, 22, r.go ? r.goLabel || t('Visa') : t('Fint!'), () => { M.hide(); r.go?.(); }, { font: 'med' });
     },
   };
   M._ = { get arg() { return arg; }, fr };

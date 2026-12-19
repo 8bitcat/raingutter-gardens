@@ -220,6 +220,9 @@ export const TX = {
   "Meny": "Menü",
   "Klara {0} tak till, så öppnas dagens skur.": "Schaffe noch {0} Dächer, dann öffnet der Tagesschauer.",
   "Öppnas efter tak {0} ({1}/{0})": "Öffnet nach Dach {0} ({1}/{0})",
+  "Gillar du svåra tak?": "Magst du schwere Dächer?",
+  "Stormkvarteret har 30 till. Prova det första gratis!": "Sturmviertel hat 30 weitere. Probier das erste gratis!",
+  "Prova gratis": "Gratis testen",
 };
 export const ADJ = ["Fröhliche", "Sonnige", "Schläfrige", "Fleißige", "Mutige", "Weise", "Freche", "Liebe", "Muntere", "Ruhige", "Neugierige", "Stolze", "Sanfte", "Flinke", "Schüchterne", "Glückliche"];
 export const VAXT = ["Sonnenblume", "Distel", "Morchel", "Seerose", "Orchidee", "Kaktee", "Tulpe"];

@@ -277,6 +277,29 @@ PROV.p4 = async (browser) => {
   await ctx.close();
 };
 
+// p5: tre stjärnor i Luckhusen → Stormkvarteret med ett gratis tak
+PROV.p5 = async (browser) => {
+  const sv = JSON.parse(JSON.stringify(MITT)); sv.stars = { k1: Array(15).fill(3), k2: Array(15).fill(3), k3: [3, 3, 3, 3, 3] }; sv.wins = 40; sv.opened = { k1: 1, k2: 1, k3: 1, k4: 1 };
+  const { page, ctx } = await oppna(browser, 's390', sv);
+  await page.evaluate(() => window.__gh.G.goto('play', { room: 'k3', index: 5 }));
+  await vanta(page, 500);
+  await page.evaluate(() => window.__gh.G.scene.solve());
+  await tryckHit(page, 'r.sh === 28 && r.sw > 100', 'Släpp regnet');
+  for (let i = 0; i < 100; i++) { if ((await scen(page)).menu === 'win') break; await vanta(page, 100); }
+  await vanta(page, 800);
+  { const hs = await hits(page), s0 = Math.min(...hs.map((h) => h.S)); const r = hs.filter((h) => h.S === s0 && h.sh === 28 && h.sw > 100).sort((a, b) => b.y - a.y)[0]; await tryck(page, r.x + r.w / 2, r.y + r.h / 2); }
+  await vanta(page, 500);
+  const m = await page.evaluate(() => ({ menu: window.__gh.G.menus.open, title: window.__gh.G.menus._.arg?.title }));
+  ok(m.menu === 'reward' && /svåra/.test(m.title || ''), `erbjudandet efter vinsten (${m.menu}: ${m.title})`);
+  await bild(page, 'p5-erbjudande');
+  await tryckHit(page, 'r.sh === 28 && r.sw > 50 && r.sw < 100 && r.x > 110', 'Prova gratis');
+  await vanta(page, 500);
+  const sp = await page.evaluate(() => window.__gh.G.scene?.spec);
+  ok(sp?.room === 'storm' && sp.index === 0, `Prova gratis startar Stormkvarterets första tak (${JSON.stringify(sp)})`);
+  await bild(page, 'p5-storm');
+  await ctx.close();
+};
+
 const srv = await startServer(PORT);
 const browser = await chromium.launch({ args: ['--use-angle=d3d11'] });
 const valda = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(PROV);

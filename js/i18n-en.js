@@ -231,4 +231,7 @@ export const EN = {
   "Meny": "Menu",
   "Klara {0} tak till, så öppnas dagens skur.": "Solve {0} more roofs to open the daily shower.",
   "Öppnas efter tak {0} ({1}/{0})": "Opens after roof {0} ({1}/{0})",
+  "Gillar du svåra tak?": "Like hard roofs?",
+  "Stormkvarteret har 30 till. Prova det första gratis!": "Storm District has 30 more. Try the first one free!",
+  "Prova gratis": "Try free",
 };

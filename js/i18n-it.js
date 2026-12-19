@@ -220,6 +220,9 @@ export const TX = {
   "Meny": "Menu",
   "Klara {0} tak till, så öppnas dagens skur.": "Completa altri {0} tetti per aprire l'acquazzone del giorno.",
   "Öppnas efter tak {0} ({1}/{0})": "Si apre dopo il tetto {0} ({1}/{0})",
+  "Gillar du svåra tak?": "Ti piacciono i tetti difficili?",
+  "Stormkvarteret har 30 till. Prova det första gratis!": "Quartiere Tempesta ne ha altri 30. Prova il primo gratis!",
+  "Prova gratis": "Prova gratis",
 };
 export const ADJ = ["Felice", "Solare", "Dormiente", "Diligente", "Prode", "Sapiente", "Birbante", "Gentile", "Vivace", "Mite", "Ficcanaso", "Nobile", "Dolce", "Veloce", "Umile", "Vincente"];
 export const VAXT = ["Girasole", "Felce", "Fungo", "Ninfea", "Orchidea", "Cactus", "Tulipano"];

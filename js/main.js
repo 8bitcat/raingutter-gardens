@@ -121,6 +121,10 @@ const G = {
     for (const kv of KVARTER) if (!kv.paid && kvOpen(kv) && !opened[kv.id]) { opened[kv.id] = 1; persist(); play('room', { delay: 1.2 }); G.menus.reward({ icon: 'city', title: t('Nytt kvarter: {0}', t(kv.name)), text: t('Nytt där: {0}.', t(kv.partName)), go: () => G.goto('map', kv.id) }); G.st8Once('kvarter_' + kv.id); }
     // Stormkvarteret erbjuds när Luckhusen (kvarter 3) är klart, och tidigast efter tio klarade tak
     if (!r.daily && r.spec.room === 'k3' && roomSolved('k3') >= levelCount('k3') && !owns('storm') && !save.offered.storm && totalSolved() >= 10) { save.offered.storm = 1; persist(); G.st8Once('erbjudande_visat:storm_luckhusen'); G.menus.reward({ icon: 'storm', title: t('Stormkvarteret'), text: t('Hela Luckhusen räddat! Det finns 30 extra svåra tak i åskvädret.'), go: () => G.menus.show('shop', 'storm') }); }
+    // Stormkvarteret efter en vinst med tre stjärnor i Luckhusen, en gång, med det första taket gratis (rapporten p5)
+    else if (!r.daily && r.spec.room === 'k3' && r.stars === 3 && roomSolved('k3') >= 5 && !owns('storm') && !save.offered.storm && !save.offered.stormProv) { save.offered.stormProv = 1; persist(); G.st8Once('erbjudande_visat:storm_vinst'); G.menus.reward({ icon: 'storm', title: t('Gillar du svåra tak?'), text: t('Stormkvarteret har 30 till. Prova det första gratis!'), goLabel: t('Prova gratis'), later: true, go: () => { G.st8Once('storm_prov'); G.goto('play', { room: 'storm', index: 0 }); } }); }
+    // efter provtaket: vägen till butiken
+    if (!r.daily && r.spec.room === 'storm' && !owns('storm')) { G.st8Once('erbjudande_visat:storm_provtak'); G.menus.reward({ icon: 'storm', title: t('Stormkvarteret'), text: t('30 extra svåra tak i åskvädret, med eget tema.'), goLabel: t('Öppna i butiken'), later: true, go: () => G.menus.show('shop', 'storm') }); }
     G.menus.show('win', r);
   },
   // efter «Taket räddat!»: först frågan om notiser (efter andra klarade taket), sedan betygsfrågan i ett glatt ögonblick

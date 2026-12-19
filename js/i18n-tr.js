@@ -220,6 +220,9 @@ export const TX = {
   "Meny": "Menü",
   "Klara {0} tak till, så öppnas dagens skur.": "Günün sağanağını açmak için {0} çatı daha çöz.",
   "Öppnas efter tak {0} ({1}/{0})": "{0}. çatıdan sonra açılır ({1}/{0})",
+  "Gillar du svåra tak?": "Zor çatıları sever misin?",
+  "Stormkvarteret har 30 till. Prova det första gratis!": "Fırtına Mahallesi'nde 30 tane daha var. İlkini ücretsiz dene!",
+  "Prova gratis": "Ücretsiz dene",
 };
 export const ADJ = ['Neşeli', 'Güneşli', 'Uykulu', 'Çalışkan', 'Cesur', 'Bilge', 'Yaramaz', 'Sevecen', 'Canlı', 'Sakin', 'Meraklı', 'Gururlu', 'Nazik', 'Hızlı', 'Utangaç', 'Şanslı'];
 export const VAXT = ['Ayçiçeği', 'Eğrelti', 'Mantar', 'Nilüfer', 'Orkide', 'Kaktüs', 'Lale'];
