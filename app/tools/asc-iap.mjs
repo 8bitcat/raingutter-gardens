@@ -49,6 +49,9 @@ const PRODUKTER = [
     'en-US': ['Greenhouse Floor', 'Six more boxes, everything grows 2x'], sv: ['Växthusvåning', 'Sex lådor till, allt växer dubbelt'] } },
   { sku: PFX + 'raincoat', typ: 'CONSUMABLE', usd: 2.99, loc: {
     'en-US': ['Raincoat', '10 hints and 300 seeds'], sv: ['Regnrock', '10 tips och 300 frön'] } },
+  // Wrens garderob (rapporten p6, 19 dec): bara utseende, $1.99 (19 kr)
+  { sku: PFX + 'coats', typ: 'NON_CONSUMABLE', usd: 1.99, loc: {
+    'en-US': ["Wren's Wardrobe", 'Three raincoats and boots for Wren'], sv: ['Wrens garderob', 'Tre regnrockar och stövlar till Wren'] } },
 ];
 for (const P of PRODUKTER) {
   P.namn = P.loc['en-US'][0];   // referensnamnet i App Store Connect
