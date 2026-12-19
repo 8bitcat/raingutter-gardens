@@ -260,6 +260,23 @@ PROV.p3 = async (browser) => {
   await ctx.close();
 };
 
+// p4: 0 tips → «+» på knappen och Regnrocken från tak 6
+PROV.p4 = async (browser) => {
+  const sv = JSON.parse(JSON.stringify(MITT)); sv.stars = { k1: Array(5).fill(3) }; sv.hints = 0;
+  const { page, ctx } = await oppna(browser, 's390', sv);
+  await page.evaluate(() => window.__gh.G.goto('play', { room: 'k1', index: 5 }));
+  await vanta(page, 500);
+  await bild(page, 'p4-plus');
+  await tryckHit(page, 'r.sw === 28 && r.x > 150', 'Tips');
+  await vanta(page, 400);
+  ok((await scen(page)).menu === 'nohints', 'tipsknappen öppnar Tipsen är slut');
+  await bild(page, 'p4-slut');
+  await tryckHit(page, 'r.sh === 28 && r.sw > 140', 'Regnrock: 10 tips');
+  await vanta(page, 300);
+  ok((await scen(page)).menu === 'shop', 'Regnrocken öppnar butiken');
+  await ctx.close();
+};
+
 const srv = await startServer(PORT);
 const browser = await chromium.launch({ args: ['--use-angle=d3d11'] });
 const valda = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(PROV);

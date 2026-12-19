@@ -331,7 +331,8 @@ export function makeMenus(G) {
 
     nohints(c) {
       dim(c);
-      const w = 180, offer = totalSolved() >= 10, h = offer ? 132 : 104, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Tipsen är slut'), close);
+      // Regnrocken från tak 6 (rapporten p4: förut tak 10, och då har de flesta redan slutat)
+      const w = 180, offer = totalSolved() >= 5, h = offer ? 132 : 104, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Tipsen är slut'), close);
       icon(c, 'hint', p.x + p.w / 2 - 8, p.y);
       para(c, t('Regnliljor i växthuset och dagens gåva ger nya tips.'), p.x, p.y + 20, p.w, { align: 'center', color: C.ink });
       if (offer) G.st8Once?.('erbjudande_visat:raincoat_tips_slut');

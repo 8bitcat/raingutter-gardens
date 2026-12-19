@@ -302,7 +302,8 @@ export function makePlay(G, spec) {
       nine(c, 'panel_wood', (W - wT) >> 1, y0, wT, 24, (cc, X, Y, W2, H2) => { cc.fillStyle = '#d87a40'; cc.fillRect(X, Y, W2, H2); });
       text(c, title, W / 2, y0 + 4, { align: 'center', color: C.paper, shadow: C.warm });
       text(c, sub, W / 2, y0 + 15, { font: 'small', align: 'center', color: C.cream2 });
-      roundButton(c, W - 28, y0, 'hint', () => hint(), { badge: save.hints, sound: false });
+      // med 0 tips visar knappen «+» och öppnar «Tipsen är slut» (rapporten p4)
+      roundButton(c, W - 28, y0, 'hint', () => hint(), { badge: save.hints > 0 ? save.hints : '+', badgeColor: save.hints > 0 ? undefined : C.terra, sound: false });
       text(c, t('Tips'), W - 14, y0 + 30, { font: 'small', align: 'center', color: C.paper, outline: C.ink });
       // ---------- nedtill: droppar, krukor, knappar ----------
       const yb = Lo.barY;
