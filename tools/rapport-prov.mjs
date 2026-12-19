@@ -1,0 +1,87 @@
+// Prov för rapportens förslag (19 dec): kör spelet i Playwright i flera iPhone-storlekar, trycker med riktiga tryck
+// och tar skärmbilder till work/rapport-prov/. Tryckytorna läses genom att ui.hit lindas in (grundskalans koordinater).
+//   node tools/rapport-prov.mjs [prov …]   (utan namn: alla)
+import { chromium } from 'playwright';
+import fs from 'node:fs';
+import path from 'node:path';
+import { startServer } from './serve.mjs';
+
+const PORT = 8987, UT = path.resolve('work/rapport-prov');
+fs.mkdirSync(UT, { recursive: true });
+const SIZES = { s390: [390, 844, 3], s430: [430, 932, 3], se: [375, 667, 2] };
+const fel = [];
+const ok = (v, msg) => { console.log((v ? '  ✓ ' : '  ✗ ') + msg); if (!v) fel.push(msg); };
+
+const ATTRAPP = `window.__hits=[];`;
+async function oppna(browser, sz, saveObj, extra = '') {
+  const [w, h, d] = SIZES[sz];
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: d, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => fel.push(`${sz}: ${e.message}`));
+  await page.addInitScript(([s]) => { localStorage.clear(); if (s) localStorage.setItem('raingutter.save', s); localStorage.setItem('raingutter.notis', JSON.stringify({ asked: 1 })); }, [saveObj ? JSON.stringify(saveObj) : null]);
+  await page.goto(`http://127.0.0.1:${PORT}/index.html?safe=1&las=1&lang=sv${extra}`);
+  await page.waitForFunction(() => window.__gh?.ready, null, { timeout: 30000 });
+  // tryckytorna i grundskalan: lägg på en mätare runt ui.hit
+  await page.evaluate(() => {
+    const ui = window.__gh.ui, oh = ui.hit.bind(ui), ob = ui.begin.bind(ui);
+    ui.begin = () => { window.__hits = window.__hitsNy || []; window.__hitsNy = []; ob(); };
+    ui.hit = (x, y, w, h, f, o) => { const k = ui.xf?.k || 1, dx = ui.xf?.dx || 0; window.__hitsNy.push({ x: x * k + dx, y: y * k, w: w * k, h: h * k, sw: w, sh: h, S: ui.S, W: ui.W }); return oh(x, y, w, h, f, o); };
+  });
+  await page.waitForTimeout(300);
+  return { page, ctx };
+}
+const vanta = (page, ms) => page.waitForTimeout(ms);
+// tryck på en punkt i grundskalans koordinater
+async function tryck(page, gx, gy) {
+  const [sx, sy] = await page.evaluate(([x, y]) => { const ui = window.__gh.ui, d = window.devicePixelRatio, cw = Math.round(window.innerWidth * d), OX = Math.floor((cw - ui.W * ui.S) / 2); return [(x * ui.S + OX) / d, (y * ui.S) / d]; }, [gx, gy]);
+  await page.touchscreen.tap(sx, sy);
+  await vanta(page, 250);
+}
+const hits = (page) => page.evaluate(() => window.__hits);
+async function tryckHit(page, pred, namn) {
+  const hs = await hits(page); const r = hs.find(new Function('r', 'return ' + pred));
+  if (!r) { ok(false, `hittar ingen tryckyta: ${namn}`); return null; }
+  await tryck(page, r.x + r.w / 2, r.y + r.h / 2); return r;
+}
+const bild = (page, namn) => page.screenshot({ path: path.join(UT, namn + '.jpg'), type: 'jpeg', quality: 70, scale: 'css' });
+const test = (page) => page.evaluate(() => window.__gh.G.scene?._test?.() || null);
+const scen = (page) => page.evaluate(() => ({ scene: window.__gh.G.sceneName, menu: window.__gh.G.menus.open, S: window.__gh.ui.S }));
+
+const PROV = {
+  // u1: taket i större skala, tryck på bitarna och knapparna, guiden på tak 1
+  async u1(browser) {
+    for (const sz of Object.keys(SIZES)) {
+      console.log(`u1 ${sz}`);
+      const { page, ctx } = await oppna(browser, sz, null);
+      await page.evaluate(() => window.__gh.G.goto('play', { room: 'k1', index: 0 }));
+      await vanta(page, 500);
+      const S = await page.evaluate(() => ({ base: window.__gh.ui.S, hs: window.__hits.filter((h) => h.S !== window.__gh.ui.S).length }));
+      await bild(page, `u1-${sz}-1`);
+      const t0 = await test(page);
+      ok(t0?.tutAt === 'piece', `${sz}: guiden pekar på rännan (${t0?.tutAt})`);
+      const [x, y] = t0.xy[0];
+      await tryck(page, x + 3, y + 3);
+      const t1 = await test(page);
+      ok(t1.tutAt === 'rain', `${sz}: tryck på rännan går vidare (${t1.tutAt})`);
+      const sl = await tryckHit(page, 'r.sh === 28 && r.sw > 100', 'Släpp regnet');
+      await vanta(page, 400);
+      const t2 = await test(page);
+      ok(t2.phase === 'rain', `${sz}: Släpp regnet startar skuren (${t2.phase})`);
+      await bild(page, `u1-${sz}-2`);
+      await vanta(page, 4500);
+      const sc = await scen(page);
+      ok(sc.menu === 'win', `${sz}: Taket räddat! (${sc.menu})`);
+      ok(S.hs > 0 || sz === 'x', `${sz}: scenen ritas i större skala (grund S=${S.base}, scenens ytor ${S.hs})`);
+      await bild(page, `u1-${sz}-3`);
+      await ctx.close();
+    }
+  },
+};
+
+const srv = await startServer(PORT);
+const browser = await chromium.launch({ args: ['--use-angle=d3d11'] });
+const valda = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(PROV);
+for (const n of valda) await PROV[n](browser);
+await browser.close(); srv.close();
+console.log(fel.length ? `\n${fel.length} FEL:\n` + fel.join('\n') : '\nInga fel.');
+process.exit(fel.length ? 1 : 0);

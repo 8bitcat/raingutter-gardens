@@ -58,6 +58,31 @@ function resize() {
 }
 setInterval(() => { const [a, b] = safe(); if (a + '/' + b !== lastSafe) resize(); }, 500);
 
+// Taket ett steg större (rapporten 19 dec, u1): spelscenen ritas i skala S+1 när taket och knapparna får plats
+// (390 → 6, 430 → 7, SE → 4). Menyerna, kartan och växthuset behåller skalan S. Scenens tryckytor räknas om till
+// S-koordinater (ui.xf), så att menyerna och provverktygen fungerar som förut.
+let SP = null;
+function sceneScale() {
+  const sc = G.scene;
+  if (G.sceneName !== 'play' || !sc?.P) return null;
+  const S2 = S + 1, cw = canvas.width, ch = canvas.height;
+  const W2 = Math.min(Math.floor(cw / S2), 264), H2 = Math.ceil(ch / S2);
+  const [st, sb] = safe();
+  const sT = Math.ceil(st * dpr / S2), sB = Math.ceil(sb * dpr / S2);
+  const BW = sc.P.w * 16, BH = sc.P.h * 16;
+  if (W2 < BW + 8 || H2 - sB - 52 - (sT + 30) - BH - 16 < 12) return null;
+  const OX2 = Math.floor((cw - W2 * S2) / 2);
+  return { S: S2, W: W2, H: H2, safeT: sT, safeB: sB, OX: OX2, k: S2 / S, dx: (OX2 - OX) / S };
+}
+const BASE = ['S', 'W', 'H', 'safeT', 'safeB'];
+// kör fn med scenens mått i ui (rita, tryck), och lägg tillbaka grundmåtten efteråt
+function inScene(fn) {
+  if (!SP) return fn();
+  const keep = BASE.map((k) => ui[k]);
+  BASE.forEach((k) => { ui[k] = SP[k]; }); ui.xf = { k: SP.k, dx: SP.dx };
+  try { return fn(); } finally { BASE.forEach((k, i) => { ui[k] = keep[i]; }); ui.xf = null; }
+}
+
 const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
 const G = {
   scene: null, menus: null, sceneName: null, moreIcons: {},
@@ -148,11 +173,19 @@ function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = '#1e1416'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ui.ctx = ctx; ui.begin(); ui.markScrolls();
+  SP = sceneScale();
+  ctx.imageSmoothingEnabled = false;
+  if (SP) {
+    ctx.setTransform(SP.S, 0, 0, SP.S, SP.OX, 0);
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, SP.W, SP.H); ctx.clip();
+    inScene(() => G.scene?.draw(ctx, dt));
+    ctx.restore();
+  }
   ctx.setTransform(S, 0, 0, S, OX, 0);
   ctx.imageSmoothingEnabled = false;
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, ui.W, ui.H); ctx.clip();
-  ui.ctx = ctx; ui.begin(); ui.markScrolls();
-  G.scene?.draw(ctx, dt);
+  if (!SP) G.scene?.draw(ctx, dt);
   G.menus.draw(ctx, dt);
   if (G.flash) {
     G.flash.life -= dt;
@@ -179,13 +212,15 @@ canvas.addEventListener('pointerdown', (e) => {
   p.ui = !!r;
   p.scroll = ui.scrollAt(x, y);
   if (p.scroll) p.sy0 = p.scroll.y;
-  if (!r && !G.menus.open) G.scene?.pointerDown?.(x, y);
+  if (!r && !G.menus.open) toScene(e, (sx, sy) => G.scene?.pointerDown?.(sx, sy));
 });
+// scenens egna tryck (bitarna på taket) i scenens koordinater
+const toScene = (e, fn) => { if (!SP) { const [x, y] = toUi(e); return fn(x, y); } return inScene(() => fn(Math.floor((e.clientX * dpr - SP.OX) / SP.S), Math.floor(e.clientY * dpr / SP.S))); };
 canvas.addEventListener('pointermove', (e) => {
   const p = pts.get(e.pointerId); if (!p) return;
   const [x, y] = toUi(e); p.x = x; p.y = y;
   if (p.scroll) { if (Math.abs(y - p.sy) > 3) p.scrolled = true; if (p.scrolled) p.scroll.y = Math.max(0, Math.min(p.scroll.max, p.sy0 - (y - p.sy))); return; }
-  if (!p.ui && !G.menus.open) G.scene?.pointerMove?.(x, y);
+  if (!p.ui && !G.menus.open) toScene(e, (sx, sy) => G.scene?.pointerMove?.(sx, sy));
 });
 function up(e) {
   const p = pts.get(e.pointerId); if (!p) return;
@@ -194,7 +229,7 @@ function up(e) {
   const moved = Math.abs(x - p.sx) + Math.abs(y - p.sy) > 6;
   if (p.scroll && p.scrolled) { ui.pointerDown(-1, -1); return; }
   if (p.ui) { if (!moved) ui.tap(p.sx, p.sy); ui.pointerDown(-1, -1); return; }
-  if (!G.menus.open) G.scene?.pointerUp?.(x, y);
+  if (!G.menus.open) toScene(e, (sx, sy) => G.scene?.pointerUp?.(sx, sy));
   ui.pointerDown(-1, -1);
 }
 canvas.addEventListener('pointerup', up);

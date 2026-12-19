@@ -1,7 +1,7 @@
 // Pusslet: ett tak i Drizzlewick. Spelaren trycker på rännor, blad, luckor och stuprör, släpper regnet och ser
 // vattnet rinna (js/sim.js). Alla krukor fulla = taket räddat (en stjärna), guldkannan halvfull = två, full = tre.
 // Bitarna går att trycka på även medan det regnar. Tipset ställer en bit som står fel rätt (och låser den).
-import { ui, C, text, tw, nine, button, roundButton, icon, para, paraH, stars as drawStars, fit } from './ui.js';
+import { ui, C, text, tw, nine, button, roundButton, icon, para, paraH, stars as drawStars, fit, box } from './ui.js';
 import { assets, draw, drawFoot, spr, animFrame } from './assets.js';
 import { play, music, loop } from './sound.js';
 import { t } from './i18n.js';
@@ -31,7 +31,7 @@ export function makePlay(G, spec) {
   let sim = null, phase = 'setup', time = 0, acc = 0, phaseT = 0, hintsUsed = 0, secs = 0, result = null;
   const fx = [], petals = [];
   const fullT = [];
-  let lastSnd = {}, tapRing = null, hintRing = null, lastAct = 0;
+  let lastSnd = {}, tapRing = null, hintRing = null, lastAct = 0, lastLo = null, lastXf = null;
   const kv = daily ? null : KVARTER.find((k) => k.id === spec.room);
   const seed = 777;   // samma frö som bangeneratorn bevisade lösningen med (tools/banor.mjs)
   // Wrens pratbubbla
@@ -161,6 +161,7 @@ export function makePlay(G, spec) {
     draw(c, dt) {
       time += dt;
       const Lo = lay(), { W, H, bx, by } = Lo;
+      lastLo = Lo; lastXf = ui.xf ? { ...ui.xf } : null;
       drawBg(c, Lo);
       // simuleringen: 60 steg i sekunden
       if (phase === 'rain' && sim) {
@@ -208,8 +209,10 @@ export function makePlay(G, spec) {
           if (!draw(c, nm, x, y - TS, fr)) { c.fillStyle = '#c8503e'; c.fillRect(x + 1, y + 4, 14, 12); c.fillStyle = full ? C.sun : g.n ? C.green : '#a46a3a'; c.fillRect(x + 5, y - 8, 6, 12); }
         }
         // vatten kvar att ge
-        const s = full ? '✓' : `${g.n}/${g.need}`;
-        text(c, s, x + 8, Lo.roofY + 5, { font: 'small', align: 'center', color: full ? C.leaf : C.paper, outline: C.ink });
+        // räknaren på en ljus platta (rapporten 19 dec, u1: syntes knappt mot taket)
+        const s = full ? '✓' : `${g.n}/${g.need}`, pw = tw(s, 'small') + 6;
+        box(c, x + 8 - (pw >> 1), Lo.roofY + 3, pw, 11, full ? '#e8f4d0' : C.cream, C.ink);
+        text(c, s, x + 8, Lo.roofY + 5, { font: 'small', align: 'center', color: full ? '#386c2e' : C.ink });
       });
       // molnet
       if (P.cloud) {
@@ -273,12 +276,15 @@ export function makePlay(G, spec) {
       text(c, title, W / 2, y0 + 4, { align: 'center', color: C.paper, shadow: C.warm });
       text(c, sub, W / 2, y0 + 15, { font: 'small', align: 'center', color: C.cream2 });
       roundButton(c, W - 28, y0, 'hint', () => hint(), { badge: save.hints, sound: false });
+      text(c, t('Tips'), W - 14, y0 + 30, { font: 'small', align: 'center', color: C.paper, outline: C.ink });
       // ---------- nedtill: droppar, krukor, knappar ----------
       const yb = Lo.barY;
       const potsFull = tg.filter((g) => !g.can && g.n >= g.need).length, pots = tg.filter((g) => !g.can).length;
       const left = sim ? P.n - sim.emitted : P.n;
-      icon(c, 's_drop', 8, yb + 1); text(c, t('Droppar {0}', left), 21, yb + 3, { font: 'small', color: C.paper, outline: C.ink });
-      text(c, t('Vattnat {0}/{1}', potsFull, pots), W - 8, yb + 3, { font: 'small', align: 'right', color: C.paper, outline: C.ink });
+      const dS = t('Droppar {0}', left), vS = t('Vattnat {0}/{1}', potsFull, pots);
+      c.fillStyle = 'rgba(42,28,30,0.55)'; c.fillRect(5, yb - 1, tw(dS, 'small') + 21, 13); c.fillRect(W - 11 - tw(vS, 'small'), yb - 1, tw(vS, 'small') + 6, 13);
+      icon(c, 's_drop', 8, yb + 1); text(c, dS, 21, yb + 3, { font: 'small', color: C.paper, outline: C.ink });
+      text(c, vS, W - 8, yb + 3, { font: 'small', align: 'right', color: C.paper, outline: C.ink });
       const st = sim ? sim.result().stars : 0;
       for (let k = 0; k < 3; k++) { c.globalAlpha = k < st ? 1 : 0.35; draw(c, 's_star', W / 2 - 16 + k * 11, yb) || (c.fillStyle = C.sun, c.fillRect(W / 2 - 14 + k * 11, yb + 2, 6, 6)); } c.globalAlpha = 1;
       const by2 = yb + 14;
@@ -299,7 +305,7 @@ export function makePlay(G, spec) {
         draw(c, 'wren_face_happy', bxx + 5, yy + 5) || (c.fillStyle = C.sun, c.fillRect(bxx + 6, yy + 6, 36, 36));
         para(c, t(tut.s), bxx + 48, yy + 6, bw - 56, { color: C.ink });
         if (tut.until === 'tap') { text(c, t('Tryck för att fortsätta'), bxx + bw - 6, yy + th - 9, { font: 'small', align: 'right', color: C.grey }); ui.hit(0, 0, W, H, () => nextTut(), { sound: 'click' }); }
-        else { text(c, t('Hoppa över'), bxx + bw - 6, yy + th - 9, { font: 'small', align: 'right', color: C.grey }); ui.hit(bxx + bw - 60, yy + th - 12, 60, 12, () => { tutQ.length = 0; nextTut(); }, { sound: 'click' }); }
+        else { text(c, t('Hoppa över'), bxx + bw - 6, yy + th - 9, { font: 'small', align: 'right', color: C.grey }); ui.hit(bxx + bw - 72, yy + th - 22, 76, 26, () => { tutQ.length = 0; nextTut(); }, { sound: 'click' }); }
         // pekaren: en blinkande ring där det händer
         let px = null, py = null;
         if (tut.at === 'piece' || (tut.at || '').startsWith('piece:')) { const ty = (tut.at || '').split(':')[1]; const p = P.pieces.find((q) => !ty || q.t === ty || (ty === 'leafL' && q.t === 'leafR')); if (p) { px = bx + p.x * TS - 2; py = by + p.y * TS - 2; } }
@@ -321,7 +327,8 @@ export function makePlay(G, spec) {
     // testkrok (skärmbilder, granskningsfilm): ställ bitarna som lösningen utan tips
     solve() { if (sol) sol.forEach((v, i) => { if (states[i] !== v && !locked.has(i)) toggle(i, true); }); },
     // testkrok: var bitarna står (mitten i spelpixlar) och vilka som står fel
-    _test() { const Lo = lay(); return { phase, tut: !!tut, tutAt: tut?.at || null, wrong: sol ? sol.map((v, i) => (states[i] !== v ? i : -1)).filter((i) => i >= 0) : [], xy: P.pieces.map((p) => [Lo.bx + p.x * TS + 8, Lo.by + p.y * TS + 8]) }; },
+    // (i grundskalans koordinater även när scenen ritas större, se main.js)
+    _test() { const Lo = lastLo || lay(), f = lastXf || { k: 1, dx: 0 }; return { phase, tut: !!tut, tutAt: tut?.at || null, wrong: sol ? sol.map((v, i) => (states[i] !== v ? i : -1)).filter((i) => i >= 0) : [], xy: P.pieces.map((p) => [(Lo.bx + p.x * TS + 8) * f.k + f.dx, (Lo.by + p.y * TS + 8) * f.k]) }; },
   };
 }
 
