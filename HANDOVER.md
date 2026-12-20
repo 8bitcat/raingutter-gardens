@@ -1,7 +1,8 @@
-# Raingutter Gardens / Let It Rain – överlämning (19 dec 2026 kl. 19:45)
+# Raingutter Gardens / Let It Rain – överlämning (20 dec 2026 kl. 10:20)
 
 ## Läget nu
-- **1.1 ligger hos Apple:** WAITING_FOR_REVIEW sedan 17 dec 09:11 UTC (reviewSubmission 34f59354). 1.0 är ute.
+- **1.1 granskas av Apple:** IN_REVIEW sedan 20 dec 09:10 (innan dess WAITING_FOR_REVIEW från 17 dec 09:11 UTC,
+  reviewSubmission 34f59354). 1.0 är ute.
 - **1.2 är förberedd för inskick:**
   - Bygge 5 (1.2) är VALID och IN_BETA_TESTING, och Carl hade det INSTALLED.
   - Texterna finns på 15 språk med namnet «Let It Rain: Pipe Puzzle». «What's New» skrevs om 19 dec (`app/tools/nytt-1.2.mjs`).
@@ -13,6 +14,8 @@
   testet går. Båda väntar alltså bara på att Apple godkänner 1.1.
 
 ## Väntskriptet går (App Store-läget bad om det 19 dec, «lita inte på att någon väcker dig»)
+- Det lämnades igång när fönstret stängdes 20 dec, eftersom det körs fristående och inte håller VS Code-fönstret öppet.
+  Kontrollerat 20 dec 10:18: PID 81524 lever, och loggens sista rad är «12-20 10:10 1.1: IN_REVIEW».
 - `tools/vanta-och-skicka.sh` är startat dolt via `tools/vanta-och-skicka.cmd` och körs fristående från VS Code-fönstret
   (bash PID 81524, cmd/bash 63460/114060). Loggen ligger i `vanta-och-skicka.log` i roten.
 - Det kollar 1.1 var 30:e minut med `app/tools/vanta-lage.mjs` (ett anrop, respekterar `_lock/asc-paus.json`).
@@ -63,6 +66,6 @@
 - **Commits:**
   - 58362c6: BESLUT, språk och PPO
   - c540eed: väntskriptet, vanta-lage.mjs och What's New på 15 språk
-- **Loggen:** `vanta-och-skicka.log`, raden 19:10 «1.1: WAITING_FOR_REVIEW».
+- **Loggen:** `vanta-och-skicka.log`, raden 19:10 «1.1: WAITING_FOR_REVIEW» och 20 dec 09:10 «1.1: IN_REVIEW».
 - **Läsningen 19 dec 19:05:** båda appInfos har 2 språk, och PPO-testet f9e71645 är PREPARE_FOR_SUBMISSION med två
   varianter (en-US och sv).
