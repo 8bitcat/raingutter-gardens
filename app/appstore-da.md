@@ -52,15 +52,13 @@ Lavet af 8bitcat.
 
 **What's New**
 ```
-Raingutter Gardens hedder nu Let It Rain. De samme hyggelige regnpuslespil, nyt navn.
+Hele spillet er tegnet om. Byen, tagene, blomsterne, skyerne, drivhuset og alle menuer har fået ny pixelgrafik i varme dagslysfarver.
 
-Tre nye kvarterer: Pumpehuset, hvor pumper løfter vandet op gennem et rør, Frostkvarteret, hvor brændeovne smelter isen, og Dampbakken, hvor kedler gør regnen til damp.
+105 nye tage venter i baggårdene, tre ad gangen.
 
-Ugens storm: et svært tag hver uge med sin egen rangliste i Game Center.
+Wrens værksted: brug dine frø på regntønden, og få flere frø for hvert nyt tag.
 
-Byg dit eget tag, og send koden til en ven.
-
-Wrens garderobe: tre nye regnfrakker med matchende gummistøvler. Naboerne bestiller nu fra dit drivhus, og byen blomstrer for hvert tag, du redder.
+Appen har også fået et nyt ikon.
 ```
 
 **Keywords**

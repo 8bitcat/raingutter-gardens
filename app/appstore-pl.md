@@ -52,15 +52,13 @@ Stworzone przez 8bitcat.
 
 **What's New**
 ```
-Raingutter Gardens nazywa się teraz Let It Rain. Te same przytulne deszczowe łamigłówki, nowa nazwa.
+Cała gra została narysowana od nowa. Miasto, dachy, kwiaty, chmury, szklarnia i wszystkie menu mają nową grafikę pikselową w ciepłych barwach dnia.
 
-Trzy nowe dzielnice: Pompownia, gdzie pompy podnoszą wodę rurą, Mroźna Dzielnica, gdzie piecyki topią lód, i Parowe Wzgórze, gdzie kotły zamieniają deszcz w parę.
+105 nowych dachów czeka na podwórkach, po trzy naraz.
 
-Burza tygodnia: co tydzień jeden trudny dach z własnym rankingiem w Game Center.
+Warsztat Wren: przeznacz nasiona na beczkę na deszczówkę i zdobywaj więcej nasion za każdy nowy dach.
 
-Zbuduj własny dach i wyślij kod znajomemu.
-
-Szafa Wren: trzy nowe płaszcze przeciwdeszczowe z pasującymi kaloszami. Sąsiedzi zamawiają teraz z twojej szklarni, a miasto rozkwita z każdym uratowanym dachem.
+Aplikacja ma też nową ikonę.
 ```
 
 **Keywords**

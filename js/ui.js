@@ -237,7 +237,7 @@ export function stars(ctx, x, y, n, big = false) {
 export function plankor(ctx, x, y, w, h, list = false) {
   if (h <= 0) return;
   ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
-  for (let yy = y; yy < y + h; yy += 16) for (let xx = x; xx < x + w; xx += 32) if (!draw(ctx, 'planka', xx, yy)) { ctx.fillStyle = '#885032'; ctx.fillRect(xx, yy, 32, 16); }
+  for (let yy = Math.floor(y / 16) * 16; yy < y + h; yy += 16) for (let xx = Math.floor(x / 32) * 32; xx < x + w; xx += 32) if (!draw(ctx, 'planka', xx, yy)) { ctx.fillStyle = '#885032'; ctx.fillRect(xx, yy, 32, 16); }
   ctx.restore();
   if (list) { ctx.fillStyle = '#fab469'; ctx.fillRect(x, y + h - 4, w, 1); ctx.fillStyle = '#b55232'; ctx.fillRect(x, y + h - 3, w, 2); ctx.fillStyle = '#552a26'; ctx.fillRect(x, y + h - 1, w, 1); ctx.fillStyle = 'rgba(51,25,42,0.25)'; ctx.fillRect(x, y + h, w, 2); }
 }

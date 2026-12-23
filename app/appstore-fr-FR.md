@@ -52,15 +52,13 @@ Créé par 8bitcat.
 
 **What's New**
 ```
-Raingutter Gardens s'appelle désormais Let It Rain. Les mêmes puzzles de pluie douillets, un nouveau nom.
+Tout le jeu a été redessiné. La ville, les toits, les fleurs, les nuages, la serre et tous les menus ont un nouveau pixel art aux couleurs chaudes du jour.
 
-Trois nouveaux quartiers : la Maison des pompes, où des pompes font monter l'eau dans un tuyau, le Quartier du Givre, où des poêles font fondre la glace, et la Colline à Vapeur, où des chaudières changent la pluie en vapeur.
+105 nouveaux toits t'attendent dans les arrière-cours, trois à la fois.
 
-Orage de la semaine : un toit difficile chaque semaine, avec son propre classement Game Center.
+Atelier de Wren : investis tes graines dans le tonneau de pluie et gagne plus de graines pour chaque nouveau toit.
 
-Construis ton propre toit et envoie le code à un ami.
-
-Garde-robe de Wren : trois nouveaux imperméables avec des bottes assorties. Les voisins passent maintenant commande à ta serre, et la ville fleurit à chaque toit que tu sauves.
+L'icône de l'app est nouvelle, elle aussi.
 ```
 
 **Keywords**

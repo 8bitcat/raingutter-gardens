@@ -52,15 +52,13 @@ Thực hiện bởi 8bitcat.
 
 **What's New**
 ```
-Raingutter Gardens nay đổi tên thành Let It Rain. Vẫn là những câu đố mưa ấm cúng, với tên mới.
+Toàn bộ trò chơi đã được vẽ lại. Thành phố, mái nhà, hoa, mây, nhà kính và mọi menu đều có đồ họa pixel mới với màu nắng ấm áp.
 
-Ba khu phố mới: Nhà bơm, nơi máy bơm đưa nước lên qua ống, Khu Sương Giá, nơi lò sưởi làm tan băng, và Đồi Hơi Nước, nơi nồi hơi biến mưa thành hơi nước.
+105 mái nhà mới đang chờ ở các sân sau, mỗi lần mở ba mái.
 
-Bão của tuần: mỗi tuần một mái nhà khó, với bảng xếp hạng riêng trong Game Center.
+Xưởng của Wren: dùng hạt giống nâng cấp Thùng nước mưa và nhận thêm hạt giống với mỗi mái nhà mới.
 
-Tự xây mái nhà của bạn và gửi mã cho bạn bè.
-
-Tủ đồ của Wren: ba chiếc áo mưa mới cùng đôi ủng hợp màu. Hàng xóm giờ đặt hàng từ nhà kính của bạn, và thành phố nở hoa với mỗi mái nhà bạn cứu.
+Biểu tượng ứng dụng cũng mới.
 ```
 
 **Keywords**

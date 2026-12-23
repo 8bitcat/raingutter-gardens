@@ -52,15 +52,13 @@ Dibuat oleh 8bitcat.
 
 **What's New**
 ```
-Raingutter Gardens kini bernama Let It Rain. Teka-teki hujan yang sama santainya, dengan nama baru.
+Seluruh game digambar ulang. Kota, atap, bunga, awan, rumah kaca, dan semua menu punya pixel art baru dengan warna siang yang hangat.
 
-Tiga kampung baru: Rumah Pompa, tempat pompa mengangkat air lewat pipa, Kampung Embun Beku, tempat tungku mencairkan es, dan Bukit Uap, tempat ketel mengubah hujan menjadi uap.
+105 atap baru menunggu di halaman belakang, tiga sekaligus.
 
-Badai Minggu Ini: satu atap sulit setiap minggu, dengan papan peringkat sendiri di Game Center.
+Bengkel Wren: pakai benihmu untuk tong hujan dan dapatkan lebih banyak benih dari setiap atap baru.
 
-Bangun atapmu sendiri dan kirim kodenya ke teman.
-
-Lemari Wren: tiga jas hujan baru dengan sepatu bot yang serasi. Para tetangga kini memesan dari rumah kacamu, dan kota bermekaran di setiap atap yang kamu selamatkan.
+Ikon aplikasinya juga baru.
 ```
 
 **Keywords**

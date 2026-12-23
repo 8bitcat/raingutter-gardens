@@ -135,7 +135,9 @@ def star(size=16, empty=False):
             px(im, x + 1, y + 1, 'e4')
         for (x, y) in edge(inner, 't'):
             px(im, x + 1, y + 1, 'e5')
-    outline(im, 'ink')
+    kant = {(x + dx + 1, y + dy + 1) for (x, y) in m for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))} - {(x + 1, y + 1) for (x, y) in m}
+    for (x, y) in kant:                      # tydlig mörk kant, även mot de gula rutorna
+        px(im, x, y, "#6a3626")
     return im
 
 

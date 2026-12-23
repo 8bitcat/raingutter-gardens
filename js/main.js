@@ -4,7 +4,7 @@
 // Scenerna: start → stadskartan → taket (pusslet), och växthuset. Ovanpå ligger rutorna i menus.js.
 import { lasNamn, NAMN, medNamn } from './appnamn.js';
 import { avkoda as avkodaTak } from './egen.js';
-import { ui, C, text, tw, nine } from './ui.js';
+import { ui, C, text, tw, nine, plankor } from './ui.js';
 import { loadAssets, draw, wrenRock } from './assets.js';
 import { unlockAudio, play, loop } from './sound.js';
 import { t, LANG } from './i18n.js';
@@ -51,6 +51,8 @@ function resize() {
   canvas.width = cw; canvas.height = ch;
   canvas.style.width = window.innerWidth + 'px'; canvas.style.height = window.innerHeight + 'px';
   S = Math.max(1, Math.floor(Math.min(cw / 200, ch / 330)));
+  // iPad: hela kartan (360 hög) och växthusets båda våningar ska få plats, så de ritas ett par steg mindre
+  if (cw / ch > 0.6 && ['map', 'house'].includes(G?.sceneName)) S = Math.max(1, Math.min(S, Math.floor(ch / 450)));
   ui.S = S; ui.H = Math.ceil(ch / S);
   const fullW = Math.floor(cw / S);
   ui.W = Math.min(fullW, 264);
@@ -101,7 +103,7 @@ const G = {
     else if (name === 'map') G.scene = makeMap(G, arg);
     else if (name === 'house') G.scene = makeHouse(G, arg);
     else G.scene = makeStart(G);
-    window.__gh.scene = name;
+    window.__gh.scene = name; resize();
   },
   // nästa oklarade tak: första öppna kvarteret som har ett
   nextSpec() {
@@ -214,6 +216,7 @@ function frame(now) {
   }
   ctx.setTransform(S, 0, 0, S, OX, 0);
   ctx.imageSmoothingEnabled = false;
+  if (OX > 0 && !SP) { const m = Math.ceil(OX / S); plankor(ctx, -m, 0, m, ui.H); plankor(ctx, ui.W, 0, m + 1, ui.H); ctx.fillStyle = '#552a26'; ctx.fillRect(-2, 0, 2, ui.H); ctx.fillRect(ui.W, 0, 2, ui.H); }
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, ui.W, ui.H); ctx.clip();
   if (!SP) G.scene?.draw(ctx, dt);
   G.menus.draw(ctx, dt);

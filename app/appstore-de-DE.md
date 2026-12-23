@@ -52,15 +52,13 @@ Von 8bitcat.
 
 **What's New**
 ```
-Raingutter Gardens heißt jetzt Let It Rain. Dieselben gemütlichen Regenrätsel, neuer Name.
+Das ganze Spiel wurde neu gezeichnet. Stadt, Dächer, Blumen, Wolken, Gewächshaus und alle Menüs haben neue Pixelgrafik in warmen Tageslichtfarben.
 
-Drei neue Viertel: das Pumpenhaus, wo Pumpen das Wasser durch ein Rohr nach oben heben, das Frostviertel, wo Öfen das Eis schmelzen, und der Dampfhügel, wo Kessel den Regen in Dampf verwandeln.
+105 neue Dächer warten in den Hinterhöfen, immer drei auf einmal.
 
-Sturm der Woche: jede Woche ein schweres Dach mit eigener Bestenliste in Game Center.
+Wrens Werkstatt: Stecke deine Samen in die Regentonne und erhalte mehr Samen für jedes neue Dach.
 
-Baue dein eigenes Dach und schicke den Code an einen Freund.
-
-Wrens Kleiderschrank: drei neue Regenmäntel mit passenden Stiefeln. Die Nachbarn bestellen jetzt aus deinem Gewächshaus, und die Stadt erblüht mit jedem Dach, das du rettest.
+Auch das App-Symbol ist neu.
 ```
 
 **Keywords**

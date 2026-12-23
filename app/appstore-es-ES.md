@@ -52,15 +52,13 @@ Creado por 8bitcat.
 
 **What's New**
 ```
-Raingutter Gardens ahora se llama Let It Rain. Los mismos puzles de lluvia acogedores, con nuevo nombre.
+Hemos redibujado todo el juego. La ciudad, los tejados, las flores, las nubes, el invernadero y todos los menús tienen nuevo pixel art con cálidos colores de día.
 
-Tres barrios nuevos: la Casa de bombas, donde las bombas suben el agua por una tubería; el Barrio Escarcha, donde las estufas derriten el hielo, y la Colina del Vapor, donde las calderas convierten la lluvia en vapor.
+105 tejados nuevos te esperan en los patios traseros, de tres en tres.
 
-Tormenta de la semana: un tejado difícil cada semana, con su propia clasificación en Game Center.
+Taller de Wren: invierte tus semillas en el barril de lluvia y consigue más semillas por cada tejado nuevo.
 
-Construye tu propio tejado y envía el código a un amigo.
-
-Armario de Wren: tres impermeables nuevos con botas a juego. Los vecinos ahora hacen pedidos a tu invernadero, y la ciudad florece con cada tejado que salvas.
+También hay un icono nuevo.
 ```
 
 **Keywords**

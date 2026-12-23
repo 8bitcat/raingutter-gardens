@@ -52,15 +52,13 @@ Gemaakt door 8bitcat.
 
 **What's New**
 ```
-Raingutter Gardens heet nu Let It Rain. Dezelfde gezellige regenpuzzels, nieuwe naam.
+Het hele spel is opnieuw getekend. De stad, de daken, de bloemen, de wolken, de kas en alle menu’s hebben nieuwe pixelart in warme daglichtkleuren.
 
-Drie nieuwe wijken: het Pomphuis, waar pompen het water door een buis omhoog brengen, de Vorstwijk, waar kachels het ijs laten smelten, en de Stoomheuvel, waar ketels de regen in stoom veranderen.
+105 nieuwe daken wachten in de achtertuinen, drie tegelijk.
 
-Storm van de week: elke week één lastig dak, met een eigen ranglijst in Game Center.
+Wrens werkplaats: steek je zaden in de regenton en krijg meer zaden voor elk nieuw dak.
 
-Bouw je eigen dak en stuur de code naar een vriend.
-
-Wrens kledingkast: drie nieuwe regenjassen met bijpassende laarzen. De buren bestellen nu bij je kas, en de stad bloeit op met elk dak dat je redt.
+Ook het app-icoon is nieuw.
 ```
 
 **Keywords**

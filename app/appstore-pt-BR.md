@@ -52,15 +52,13 @@ Feito por 8bitcat.
 
 **What's New**
 ```
-Raingutter Gardens agora se chama Let It Rain. Os mesmos quebra-cabeças aconchegantes de chuva, com nome novo.
+O jogo inteiro foi redesenhado. A cidade, os telhados, as flores, as nuvens, a estufa e todos os menus têm nova pixel art em cores quentes de dia.
 
-Três bairros novos: a Casa das Bombas, onde bombas levam a água por um cano, o Bairro da Geada, onde fogareiros derretem o gelo, e a Colina do Vapor, onde caldeiras transformam a chuva em vapor.
+105 telhados novos esperam nos quintais, três de cada vez.
 
-Tempestade da semana: um telhado difícil toda semana, com seu próprio ranking no Game Center.
+Oficina da Wren: use suas sementes no barril de chuva e ganhe mais sementes a cada telhado novo.
 
-Construa seu próprio telhado e envie o código para um amigo.
-
-Guarda-roupa da Wren: três capas de chuva novas com botas combinando. Os vizinhos agora fazem pedidos à sua estufa, e a cidade floresce a cada telhado que você salva.
+O ícone do app também é novo.
 ```
 
 **Keywords**

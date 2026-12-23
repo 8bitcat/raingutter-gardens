@@ -52,15 +52,13 @@ Hesap gerekmez. Satın alımlar isteğe bağlıdır: ana oyundaki bütün çatı
 
 **What's New**
 ```
-Raingutter Gardens artık Let It Rain adını taşıyor. Aynı rahatlatıcı yağmur bulmacaları, yeni bir isim.
+Oyunun tamamı yeniden çizildi. Şehir, çatılar, çiçekler, bulutlar, sera ve tüm menüler sıcak gün ışığı renkleriyle yeni piksel grafiklere kavuştu.
 
-Üç yeni mahalle: pompaların suyu bir borudan yukarı taşıdığı Pompa Evi, sobaların buzu erittiği Ayaz Mahallesi ve kazanların yağmuru buhara çevirdiği Buhar Tepesi.
+Arka bahçelerde üçer üçer açılan 105 yeni çatı seni bekliyor.
 
-Haftanın Fırtınası: her hafta zor bir çatı ve Game Center'da kendi sıralaması.
+Wren'in Atölyesi: Tohumlarını yağmur fıçısına harca, her yeni çatıdan daha çok tohum kazan.
 
-Kendi çatını yap ve kodunu bir arkadaşına gönder.
-
-Wren'in Gardırobu: uyumlu çizmeleriyle üç yeni yağmurluk. Komşular artık seranından sipariş veriyor ve kurtardığın her çatıyla şehir çiçek açıyor.
+Uygulama simgesi de yenilendi.
 ```
 
 **Keywords**

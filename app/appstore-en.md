@@ -52,15 +52,13 @@ Made by 8bitcat.
 
 **What's New**
 ```
-Raingutter Gardens is now Let It Rain. Same cozy rain puzzles, new name.
+The whole game has been redrawn. The town, the roofs, the flowers, the clouds, the greenhouse and every menu have new pixel art in warm daylight colors.
 
-Three new districts: the Pump House, where pumps lift the water up a pipe, the Frost Quarter, where stoves melt the ice, and Steam Hill, where boilers turn the rain into steam.
+105 new roofs wait in the backyards, three at a time.
 
-Storm of the Week: one tough roof every week, with its own Game Center leaderboard.
+Wren's Workshop: spend your seeds on the rain barrel and get more seeds for every new roof.
 
-Build your own roof and send the code to a friend.
-
-Wren's Wardrobe: three new raincoats with matching boots. The neighbors now place orders from your greenhouse, and the town blooms with every roof you save.
+New app icon, too.
 ```
 
 **Keywords**

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """C4: logotyp (192×80, genomskinlig) och appikon (ritad i 64×64, uppskalad med närmaste granne till 1024×1024,
 RGB utan alfa; 180×180 nedskalad mjukt från 1024 som iOS själv gör). Kör: python tools/pix/c/logo.py"""
-import os, sys, math
+import math, os, sys, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from cutil import *  # noqa: F401,F403
 from cutil import new, col, px, rect, paint, circle, erode, edge, shift, outline, mix, save, PREV, ASSETS, Image
@@ -227,58 +227,88 @@ def make_logo_rain():
 
 
 # ---------------------------------------------------------------- appikonen
-BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
+def _bollmoln(im, bollar, golv):
+    """Moln av skuggade bollar, samma ljus som spelets moln (b/cloud.py)."""
+    N = im.width
+    m = {}
+    for y in range(0, golv):
+        for x in range(N):
+            best = None
+            for (cx, cy, r) in bollar:
+                dx, dy = x + 0.5 - cx, y + 0.5 - cy
+                q = r * r - dx * dx - dy * dy
+                if q >= 0 and (best is None or math.sqrt(q) + cy * 0.2 > best[0]):
+                    best = (math.sqrt(q) + cy * 0.2, dx / r, dy / r)
+            if best:
+                k = best[1] * 0.5 + best[2] * 0.85
+                m[x, y] = '#fffdf6' if k < 0.2 else '#eef3f2' if k < 0.52 else '#d0e2ee' if k < 0.78 else '#aac8e2'
+    for (x, y) in m:
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            if (x + dx, y + dy) not in m:
+                px(im, x + dx, y + dy, '#5f7fb8')
+    for (x, y), c in m.items():
+        px(im, x, y, c)
+
+
+ROS = [   # 23×21: k kontur, 1–5 rosa ljus till mörk
+    '.......kkkkkkkkk.......',
+    '.....kk112222223kk.....',
+    '....k11122222222334k...',
+    '...k1122444444422334k..',
+    '..k11224411112244233 k.',
+    '.k112241122222224423 4k',
+    '.k12241122444422234234k',
+    'k122411224115442233423k',
+    'k124112241133544223423k',
+    'k1241224113443542234 3k',
+    'k2241224134433542234 3k',
+    'k2241224133335442334 3k',
+    'k2224122443354422334 4k',
+    'k1222412224444222344 4k',
+    '.k122241222222223445 k.',
+    '.k1122244222233344 45k.',
+    '..k11222244444442235k..',
+    '...k112222222222335k...',
+    '....kk1222222333 5k....',
+    '......kk333344 5kk.....',
+    '........kkkkkkk........',
+]
+
+
+def _ros(im, cx, cy, R):
+    leg = {'k': '#6a1f50', '1': 'p1', '2': 'p2', '3': 'p3', '4': 'p4', '5': 'p5'}
+    x0, y0 = int(cx - 11), int(cy - 10)
+    for j, r in enumerate(ROS):
+        forra = '3'
+        for i, ch in enumerate(r):
+            ch = forra if ch == ' ' else ch
+            forra = ch
+            if ch != '.':
+                px(im, x0 + i, y0 + j, leg[ch])
 
 
 def app_icon():
+    """Appikonen (omritad 23 dec 2026): dagsljus som i spelet, stadens hus, bollmoln, kopparränna, kruka och ros."""
     N = 64
-    im = Image.new('RGBA', (N, N), col('n7'))
-    # himmel: n8 överst -> n6 nedtill, ordnad dithering
-    stops = ['n8', 'n7', 'n6', 'n6']
+    im = Image.new('RGBA', (N, N), col('#6fb6e4'))
     for y in range(N):
-        t = y / (N - 1) * (len(stops) - 1.0001)
-        k = int(t); f = t - k
+        c = '#5fabe2' if y < 9 else '#7cc0ea' if y < 20 else '#9cd3ee' if y < 31 else '#bfe5ee' if y < 42 else '#e2f4e8'
         for x in range(N):
-            c = stops[k + 1] if f * 16 > BAYER[y % 4][x % 4] else stops[k]
             px(im, x, y, c)
-    # regnstreck
-    for (x, y) in ((50, 3), (58, 9), (40, 2), (12, 22), (6, 36), (60, 18), (46, 14), (30, 6), (2, 50), (10, 58)):
+    # stadens hus i bakgrunden, dämpade av dis (samma bitar som i spelet)
+    stad = Image.open(os.path.join(ASSETS, 'bg', 'city_near.png')).convert('RGBA')
+    bb = stad.getbbox()
+    lager = new(N, N)
+    lager.alpha_composite(stad.crop((14, bb[1], 14 + N, bb[1] + 44)), (0, 24))
+    for y in range(N):
+        for x in range(N):
+            p = lager.getpixel((x, y))
+            if p[3]:
+                im.putpixel((x, y), mix(p, '#d6eef0', 0.38))
+    _bollmoln(im, [(8, 8, 6.4), (17, 6, 7.0), (26, 9, 5.4), (3, 11, 4.2), (12, 12, 4.4), (21, 12.4, 4.2)], 16)
+    for (x, y) in ((40, 3), (57, 6), (61, 24), (48, 10), (4, 40), (10, 54), (36, 14)):
         for k in range(3):
-            px(im, x - k, y + 2 * k, 'n5'); px(im, x - k, y + 2 * k + 1, 'n5')
-    # hus till höger med varmt fönster
-    rect(im, 46, 22, 18, 42, 'n8')
-    for x in range(44, 64):
-        px(im, x, 21, 'ink2')
-    for k in range(6):
-        rect(im, 44 + k, 21 - k, 20 - 2 * k if 20 - 2 * k > 0 else 1, 1, 'n8')
-    # fönsterglöd
-    for rr, t in ((9.5, 0.16), (7.5, 0.30)):
-        for (x, y) in circle(55.5, 33.5, rr):
-            if 0 <= x < N and 0 <= y < N:
-                im.putpixel((x, y), mix('n8', 'o3', t))
-    rect(im, 51, 28, 9, 11, 'inkwarm')
-    rect(im, 52, 29, 7, 9, 'o2')
-    rect(im, 52, 29, 7, 3, 'o1')
-    rect(im, 55, 29, 1, 9, 'inkwarm'); rect(im, 52, 33, 7, 1, 'inkwarm')
-    rect(im, 50, 39, 11, 2, 's3'); rect(im, 50, 40, 11, 1, 's4')
-    # litet moln uppe till vänster
-    cl = circle(8, 9, 5) | circle(15, 7, 6.2) | circle(22, 10, 4.5) | {(x, y) for x in range(4, 26) for y in range(10, 14)}
-    cl = {(x, y) for (x, y) in cl if y < 15}
-    for (x, y) in cl:
-        px(im, x, y, 'n3')
-    for (x, y) in cl:
-        if (x, y - 1) not in cl or (x, y - 2) not in cl:
-            px(im, x, y, 'n2')
-        if (x, y + 1) not in cl:
-            px(im, x, y, 'n4')
-    for (x, y) in edge(cl, 't'):
-        if x < 16:
-            px(im, x, y, 'n1')
-    # kontur runt molnet
-    for (x, y) in cl:
-        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            if (x + dx, y + dy) not in cl and 0 <= x + dx < N and 0 <= y + dy < N:
-                px(im, x + dx, y + dy, 'ink')
+            px(im, x - (k > 1), y + k, '#eafcf8' if k else '#c4ecf6')
     # kopparrännan: lutar ner åt höger från vänsterkanten, öppen ände vid x 30
     gx0, gx1 = -1, 30
     y0, y1 = 17, 25
@@ -349,18 +379,19 @@ def app_icon():
     for (x, y) in allp:
         for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
             if (x + dx, y + dy) not in allp and 0 <= x + dx < N and 0 <= y + dy < N:
-                px(im, x + dx, y + dy, 'inkwarm')
+                px(im, x + dx, y + dy, '#6a2434')
     # jord syns i krukans öppning (bakom kanten): mörk rand
     for x in range(16, 46):
         px(im, x, pot_top - 1, 'd3')
     for x in (15, 46):
         px(im, x, pot_top - 1, 'inkwarm')
     # ett litet ansikte på krukan (glatt)
-    for (x, y) in ((25, 52), (26, 52), (35, 52), (36, 52)):
-        px(im, x, y, 'inkwarm')
-    for (x, y) in ((27, 55), (28, 56), (29, 56), (30, 56), (31, 56), (32, 56), (33, 55)):
-        px(im, x, y, 'inkwarm')
-    px(im, 23, 54, 't1'); px(im, 38, 54, 't2')
+    for ex in (23, 36):
+        rect(im, ex, 51, 3, 4, 'ink2'); px(im, ex, 51, 'white')
+    for (x, y) in ((28, 54), (29, 55), (30, 56), (31, 56), (32, 55), (33, 54)):
+        px(im, x, y, 'ink2')
+    rect(im, 20, 55, 2, 1, 't1'); rect(im, 40, 55, 2, 1, 't1')
+
     # rosen: stjälk, blad och en stor blomma
     for y in range(31, pot_top - 1):
         px(im, 38, y, 'g5'); px(im, 39, y, 'g4')
@@ -380,29 +411,9 @@ def app_icon():
         for i, ch in enumerate(r):
             if ch != '.':
                 px(im, 40 + i, 38 + j, legl[ch])
-    rose_rows = ['......kkkkk......',
-                 '....kkMMMMMkk....',
-                 '...kMMmMMMnnNk...',
-                 '..kMmMMNNNNMnNk..',
-                 '.kMmMNNnnnnNMnNk.',
-                 '.kMMNnnMMMnnNnNk.',
-                 'kMmNnMMNNNMnNnnNk',
-                 'kMMNnMNnmnNMNnnNk',
-                 'kMMNnMNnMnNnNnNNk',
-                 'kMnNnnMNNNnNnnNvk',
-                 '.kMnNnnnnnnnNnNvk',
-                 '.kMnnNNnnnNNnNvk.',
-                 '..kNnnnNNNNnNvvk.',
-                 '...kvNNnnnNNvvk..',
-                 '....kkvvvvvvkk...',
-                 '......kkkkkk.....']
-    legr = {'k': 'ink', 'm': 'p1', 'M': 'p2', 'n': 'p3', 'N': 'p4', 'v': 'p5'}
-    for j, r in enumerate(rose_rows):
-        for i, ch in enumerate(r):
-            if ch != '.':
-                px(im, 31 + i, 17 + j, legr[ch])
+    _ros(im, 39.5, 23.0, 11.6)
     # ett par gröna foderblad under blomman
-    for (x, y) in ((35, 32), (36, 33), (42, 32), (41, 33), (37, 33), (40, 33)):
+    for (x, y) in ((36, 34), (42, 34), (37, 35), (41, 35), (37, 34), (41, 34), (38, 34), (40, 34)):
         px(im, x, y, 'g4')
     # små stänk i krukan
     px(im, 29, 44, 'w1'); px(im, 33, 43, 'w2'); px(im, 27, 43, 'w2')

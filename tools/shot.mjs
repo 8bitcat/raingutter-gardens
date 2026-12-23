@@ -11,7 +11,7 @@ import { startServer } from './serve.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'shots');
 fs.mkdirSync(OUT, { recursive: true });
-const PORT = 8982;
+const PORT = 7000 + (process.pid % 900);
 const arg = (n) => (process.argv.includes('--' + n) ? process.argv[process.argv.indexOf('--' + n) + 1] : null);
 let only = arg('only'); const lang = arg('lang') || (process.argv.includes('--en') ? 'en' : 'sv');   // --lang de m.fl. (15 språk)
 const SIZES = {
@@ -23,7 +23,7 @@ const SIZES = {
   iphone65: { viewport: { width: 414, height: 896 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true },
 };
 const BUTIK = process.argv.includes('--butik') ? ['regn', 'blad', 'vinst', 'vaxthus', 'stuprör', 'karta'] : null;
-const sizes = arg('size') ? [arg('size')] : BUTIK ? ['iphone69', 'iphone65', 'ipad'] : ['iphone'];
+const sizes = arg('size') ? [arg('size')] : BUTIK ? ['iphone69', 'ipad'] : ['iphone'];
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // spara-läge: stjärnor i tak, frön och växthus
@@ -82,7 +82,7 @@ for (const sz of sizes) {
   if (BUTIK) {
     const dir = path.join(ROOT, 'app', 'store', 'skarmbilder', lang); fs.mkdirSync(dir, { recursive: true });
     let n = 0;
-    for (const name of BUTIK) { await SCENES[name](page); await page.screenshot({ path: path.join(dir, `${sz === 'ipad' ? 'ipad' : sz}-${++n}.png`) }); console.log('✓ butik', lang, sz, n, name); }
+    for (const name of BUTIK) { if (only && !only.split(',').includes(name)) { n++; continue; } await SCENES[name](page); await page.screenshot({ path: path.join(dir, `${sz === 'ipad' ? 'ipad' : sz}-${++n}.png`) }); console.log('✓ butik', lang, sz, n, name); }
     await ctx.close(); continue;
   }
   for (const [name, f] of Object.entries(SCENES)) {
