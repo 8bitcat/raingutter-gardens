@@ -1,6 +1,6 @@
 // Notiserna (grundreglerna: notiser som får folk att komma tillbaka + push från vår egen server).
 // - Lokala notiser schemaläggs när appen går i bakgrunden: «dagens skur väntar» nästa dag vid den tid spelaren
-//   brukar spela, en räddningsnotis på kvällen om sviten håller på att gå ut, och en sista efter tre och sju dagar.
+//   brukar spela, en påminnelse på kvällen om dagens gåva, och en sista efter tre och sju dagar.
 //   Texterna roteras (12 varianter) så att samma inte kommer två gånger i rad.
 // - Pushkoden skickas till raingutter.8bitcat.io (server/), som skickar vänpush («X löste dagens skur på 1:42»)
 //   och en «växterna saknar dig»-push till den som inte öppnat spelet på 6 dagar.
@@ -9,7 +9,7 @@
 // Läget sparas för sig (raingutter.notis), så att «Börja om» inte frågar om lov igen.
 import { t } from './i18n.js';
 import { NAMN, medNamn } from './appnamn.js';
-import { streakNow, giftReady } from './gavor.js';
+import { speldagar, giftReady } from './gavor.js';
 import { dailyDone, totalSolved, dayNo } from './state.js';
 import { ripeAt } from './house.js';
 import { hello } from './vanner.js';
@@ -59,10 +59,10 @@ function usualHour() {
 
 // alla notiser som borde ligga i kö just nu: [{ id, t, body }]
 export function plan(now = Date.now()) {
-  const out = [], n = streakNow(now), todayTaken = !giftReady(now);
+  const out = [], n = speldagar(), todayTaken = !giftReady(now);
   const pick = (k) => t(DAILY_TEXTS[(N.rot + k) % DAILY_TEXTS.length]);
-  // i dag: sviten går ut i kväll (bara om dagens kort inte är taget och sviten är värd att rädda)
-  if (!todayTaken && n >= 2 && new Date(now).getHours() < 19) out.push({ id: IDS.streak, prio: 0, t: at(0, 19, 30), body: t('Din svit på {0} dagar går ut i kväll. Ett tryck på dagens gåva räddar den!', n) });
+  // i dag: dagens gåva väntar (bara om kortet inte är taget). Inget hot om att något går förlorat.
+  if (!todayTaken && n >= 2 && new Date(now).getHours() < 19) out.push({ id: IDS.streak, prio: 0, t: at(0, 19, 30), body: t('Dagens gåva väntar på dig. Ett tryck, så är den din!') });
   // Julskurarna: i morgon är dagens julgåva texten; före start en notis på morgonen första dagen
   const evMorgon = eventActive(now + DAY) || eventDayNo(now + DAY) === 0;
   out.push({ id: IDS.tomorrow, prio: 1, t: at(1, usualHour()), body: evMorgon ? t(tema().notisMorgon) : pick(0), open: evMorgon ? 'handelse' : null });
@@ -70,7 +70,7 @@ export function plan(now = Date.now()) {
   if (dStart >= 2 && dStart <= 14) out.push({ id: IDS.event, prio: 0, t: at(dStart, 10), body: t(tema().notisStart), open: 'handelse' });
   // veckans storm (rapporten s6): måndag kl. 10 för den som har den öppen (Kopparbacken klar)
   if (totalSolved() >= 15) { const tm = 7 - ((dayNo(now) + 1) % 7); out.push({ id: IDS.vecka, prio: 2, t: at(tm, 10), body: t('Veckans storm har börjat. Ett nytt svårt tak väntar!'), open: 'vecka' }); }
-  if (todayTaken && n >= 2) out.push({ id: IDS.streak, prio: 0, t: at(1, 19, 30), body: t('Din svit på {0} dagar går ut i kväll. Ett tryck på dagens gåva räddar den!', n) });
+  if (todayTaken && n >= 2) out.push({ id: IDS.streak, prio: 0, t: at(1, 19, 30), body: t('Dagens gåva väntar på dig. Ett tryck, så är den din!') });
   out.push({ id: IDS.back3, prio: 2, t: at(3, 17), body: pick(1) });
   out.push({ id: IDS.back7, prio: 3, t: at(7, 17, 30), body: t('Wren undrar var du är. Ditt växthus och en gåva väntar.') });
   // växthuset: när första plantan är mogen

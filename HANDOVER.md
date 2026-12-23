@@ -1,6 +1,7 @@
 # Raingutter Gardens / Let It Rain – överlämning (20 dec 2026 kl. 11:55)
 
 ## Läget nu
+- **Balansen är klar på grenen `balans` (23 dec), inte släppt:** blir 1.0.17 som självuppdatering. Se BESLUT 2026-12-23.
 - **1.1 är ute:** Apple godkände den, READY_FOR_SALE 20 dec 10:40.
 - **1.2 granskas av Apple:** inskickad 20 dec 11:31 av väntskriptet, WAITING_FOR_REVIEW, AFTER_APPROVAL.
   - Inskicket: `5f6c1979-bcce-488c-9107-fa04bf1aa399`, bygge 5.

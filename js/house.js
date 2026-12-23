@@ -7,7 +7,8 @@ import { assets, draw, drawFoot, spr } from './assets.js';
 import { play, music } from './sound.js';
 import { t } from './i18n.js';
 import { save, persist } from './state.js';
-import { owns, roomOwned } from './kop.js';
+import { owns, roomOwned, erbjud } from './kop.js';
+import { kanKopa, verkstadOppen } from './fron.js';
 import { gcKolla } from './prestationer.js';
 import { setSorter, bestallning, bestallningOppen, bestallningKlar, raknaSkord, lamnaOver, belonning } from './bestallning.js';
 
@@ -138,7 +139,7 @@ export function makeHouse(G) {
             // jordpuff när lådan planteras (rapporten a6)
             for (let k = 0; k < 8; k++) puff.push({ x: fx0, y: py + 4, vx: Math.cos(k * 0.785) * 26, vy: Math.sin(k * 0.785) * 14 - 10, life: 0.45 }); say(t('{0} planterad. Klar om {1}.', t(s.name), fmtLeft(s.min * MIN / speed())));
             G.st8Once?.('forsta_plantering');
-            if (!freePlots() && !owns('floor') && !save.offered.floor && save.wins >= 10) { save.offered.floor = 1; persist(); G.st8Once?.('erbjudande_visat:floor_vaxthus'); G.menus.show('shop', 'floor'); }
+            if (!freePlots() && !owns('floor') && !save.offered.floor && save.wins >= 10 && erbjud('floor')) { save.offered.floor = 1; persist(); G.st8Once?.('erbjudande_visat:floor_vaxthus'); G.menus.show('shop', 'floor'); }
           } else if (ripe(q)) {
             const h = harvest(i); play('harvest');
             for (let k = 0; k < 6; k++) fx.push({ x: fx0, y: py - 10, vx: (k - 2.5) * 12, vy: -50 - k * 6, life: 1 });
@@ -182,6 +183,8 @@ export function makeHouse(G) {
       // rubrik under sortraden (rapporten u4): siffran är priset, både för att plantera och för att låsa upp
       { const lb = t('Välj sort. Siffran är priset i frön.'), lw = Math.min(W - 8, tw(lb, 'small') + 8); box(c, (W - lw) >> 1, rowY + 37, lw, 10, '#d87a40', C.ink); text(c, fit(lb, lw - 4, 'small'), W >> 1, rowY + 39, { font: 'small', align: 'center', color: C.paper }); }
       roundButton(c, 4, y0, 'back', () => G.goto('start'), { sound: 'close' });
+      // Wrens verkstad: regntunnan, bakgårdarna och ett extra tips för frön (balansen 23 dec)
+      if (verkstadOppen() && !tut) roundButton(c, 32, y0, 'build', () => G.menus.show('verkstad'), { sound: 'open', dot: kanKopa() });
       const title = t('Växthuset'), wT = tw(title, 'big') + 20;
       nine(c, 'panel_wood', (W - wT) >> 1, y0, wT, 24, (cc, X, Y, W2, H2) => { cc.fillStyle = '#d87a40'; cc.fillRect(X, Y, W2, H2); });
       text(c, title, W / 2, y0 + 6, { font: 'big', align: 'center', color: C.paper, shadow: C.warm });

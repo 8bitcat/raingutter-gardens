@@ -32,6 +32,15 @@ export const KV = {
   // Frostkvarteret och Ångbacken (rapporten s5): kaminer som smälter is, och ångpannor som skickar vattnet uppåt
   k6: { n: 15, set: ['R', 'B', 'H', 'S', 'K', 'K'], must: 'K', k: [5, 8], pots: [3, 4], slack: [1.24, 1.11], cloud: [2, 3] },
   k7: { n: 15, set: ['R', 'B', 'H', 'S', 'V', 'V'], must: 'V', k: [5, 8], pots: [3, 4], slack: [1.23, 1.1], cloud: [2, 3] },
+  // Bakgårdarna (balansen 23 dec): 15 tak till per kvarter med samma bitar, öppnas tre i taget för frön (js/gardar.js).
+  // Byggs för sig: node tools/banor.mjs --gardar. Sist i listan, så att de äldre takens frön inte ändras.
+  k1b: { n: 15, set: ['R'], must: 'R', k: [4, 7], pots: [2, 3], slack: [1.28, 1.15], cloud: [2, 3], gard: true },
+  k2b: { n: 15, set: ['R', 'B'], must: 'B', k: [4, 7], pots: [2, 4], slack: [1.26, 1.14], cloud: [2, 3], gard: true },
+  k3b: { n: 15, set: ['R', 'B', 'H'], must: 'H', k: [5, 8], pots: [3, 4], slack: [1.24, 1.12], cloud: [2, 3], gard: true },
+  k4b: { n: 15, set: ['R', 'B', 'H', 'S'], must: 'S', k: [5, 8], pots: [3, 4], slack: [1.22, 1.1], cloud: [2, 3], gard: true },
+  k5b: { n: 15, set: ['R', 'B', 'H', 'S', 'P', 'P'], must: 'P', k: [6, 8], pots: [3, 4], slack: [1.22, 1.1], cloud: [2, 3], gard: true },
+  k6b: { n: 15, set: ['R', 'B', 'H', 'S', 'K', 'K'], must: 'K', k: [6, 8], pots: [3, 4], slack: [1.21, 1.1], cloud: [2, 3], gard: true },
+  k7b: { n: 15, set: ['R', 'B', 'H', 'S', 'V', 'V'], must: 'V', k: [6, 8], pots: [3, 4], slack: [1.2, 1.1], cloud: [2, 3], gard: true },
 };
 const GUIDE = { n: 1, set: ['R'], must: 'R', k: [1, 1], pots: [1, 1], slack: [1.6, 1.6], cloud: [1, 1] };
 
@@ -213,11 +222,11 @@ if (!isMainThread) {
   parentPort.on('message', (j) => { const r = makeOne(j.kv, j.i, j.seed); parentPort.postMessage({ ...j, r }); });
 } else {
   const args = process.argv.slice(2);
-  const prov = args.includes('--prov') ? args[args.indexOf('--prov') + 1] : null, vecka = args.includes('--vecka');
+  const prov = args.includes('--prov') ? args[args.indexOf('--prov') + 1] : null, vecka = args.includes('--vecka'), gardar = args.includes('--gardar');
   const jobs = [];
   for (const [name, kv] of Object.entries(KV)) {
     if (prov && name !== prov) continue;
-    if (!prov && !!kv.egen !== vecka) continue;
+    if (!prov && (!!kv.egen !== vecka || !!kv.gard !== gardar)) continue;
     const n = prov ? 5 : kv.n;
     for (let i = 0; i < n; i++) jobs.push({ kv: name, i: prov ? Math.round(i * (kv.n - 1) / 4) : i, seed: 1000 * (Object.keys(KV).indexOf(name) + 1) + i * 7919 + 13 });
   }
@@ -245,6 +254,12 @@ if (!isMainThread) {
   if (prov) {
     for (const L of out[prov]) { if (!L) { console.log('—'); continue; } console.log(L.m.join('\n')); console.log(`n ${L.n} need ${L.need} cap ${L.cap} sol ${L.sol}\n`); }
     console.log(stat.join('\n'));
+  } else if (gardar) {
+    const miss = stat.filter((s) => s.includes('MISSLYCK'));
+    if (miss.length) { console.log('Misslyckade:\n' + miss.join('\n')); process.exit(1); }
+    fs.writeFileSync(path.join(HERE, '..', 'js', 'gardar.js'), `// Genererad av tools/banor.mjs --gardar ${new Date().toISOString().slice(0, 10)} – ändra inte för hand.\n// Bakgårdarna: 15 tak till per kvarter, öppnas tre i taget för frön.\nexport const GARDAR = ${JSON.stringify(out)};\n`);
+    fs.writeFileSync(path.join(HERE, 'banor-gardar-stat.txt'), stat.join('\n') + '\n');
+    console.log(`js/gardar.js: ${Object.values(out).reduce((a, b) => a + b.length, 0)} tak`);
   } else if (vecka) {
     const miss = stat.filter((s) => s.includes('MISSLYCK'));
     if (miss.length) { console.log('Misslyckade:\n' + miss.join('\n')); process.exit(1); }

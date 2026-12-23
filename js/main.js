@@ -21,7 +21,8 @@ import { startNotify, canAsk } from './notify.js';
 import { sendDaily, V, nameText } from './vanner.js';
 import { MORE, BUNDLE, reserv } from './more.js';
 import { fmtTime } from './ui.js';
-import { owns, roomOwned } from './kop.js';
+import { owns, roomOwned, erbjud, nyttPass } from './kop.js';
+import { kanKopa } from './fron.js';
 import { gcLogin } from './gamecenter.js';
 import { gcKolla, gcDagens, gcVecka } from './prestationer.js';
 import { hamtaHandelse, eventWin } from './handelse.js';
@@ -104,12 +105,16 @@ const G = {
   },
   // nästa oklarade tak: första öppna kvarteret som har ett
   nextSpec() {
-    for (const r of KVARTER) { if (!kvOpen(r)) continue; const i = nextLevel(r.id); if (i >= 0 && levelOpen(r.id, i)) return { room: r.id, index: i }; }
+    // bakgården som spelaren nyss öppnade först, sedan kvarteren i ordning
+    const ny = KVARTER.find((r) => r.id === save.gardSist);
+    for (const r of ny ? [ny, ...KVARTER] : KVARTER) { if (!kvOpen(r)) continue; const i = nextLevel(r.id); if (i >= 0 && levelOpen(r.id, i)) return { room: r.id, index: i }; }
     return null;
   },
   playNext() { const s = G.nextSpec(); if (s) G.goto('play', s); else G.goto('map'); },
   nextAfter(spec) {
     if (!spec || spec.daily !== undefined || spec.vecka !== undefined) return null;
+    // provtaket i Stormkvarteret: inga fler tak utan köpet, kartan visar vägen dit
+    if (spec.room === 'storm' && !roomOwned('storm')) return null;
     for (let i = spec.index + 1; i < levelCount(spec.room); i++) if (!levelStars(spec.room, i) && levelOpen(spec.room, i)) return { room: spec.room, index: i };
     return G.nextSpec();
   },
@@ -124,19 +129,22 @@ const G = {
     if (r.egen) { G.menus.show('egenvinst', r); return; }   // eget tak (rapporten s7): inga stjärnor i kartan
     eventWin();   // dagens utmaning i Julskurarna (räknar bara medan händelsen pågår)
     gcKolla(); if (r.vecka) gcVecka(r.secs, r.stars); else if (r.daily) gcDagens(r.secs, r.stars);
+    window.balans8?.niva(totalSolved());
+    if (!r.daily && save.tut.vaxthus && !kanKopa()) window.balans8?.valutaSlut();
     if (save.wins === 1) st8('forsta_vinst');
     if (save.wins === 5) G.st8Once('fem_tak');
     if (r.vecka) st8('veckans_klar');
     else if (r.daily) { G.st8Once('dagens_klar'); sendDaily(r.spec.daily, r.secs, 0, r.stars).then((x) => { if (x?.ok && x.plats) r.plats = x.plats; }); }
     // nya kvarter som öppnades av stjärnorna
     const opened = (save.opened ||= { k1: 1 });
-    for (const kv of KVARTER) if (!kv.paid && kvOpen(kv) && !opened[kv.id]) { opened[kv.id] = 1; persist(); play('room', { delay: 1.2 }); G.menus.reward({ icon: 'city', title: t('Nytt kvarter: {0}', t(kv.name)), text: t('Nytt där: {0}.', t(kv.partName)), go: () => G.goto('map', kv.id) }); G.st8Once('kvarter_' + kv.id); }
+    for (const kv of KVARTER) if (!kv.paid && !kv.gard && kvOpen(kv) && !opened[kv.id]) { opened[kv.id] = 1; persist(); play('room', { delay: 1.2 }); G.menus.reward({ icon: 'city', title: t('Nytt kvarter: {0}', t(kv.name)), text: t('Nytt där: {0}.', t(kv.partName)), go: () => G.goto('map', kv.id) }); G.st8Once('kvarter_' + kv.id); }
     // Stormkvarteret erbjuds när Luckhusen (kvarter 3) är klart, och tidigast efter tio klarade tak
-    if (!r.daily && r.spec.room === 'k3' && roomSolved('k3') >= levelCount('k3') && !owns('storm') && !save.offered.storm && totalSolved() >= 10) { save.offered.storm = 1; persist(); G.st8Once('erbjudande_visat:storm_luckhusen'); G.menus.reward({ icon: 'storm', title: t('Stormkvarteret'), text: t('Hela Luckhusen räddat! Det finns 30 extra svåra tak i åskvädret.'), go: () => G.menus.show('shop', 'storm') }); }
+    // (visas efter ett valfritt tak om passets enda erbjudande redan var använt)
+    if (roomSolved('k3') >= levelCount('k3') && !owns('storm') && !save.offered.storm && totalSolved() >= 10 && erbjud('storm')) { save.offered.storm = 1; persist(); G.st8Once('erbjudande_visat:storm_luckhusen'); G.menus.reward({ icon: 'storm', title: t('Stormkvarteret'), text: t('Hela Luckhusen räddat! Det finns 30 extra svåra tak i åskvädret.'), go: () => G.menus.show('shop', 'storm') }); }
     // Stormkvarteret efter en vinst med tre stjärnor i Luckhusen, en gång, med det första taket gratis (rapporten p5)
-    else if (!r.daily && r.spec.room === 'k3' && r.stars === 3 && roomSolved('k3') >= 5 && !owns('storm') && !save.offered.storm && !save.offered.stormProv) { save.offered.stormProv = 1; persist(); G.st8Once('erbjudande_visat:storm_vinst'); G.menus.reward({ icon: 'storm', title: t('Gillar du svåra tak?'), text: t('Stormkvarteret har 30 till. Prova det första gratis!'), goLabel: t('Prova gratis'), later: true, go: () => { G.st8Once('storm_prov'); G.goto('play', { room: 'storm', index: 0 }); } }); }
+    else if (!r.daily && r.spec.room === 'k3' && r.stars === 3 && roomSolved('k3') >= 5 && !owns('storm') && !save.offered.storm && !save.offered.stormProv && erbjud('storm')) { save.offered.stormProv = 1; persist(); G.st8Once('erbjudande_visat:storm_vinst'); G.menus.reward({ icon: 'storm', title: t('Gillar du svåra tak?'), text: t('Stormkvarteret har 30 till. Prova det första gratis!'), goLabel: t('Prova gratis'), later: true, go: () => { G.st8Once('storm_prov'); G.goto('play', { room: 'storm', index: 0 }); } }); }
     // efter provtaket: vägen till butiken
-    if (!r.daily && r.spec.room === 'storm' && !owns('storm')) { G.st8Once('erbjudande_visat:storm_provtak'); G.menus.reward({ icon: 'storm', title: t('Stormkvarteret'), text: t('30 extra svåra tak i åskvädret, med eget tema.'), goLabel: t('Öppna i butiken'), later: true, go: () => G.menus.show('shop', 'storm') }); }
+    if (!r.daily && r.spec.room === 'storm' && !owns('storm') && erbjud('storm')) { G.st8Once('erbjudande_visat:storm_provtak'); G.menus.reward({ icon: 'storm', title: t('Stormkvarteret'), text: t('30 extra svåra tak i åskvädret, med eget tema.'), goLabel: t('Öppna i butiken'), later: true, go: () => G.menus.show('shop', 'storm') }); }
     G.menus.show('win', r);
   },
   // efter «Taket räddat!»: först frågan om notiser (efter andra klarade taket), sedan betygsfrågan i ett glatt ögonblick
@@ -183,6 +191,7 @@ const G = {
 };
 window.__gh = { G, scene: null, save, ui };
 window.__rg = window.__gh;
+G.nyttPass = nyttPass;
 G.menus = makeMenus(G);
 resize();
 window.addEventListener('resize', resize);
@@ -208,6 +217,7 @@ function frame(now) {
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, ui.W, ui.H); ctx.clip();
   if (!SP) G.scene?.draw(ctx, dt);
   G.menus.draw(ctx, dt);
+  if (!document.hidden) window.balans8?.tick(dt);
   // flygande frön
   for (const f of G.flyers) {
     f.t += dt; if (f.t < 0) continue;
@@ -269,7 +279,8 @@ canvas.addEventListener('wheel', (e) => { e.preventDefault(); const [x, y] = toU
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (G.menus.open) G.menus.hide(); else if (G.sceneName === 'play') G.menus.show('pause'); else if (G.sceneName !== 'start') G.goto('start'); } });
 
 // ---------- appen kommer fram / går undan ----------
-document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
+let undan = 0;
+document.addEventListener('visibilitychange', () => { if (document.hidden) { persist(); undan = Date.now(); } else if (undan && Date.now() - undan > 30 * 60e3) nyttPass(); });
 window.addEventListener('pagehide', () => persist());
 // speldagar (betygsfrågan kräver några)
 { const d = new Date(), k = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; if (!save.days.includes(k)) { save.days.push(k); if (save.days.length > 90) save.days.shift(); persist(); } }

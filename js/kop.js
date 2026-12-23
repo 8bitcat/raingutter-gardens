@@ -17,6 +17,13 @@ export const PRODUCTS = {
 export const ORDER = ['storm', 'floor', 'raincoat', 'coats'];
 export const ROCKAR = ['', 'rod', 'bla', 'gron'];      // '' = den gula
 
+// Högst ett självvisande erbjudande per spelpass (balansen 23 dec). Passet börjar vid start, och på nytt när appen har
+// varit undan i 30 minuter (main.js). Det som inte fick visas kommer i ett senare pass.
+let visat = null;
+export function erbjud(k) { if (visat) return false; visat = k; return true; }
+export const erbjudVisat = () => visat;
+export function nyttPass() { visat = null; }
+
 function read() { try { const k = JSON.parse(localStorage.getItem(KOP_KEY) || '{}'); return { own: k.own || {}, tx: k.tx || [] }; } catch { return { own: {}, tx: [] }; } }
 export const kop = read();
 export function persistKop() { try { localStorage.setItem(KOP_KEY, JSON.stringify(kop)); } catch { /* ingen lagring */ } }

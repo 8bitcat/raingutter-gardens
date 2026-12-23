@@ -4,10 +4,11 @@ import { ui, C, text, tw, nine, button, roundButton, panel, bar, stars, dim, par
 import { draw, animFrame, spr, wrenBild } from './assets.js';
 import { play, isMuted, setMuted, isMusicOff, setMusicOff } from './sound.js';
 import { t, LANG, setLang, SPRAK, MOD } from './i18n.js';
-import { save, persist, resetSave, KVARTER, totalStars, totalSolved, dayNo, dailyDone, weekNo, veckaDone, VECKA_FRON } from './state.js';
-import { PRODUCTS, ORDER, owns, roomOwned, ROCKAR } from './kop.js';
+import { save, persist, resetSave, KVARTER, totalStars, totalSolved, dayNo, dailyDone, weekNo, veckaDone, veckaFron, gardKvarter, gardTak, levelCount, seedsFor, tunnaGanger, TUNNA_MAX } from './state.js';
+import { tunnaPris, kopTunna, gardPris, gardLage, nastaGard, kopGard, GARD_KRAV, gardar, tipsPris, kopTips, nastaKop, kanKopa, verkstadOppen } from './fron.js';
+import { PRODUCTS, ORDER, owns, roomOwned, ROCKAR, erbjud, erbjudVisat } from './kop.js';
 import { buy, restore, priceText, canBuy, synlig } from './shop.js';
-import { CARDS, MILESTONES, gv, giftReady, streakNow, claim, freezes, nextMilestone } from './gavor.js';
+import { CARDS, MILESTONES, gv, giftReady, speldagar, claim, nextMilestone } from './gavor.js';
 import { askOnce, declineAsk, notisOn, setNotis, notisAvailable } from './notify.js';
 import { V, nameText, addFriend, removeFriend, loadFriends, hello } from './vanner.js';
 import { MORE, moreUrl } from './more.js';
@@ -67,10 +68,10 @@ export function makeMenus(G) {
     },
 
     win(c) {
-      const r = arg, el = time - t0, w = PW(), nu = nextUnlock(), news = G.pendingItems();
+      const r = arg, el = time - t0, w = PW(), sort = nextUnlock(), kop = !sort && verkstadOppen() ? nastaKop() : null, nu = sort ? { left: sort.left, frac: sort.frac, pris: sort.sp.unlock } : kop ? { left: Math.max(0, kop.pris - save.seeds), frac: Math.min(1, save.seeds / kop.pris), pris: kop.pris } : null, news = G.pendingItems();
       // vägen till växthuset (rapporten u3/m2): första gångerna «Du har frön! Plantera i växthuset», sedan «Lås upp X»
       // när fröna räcker. Rutan är bara så hög som raderna (förut alltid 172, med tomt under knapparna).
-      const vx = r.daily || news ? null : !save.tut.vaxthus && save.seeds >= 10 ? { s: t('Du har frön! Plantera i växthuset'), puls: true } : nu && nu.left === 0 ? { s: t('Lås upp {0} i växthuset', t(nu.name)) } : null;
+      const vx = r.daily || news ? null : !save.tut.vaxthus && save.seeds >= 10 ? { s: t('Du har frön! Plantera i växthuset'), puls: true } : sort && sort.left === 0 ? { s: t('Lås upp {0} i växthuset', t(sort.name)) } : kanKopa() ? { s: t('Wrens verkstad'), verk: true } : null;
       const h = 140 + (news ? 26 : 0) + (vx ? 26 : 0) + (r.daily ? 26 : 0), [x, y0] = center(w, h), y = y0 + Math.round(Math.max(0, 1 - el * 4) * 40);
       dim(c, Math.min(0.45, el));
       const p = panel(c, x, y, w, h, null, null, 'panel_seed');
@@ -90,16 +91,16 @@ export function makeMenus(G) {
       icon(c, 'seed', p.x, yy - 3);
       text(c, r.seeds ? t('+{0} frön', r.seeds) : t('Inga nya frön (redan klarat)'), p.x + 18, yy + 1, { color: C.ink });
       if (nu) {
-        text(c, nu.left > 0 ? t('{0} kvar', nu.left) : t('Kan låsas upp!'), p.x + p.w - 2, yy + 1, { font: 'small', align: 'right', color: C.terra2 });
+        text(c, nu.left > 0 ? t('{0} kvar', nu.left) : sort ? t('Kan låsas upp!') : '', p.x + p.w - 2, yy + 1, { font: 'small', align: 'right', color: C.terra2 });
         // stapeln fylls med de nya fröna, som flyger dit från «+N frön» (rapporten a4)
-        const f0 = r.seeds ? Math.max(0, Math.min(1, (save.seeds - r.seeds) / nu.sp.unlock)) : nu.frac, q = Math.max(0, Math.min(1, (el - 1.2) / 0.6));
+        const f0 = r.seeds ? Math.max(0, Math.min(1, (save.seeds - r.seeds) / nu.pris)) : nu.frac, q = Math.max(0, Math.min(1, (el - 1.2) / 0.6));
         if (r.seeds && !r.flog && el > 0.9) { r.flog = 1; G.fly(p.x + 10, yy + 2, p.x + 2 + Math.round((p.w - 4) * nu.frac), yy + 14, 6, 0, 'win'); }
         bar(c, p.x + 2, yy + 13, p.w - 4, f0 + (nu.frac - f0) * q);
-        text(c, fit(t('Nästa sort i växthuset: {0}', t(nu.name)), p.w - 4, 'small'), p.x + 2, yy + 24, { font: 'small', color: C.ink });
+        text(c, fit(sort ? t('Nästa sort i växthuset: {0}', t(sort.name)) : t('Nästa mål: {0}', kop.typ === 'tunna' ? t('Regntunnan') : t('3 nya tak')), p.w - 4, 'small'), p.x + 2, yy + 24, { font: 'small', color: C.ink });
       }
       yy += 36;
       if (vx) {
-        button(c, p.x + 4, yy, p.w - 8, 22, fit(vx.s, p.w - 30, 'med'), () => { M.hide(); G.afterWin(r, 'house'); }, { color: 'green', icon: 'harvest' });
+        button(c, p.x + 4, yy, p.w - 8, 22, fit(vx.s, p.w - 30, 'med'), () => { if (vx.verk) { M.show('verkstad', { vinst: r }); return; } M.hide(); G.afterWin(r, 'house'); }, { color: 'green', icon: vx.verk ? 'build' : 'harvest' });
         if (vx.puls && Math.floor(time * 3) % 2) { c.fillStyle = C.sun; c.fillRect(p.x + 2, yy - 2, p.w - 4, 1); c.fillRect(p.x + 2, yy + 23, p.w - 4, 1); c.fillRect(p.x + 2, yy - 2, 1, 26); c.fillRect(p.x + p.w - 3, yy - 2, 1, 26); }
         yy += 26;
       }
@@ -119,7 +120,7 @@ export function makeMenus(G) {
     },
 
     lose(c) {
-      const r = arg, w = PW(), offer = r.tries >= 4 && totalSolved() >= 10 && !save.offered['rc_' + r.key] && !r.daily && !r.egen;
+      const r = arg, w = PW(), offer = r.erbj ??= r.tries >= 4 && totalSolved() >= 10 && !save.offered['rc_' + r.key] && !r.daily && !r.egen && erbjud('raincoat');
       // vilka krukor som fick för lite (rapporten m6): «Ros: 3 av 7 droppar»
       const torra = (r.need || []).map((nd, i) => (r.pots[i] < nd ? `${t(SPECIES.find((s) => s.id === r.kinds[i])?.name || '')}: ${t('{0} av {1} droppar', r.pots[i], nd)}` : null)).filter(Boolean).slice(0, 2);
       const h = (offer ? 168 : 128) + (torra.length ? 12 : 0), [x, y] = center(w, h);
@@ -181,15 +182,45 @@ export function makeMenus(G) {
       msgLine(c, p.x, y + h + 4, p.w);
     },
 
+    // Wrens verkstad (balansen 23 dec): det fröna räcker till. Regntunnan, tre nya tak i en bakgård, ett extra tips.
+    // arg: { vinst } = tillbaka till «Taket räddat!» när rutan stängs, { gard } = visa just den bakgården
+    verkstad(c) {
+      dim(c);
+      const back = arg?.vinst, stang = () => { if (back) { play('close'); M.show('win', back); } else close(); };
+      const l = save.tunna | 0, tp = tunnaPris(), full = tp === null;
+      const gId = arg?.gard && gardLage(arg.gard) === 'ok' ? arg.gard : nastaGard()?.id || null, gp = gardPris(), hp = tipsPris();
+      const alla = gardar().every((k) => gardLage(k.id) === 'full'), nasta = gardar().find((k) => gardLage(k.id) === 'last');
+      const nu3 = seedsFor(3, true), sen = Math.round(35 * tunnaGanger(l + 1));
+      const rader = [
+        { ic: 'umbrella', namn: t('Regntunnan'), s: (full ? t('Ett nytt tak med tre stjärnor ger {0} frön.', nu3) : t('Ett nytt tak med tre stjärnor ger {0} frön. Nästa nivå: {1}.', nu3, sen)), hoger: t('Nivå {0} av {1}', l, TUNNA_MAX), pris: tp, kop: () => { if (!kopTunna()) return false; play('gift'); G.st8Once?.('tunna_kopt'); say(t('Regntunnan är nu på nivå {0}!', save.tunna)); return true; } },
+        { ic: 'city', namn: gId ? t(gardKvarter(gId).name) : t('Bakgården'), s: gId ? t('3 nya tak i bakgården. {0} av {1} är öppna.', gardTak(gId), levelCount(gId)) : alla ? t('Alla bakgårdar är öppna!') : t('Klara {0} tak i {1}, så öppnas bakgården.', GARD_KRAV, t(nasta.name)), pris: gId ? gp : null, kop: () => { if (!kopGard(gId)) return false; play('kvarter'); G.st8Once?.('gard_oppnad'); M.hide(); M.reward({ icon: 'city', title: t('3 nya tak'), text: t('Nu finns det fler tak att rädda i bakgården.'), go: () => G.goto('map', gId) }); return true; } },
+        { ic: 'hint', namn: t('Ett tips'), s: t('Visar en bit som står fel. Priset börjar om i morgon.'), pris: hp, kop: () => { if (!kopTips()) return false; play('gift'); say(t('{0} tips', save.hints)); return true; } },
+      ];
+      const w = PW(), RH = rader.map((r) => 50 + paraH(r.s, w - 18 - 34, 'small', 8)), h = 56 + RH.reduce((a, b) => a + b, 0), [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Wrens verkstad'), stang, 'panel_seed');
+      icon(c, 'seed', p.x + 2, p.y - 3); text(c, t('{0} frön', save.seeds), p.x + 21, p.y + 1, { color: C.ink });
+      let yy = p.y + 15;
+      rader.forEach((r, i) => {
+        const rh = RH[i] - 4;
+        nine(c, 'panel_paper', p.x, yy, p.w, rh, (cc, X, Y, W2, H2) => { cc.fillStyle = C.paper; cc.fillRect(X, Y, W2, H2); });
+        icon(c, r.ic, p.x + 6, yy + 6);
+        const hw = r.hoger ? tw(r.hoger, 'small') + 6 : 0;
+        text(c, fit(r.namn, p.w - 34 - hw), p.x + 26, yy + 7, { color: C.ink });
+        if (r.hoger) text(c, r.hoger, p.x + p.w - 7, yy + 9, { font: 'small', align: 'right', color: C.terra2 });
+        para(c, r.s, p.x + 26, yy + 19, p.w - 34, { font: 'small', color: C.green3, lh: 8 });
+        if (r.pris !== null) button(c, p.x + p.w - 78, yy + rh - 26, 72, 21, String(r.pris), () => { if (!r.kop()) { play('fel'); say(t('Du behöver {0} frön. Klara fler tak!', r.pris)); window.balans8?.valutaSlut(); } }, { color: save.seeds >= r.pris ? 'yellow' : 'cream', icon: 'seed', font: 'med', sound: false });
+        else if (r.ic === 'umbrella' || alla) icon(c, 'check', p.x + p.w - 24, yy + rh - 24);
+        yy += RH[i];
+      });
+      msgLine(c, p.x, yy, p.w);
+    },
+
     gift(c) {
       dim(c);
       const w = PW(), h = 222, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Dagens gåva'), close, 'panel_paper');
-      const ready = giftReady(), n = ready ? streakNow() : gv.streak;
-      // sviten
+      const ready = giftReady(), n = speldagar();
+      // speldagarna: räknas aldrig ner, så inget frysskydd behövs
       icon(c, 'streak', p.x + 2, p.y);
-      text(c, n === 1 ? t('1 dag i rad') : t('{0} dagar i rad', n), p.x + 21, p.y + 1, { color: C.ink });
-      const fz = freezes();
-      for (let i = 0; i < fz; i++) icon(c, 'snow', p.x + p.w - 17 - i * 15, p.y - 2);
+      text(c, n === 1 ? t('1 speldag') : t('{0} speldagar', n), p.x + 21, p.y + 1, { color: C.ink });
       const nm = nextMilestone(n);
       text(c, nm ? t('Dag {0}: {1}', nm.n, nm.seeds ? t('{0} frön', nm.seeds) : t('{0} tips', nm.tips)) : t('Du har klarat alla svitens mål!'), p.x + 21, p.y + 11, { font: 'small', color: C.green3 });
       // sju kort
@@ -220,8 +251,7 @@ export function makeMenus(G) {
         const bits = [];
         if (r.tips) bits.push(t('{0} tips', r.tips)); if (r.seeds) bits.push(t('+{0} frön', r.seeds));
         say(bits.join(' • '));
-        if (r.usedFreeze) M.reward({ icon: 'snow', title: t('Frysskyddet räddade sviten'), text: t('Du missade en dag, men sviten på {0} dagar är kvar.', r.streak) });
-        if (r.milestone) M.reward({ icon: 'streak', title: t('{0} dagar i rad!', r.streak), text: r.milestone.seeds ? t('Wren ger dig {0} extra frön.', r.milestone.seeds) : t('Du får {0} extra tips.', r.milestone.tips) });
+        if (r.milestone) M.reward({ icon: 'streak', title: t('{0} speldagar!', r.dagar), text: r.milestone.seeds ? t('Wren ger dig {0} extra frön.', r.milestone.seeds) : t('Du får {0} extra tips.', r.milestone.tips) });
         G.st8Once?.('gava_tagen');
         gcKolla();
       }, { icon: 'gift' });
@@ -368,7 +398,7 @@ export function makeMenus(G) {
     nohints(c) {
       dim(c);
       // Regnrocken från tak 6 (rapporten p4: förut tak 10, och då har de flesta redan slutat)
-      const w = 180, offer = totalSolved() >= 5, h = offer ? 132 : 104, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Tipsen är slut'), close);
+      const w = 180, offer = totalSolved() >= 5 && (erbjudVisat() === 'raincoat' || erbjud('raincoat')), h = offer ? 132 : 104, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Tipsen är slut'), close);
       icon(c, 'hint', p.x + p.w / 2 - 8, p.y);
       para(c, t('Regnliljor i växthuset och dagens gåva ger nya tips.'), p.x, p.y + 20, p.w, { align: 'center', color: C.ink });
       if (offer) G.st8Once?.('erbjudande_visat:raincoat_tips_slut');
@@ -419,7 +449,7 @@ export function makeMenus(G) {
       icon(c, 'storm', p.x + p.w / 2 - 8, p.y);
       para(c, t('Ett svårt tak i veckan med få droppar över. Samma tak för alla, och den snabbaste tiden hamnar i topplistan.'), p.x + 2, p.y + 20, p.w - 4, { align: 'center', color: C.ink });
       const kvar = 7 - ((dayNo() + 1) % 7);
-      text(c, d ? t('Din bästa tid: {0}', fmtTime(d.t)) + '  ' + '★'.repeat(d.stars) : t('{0} frön första gången', VECKA_FRON), p.x + p.w / 2, p.y + 66, { align: 'center', color: d ? C.green3 : C.terra2 });
+      text(c, d ? t('Din bästa tid: {0}', fmtTime(d.t)) + '  ' + '★'.repeat(d.stars) : t('{0} frön första gången', veckaFron()), p.x + p.w / 2, p.y + 66, { align: 'center', color: d ? C.green3 : C.terra2 });
       text(c, kvar === 1 ? t('Nytt tak i morgon') : t('Nytt tak om {0} dagar', kvar), p.x + p.w / 2, p.y + 80, { font: 'small', align: 'center', color: C.ink });
       let yy = p.y + p.h - (gc ? 52 : 26);
       if (gc) { button(c, p.x + 6, yy, p.w - 12, 22, t('Topplistan'), () => { gcKolla(); gcShow('veckans'); }, { color: 'cream', icon: 'trophy', font: 'med' }); yy += 26; }

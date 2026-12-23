@@ -385,7 +385,7 @@ export function makePlay(G, spec) {
       if (edit) roundButton(c, 4, y0, 'back', () => G.goto('start'), { sound: 'close' });
       else if (egen?.mine) roundButton(c, 4, y0, 'back', () => G.goto('play', { egen: { L: utkast(), edit: true } }), { sound: 'close' });
       else roundButton(c, 4, y0, 'pause', () => G.menus.show('pause'), { sound: 'open' });
-      const title = egen ? (edit ? t('Bygg ett tak') : egen.mine ? t('Ditt tak') : t('En väns tak')) : vecka ? t('Veckans storm') : daily ? t('Dagens skur') : t(kv.name), sub = egen ? (edit ? t('Tryck på en ruta') : egen.kod || '') : vecka ? `#${spec.vecka + 1}` : daily ? `#${spec.daily + 1}` : t('Tak {0}', spec.index + 1);
+      const title = egen ? (edit ? t('Bygg ett tak') : egen.mine ? t('Ditt tak') : t('En väns tak')) : vecka ? t('Veckans storm') : daily ? t('Dagens skur') : t(kv.name), sub0 = kv?.gard ? t('Bakgården') + ' · ' : '', sub = egen ? (edit ? t('Tryck på en ruta') : egen.kod || '') : vecka ? `#${spec.vecka + 1}` : daily ? `#${spec.daily + 1}` : sub0 + t('Tak {0}', spec.index + 1);
       const wT = Math.max(tw(title, 'med'), tw(sub, 'small')) + 18;
       nine(c, 'panel_wood', (W - wT) >> 1, y0, wT, 24, (cc, X, Y, W2, H2) => { cc.fillStyle = '#d87a40'; cc.fillRect(X, Y, W2, H2); });
       text(c, title, W / 2, y0 + 4, { align: 'center', color: C.paper, shadow: C.warm });
