@@ -10,7 +10,7 @@ import { startServer } from './serve.mjs';
 
 const PORT = 8997;
 const srv = startServer(PORT);
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const finns = [
   ...fs.readdirSync('audio/music').filter((f) => f.endsWith('.m4a')).map((f) => 'm_' + f.slice(0, -4)),
   ...fs.readdirSync('audio/sfx').filter((f) => f.endsWith('.m4a')).map((f) => 's_' + f.slice(0, -4)),

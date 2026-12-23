@@ -19,7 +19,7 @@ const { zip, sha256 } = JSON.parse(ut.trim().split('\n').pop());
 fs.writeFileSync(path.join(ROOT, 'version.json'), JSON.stringify({ version: V, title, zip, sha256 }, null, 2) + '\n');
 const git = (...a) => execFileSync('git', a, { cwd: ROOT, stdio: 'inherit' });
 git('add', '-A');
-git('commit', '-q', '-m', `chore(release): ${V}${title ? ' – ' + title : ''}\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`);
+git('commit', '-q', '-m', `chore(release): ${V}${title ? ' – ' + title : ''}\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`);
 git('tag', `v${V}`);
 const tok = execFileSync('gh', ['auth', 'token', '--user', '8bitcat'], { encoding: 'utf8' }).trim();
 const hdr = `http.extraHeader=Authorization: Basic ${Buffer.from('x-access-token:' + tok).toString('base64')}`;

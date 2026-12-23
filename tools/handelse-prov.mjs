@@ -8,7 +8,7 @@ import { startServer } from './serve.mjs';
 
 const srv = startServer(8997);
 fs.mkdirSync('shots', { recursive: true });
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const fel = [];
 const ok = (c, s) => { if (!c) fel.push(s); console.log((c ? '✓ ' : '✗ ') + s); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

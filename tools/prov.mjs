@@ -1118,7 +1118,7 @@ if (parts.includes(0)) del0();
 if (parts.some((p) => p > 0)) {
   if (BILDER) fs.mkdirSync(path.join(ROOT, 'shots'), { recursive: true });
   const srv = await startServer(0), port = srv.address().port;
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
   const res = await Promise.all(sizes.map((sz) => runSize(browser, sz, port)));
   await browser.close(); srv.close();
   if (sizes.length > 1) for (const r of res.flat()) console.log(`[${r.label}]\n` + r.log.map((l) => '  ' + l).join('\n'));

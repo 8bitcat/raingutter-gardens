@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { startServer } from './serve.mjs';
 
-const PORT = 8987, UT = path.resolve('work/rapport-prov');
+const PORT = 7000 + (process.pid % 500), UT = path.resolve('work/rapport-prov');
 fs.mkdirSync(UT, { recursive: true });
 const SIZES = { s390: [390, 844, 3], s430: [430, 932, 3], se: [375, 667, 2] };
 const fel = [];
@@ -583,7 +583,7 @@ PROV.anim = async (browser) => {
 };
 
 const srv = await startServer(PORT);
-const browser = await chromium.launch({ args: ['--use-angle=d3d11'] });
+const browser = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const valda = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(PROV);
 for (const n of valda) await PROV[n](browser);
 await browser.close(); srv.close();

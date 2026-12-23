@@ -38,7 +38,7 @@ const INIT = `(() => {
 })();`;
 
 const srv = await startServer(PORT);
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, bypassCSP: true, locale: 'en-US', recordVideo: { dir: DIR, size: { width: W, height: H } } });
 await ctx.addInitScript(INIT);
 const page = await ctx.newPage();

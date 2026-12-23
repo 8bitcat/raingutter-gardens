@@ -24,7 +24,7 @@ if (kor('tak')) {
 const behov = ['spar', 'ui', 'start', 'sprak'].some(kor);
 if (behov) {
   const { chromium } = await import('playwright'), { startServer } = await import('./serve.mjs');
-  const PORT = 8000 + Math.floor(Math.random() * 900), srv = await startServer(PORT), browser = await chromium.launch({ args: ['--use-angle=d3d11'] });
+  const PORT = 8000 + Math.floor(Math.random() * 900), srv = await startServer(PORT), browser = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
   const oppna = async (lagring, { lang = 'sv', vh = [390, 844], las = true, tid = null } = {}) => {
     const ctx = await browser.newContext({ viewport: { width: vh[0], height: vh[1] }, deviceScaleFactor: vh[0] === 375 ? 2 : 3, isMobile: true, hasTouch: true }), page = await ctx.newPage();
     page.on('pageerror', (e) => fel.push('sidfel: ' + e.message)); page.on('console', (m) => { if (m.type() === 'error' && !/8bitcat|ERR_|audio/.test(m.text() + (m.location()?.url || ''))) fel.push('konsolfel: ' + m.text()); });

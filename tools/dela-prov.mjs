@@ -3,7 +3,7 @@
 import { chromium } from 'playwright';
 import { startServer } from './serve.mjs';
 const srv = startServer(8996);
-const b = await chromium.launch();
+const b = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const ut = process.argv[2];
 async function kor(offline) {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'sv-SE' });

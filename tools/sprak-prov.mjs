@@ -7,7 +7,7 @@ import { startServer } from './serve.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = 8997, wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const srv = await startServer(PORT);
-const b = await chromium.launch();
+const b = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const ctx = await b.newContext({ viewport: { width: 402, height: 874 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
 const page = await ctx.newPage(); const fel = [];
 page.on('pageerror', (e) => fel.push(e.message)); page.on('console', (m) => { if (m.type() === 'error') fel.push(m.text()); });

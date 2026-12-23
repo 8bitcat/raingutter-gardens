@@ -13,7 +13,7 @@ const tak = process.argv.slice(2).filter((a, i, all) => !a.startsWith('--') && !
 const lista = tak.length ? tak : ['k1:3', 'k2:7', 'k3:10', 'k4:12', 'storm:5'];
 fs.mkdirSync(UT, { recursive: true });
 const srv = startServer(8997);
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 3 });
 const errs = [];
 page.on('pageerror', (e) => errs.push(e.message));

@@ -7,7 +7,7 @@ import { startServer } from './serve.mjs';
 
 const srv = startServer(8996);
 fs.mkdirSync('shots', { recursive: true });
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const VW = +(process.env.VW || 390), VH = +(process.env.VH || 844);
 const page = await browser.newPage({ viewport: { width: VW, height: VH }, deviceScaleFactor: 3 });
 const errs = [];

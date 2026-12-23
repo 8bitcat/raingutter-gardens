@@ -134,7 +134,7 @@ export function makeMap(G, startKv = null) {
       const y0 = ui.safeT + 3;
       // kvarterets skylt
       const pw = Math.min(W - 12, 220), px = (W - pw) >> 1, py = y0 + 28;
-      const mapTop = py + 52, bild = kv.gard || kv.id, mp = spr('map_' + bild), mw = mp?.w || 264, mh = mp?.h || 360;
+      const mapTop = py + 57, bild = kv.gard || kv.id, mp = spr('map_' + bild), mw = mp?.w || 264, mh = mp?.h || 360;
       const sq = slide ? Math.min(1, (time - slide.t0) / 0.22) : 1, sOff = sq < 1 ? Math.round((1 - (1 - (1 - sq) ** 3)) * slide.d * 70) : 0;
       const avail = H - ui.safeB - mapTop - 4, sc = 1, mx = Math.round((W - mw) / 2) + sOff, my = mapTop + Math.max(0, Math.floor((avail - mh) / 2));
       if (mp) draw(c, 'map_' + bild, mx, my); else { c.fillStyle = '#466c98'; c.fillRect(mx, my, mw, mh); }

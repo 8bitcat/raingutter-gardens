@@ -67,7 +67,7 @@ const SCENES = {
 };
 
 const srv = await startServer(PORT);
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const errors = [];
 for (const sz of sizes) {
   const ctx = await browser.newContext({ ...SIZES[sz], bypassCSP: true });
