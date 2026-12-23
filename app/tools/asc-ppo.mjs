@@ -1,3 +1,4 @@
+try { await import('file:///C:/GamesProjects/_lock/asc-vakt.mjs'); } catch { /* gemensam spärr för Apples timkvot, se APPSTORE-AUTOMATION.md */ }
 // Product Page Optimization för Raingutter Gardens (bonus 13): A/B-test av skärmbilderna på produktsidan via ASC API v2.
 // Kopierad från Frostline Anglers verktyg 2026-12-15. Apple visar originalet och varianterna för olika besökare och
 // räknar nedladdningar per variant. Skärmbilder kräver inget nytt bygge; en ikonvariant kräver alternativa ikoner i

@@ -1,3 +1,4 @@
+try { await import('file:///C:/GamesProjects/_lock/asc-vakt.mjs'); } catch { /* gemensam spärr för Apples timkvot, se APPSTORE-AUTOMATION.md */ }
 // Game Center för Raingutter Gardens i App Store Connect via ASC API (v2-resurserna, 2026-12-14). Läser app/gamecenter.json.
 // Samma API-nyckel som asc-app.mjs och ios-linux/asc-xtool.mjs. Skriver aldrig ut nycklar eller tokens.
 //   node app/tools/asc-gamecenter.mjs koll      förmågan på App ID:t, Game Center-detaljen, topplistor, prestationer
