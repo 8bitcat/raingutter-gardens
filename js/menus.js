@@ -32,7 +32,7 @@ export function makeMenus(G) {
     get open() { return cur; },
     show(name, a = null) { if (cur && name === 'reward') { queue.push(a); return; }
       // var butiken öppnades (rapporten p3): förra rutan eller scenen, «butik_oppnad:forlust» osv.
-      if (name === 'shop') { const pl = { lose: 'forlust', nohints: 'tips_slut', reward: 'erbjudande', win: 'vinst' }[cur] || { house: 'vaxthus', map: 'karta', play: 'tak', start: 'start' }[G.sceneName] || 'annat'; G.st8Once?.('butik_oppnad:' + pl); } if (cur === 'reward' && arg) queue.unshift(arg); /* en belöningsruta som täcks av en annan ruta visas efteråt */ cur = name; arg = a; t0 = time; msg = null; if (name !== 'win') play('open'); if (name === 'friends') refreshFriends(); if (name === 'shop') G.st8Once?.('butik_oppnad'); },
+      if (name === 'shop') { const pl = { lose: 'forlust', nohints: 'tips_slut', reward: 'erbjudande', win: 'vinst' }[cur] || { house: 'vaxthus', map: 'karta', play: 'tak', start: 'start' }[G.sceneName] || cur || G.sceneName || 'start'; try { window.stats8?.butik?.(pl); } catch { /* ingen statistik */ } } if (cur === 'reward' && arg) queue.unshift(arg); /* en belöningsruta som täcks av en annan ruta visas efteråt */ cur = name; arg = a; t0 = time; msg = null; if (name !== 'win') play('open'); if (name === 'friends') refreshFriends(); },
     hide() { cur = null; arg = null; if (queue.length) M.show('reward', queue.shift()); },
     reward(r) { if (cur) queue.push(r); else M.show('reward', r); },
     draw(c, dt) {
@@ -50,6 +50,9 @@ export function makeMenus(G) {
   const PW = () => Math.min(ui.W - 10, 216);
   const say = (s) => { msg = { s, t: time }; };
   let armed = null;                                       // vännen som ett första tryck på krysset har pekat ut
+  // svaret under en ruta (butiken, menyn): på en egen papperslapp, annars syns det knappt mot taken (köpprovet 23 dec)
+  const lapp = (c, x, y, w) => { if (!msg || time - msg.t >= 4) return; const h = paraH(msg.s, w - 16, 'small', 8) + 14; y = Math.min(y, ui.H - h - 6);
+    nine(c, 'panel_paper', x, y, w, h, (cc, X, Y, W2, H2) => { cc.fillStyle = C.paper; cc.fillRect(X, Y, W2, H2); }); para(c, msg.s, x + 8, y + 7, w - 16, { align: 'center', color: C.ink, font: 'small', lh: 8 }); };
   const msgLine = (c, x, y, w) => { if (msg && time - msg.t < 4) para(c, msg.s, x, y, w, { align: 'center', color: C.terra2, font: 'small' }); };
 
   // ---------- vänner ----------
@@ -116,7 +119,7 @@ export function makeMenus(G) {
         button(c, p.x + 4, yy, 38, 24, '', () => { M.hide(); G.afterWin(r, 'map'); }, { color: 'cream', icon: 'city' });
         button(c, p.x + 46, yy, p.w - 50, 24, nxt ? t('Nästa tak') : t('Till kartan'), () => { M.hide(); G.afterWin(r, nxt ? 'next' : 'map'); }, { color: 'yellow', icon: nxt ? 'play' : null });
       }
-      msgLine(c, p.x, y + h + 4, p.w);
+      lapp(c, p.x, y + h + 4, p.w);
     },
 
     lose(c) {
@@ -173,13 +176,13 @@ export function makeMenus(G) {
         if (own) { icon(c, 'check', p.x + p.w - 36, yy + rowH - 30); }
         else button(c, p.x + p.w - bw - 5, yy + rowH - 33, bw, 22, canBuy() ? (priceText(k) || t('Köp')) : t('I appen'), async () => {
           if (busy) return; busy = true; const r = await buy(k); busy = false;
-          if (r === 'ok') { play('buy'); G.onBought(k); } else if (r === 'web') say(t('Köpen finns i iPhone-appen.')); else if (r === 'pending') say(t('Köpet väntar på godkännande.')); else if (r === 'error') say(t('Köpet gick inte igenom. Försök igen.'));
+          if (r === 'ok') { play('buy'); if (cur === 'shop') { cur = null; arg = null; } /* annars väntar «Tack!» bakom butiken */ G.onBought(k); } else if (r === 'web') say(t('Köpen finns i iPhone-appen.')); else if (r === 'pending') say(t('Köpet väntar på godkännande.')); else if (r === 'error') say(t('Köpet gick inte igenom. Försök igen.'));
         }, { color: big ? 'yellow' : 'green', font: 'med', disabled: !canBuy() && false });
         yy += rowH;
       }
       button(c, p.x + 20, yy + 2, p.w - 40, 20, t('Återställ köp'), async () => { const r = await restore(); say(r === 'web' ? t('Köpen finns i iPhone-appen.') : r === 'error' ? t('Det gick inte att nå App Store.') : r > 0 ? t('Dina köp är tillbaka!') : t('Inga köp att återställa.')); if (r > 0) G.onBought(null); }, { color: 'cream', icon: 'restore' });
-      para(c, t('Engångsköp – inga prenumerationer. Köpen följer ditt Apple-konto.'), p.x, yy + 27, p.w, { font: 'small', align: 'center', color: C.grey, lh: 8 });
-      msgLine(c, p.x, y + h + 4, p.w);
+      para(c, t('Engångsköp – inga prenumerationer. Köpen följer ditt Apple-konto.'), p.x, yy + 27, p.w, { font: 'small', align: 'center', color: C.warm, lh: 8 });
+      lapp(c, p.x, y + h + 4, p.w);
     },
 
     // Wrens verkstad (balansen 23 dec): det fröna räcker till. Regntunnan, tre nya tak i en bakgård, ett extra tips.
@@ -284,7 +287,7 @@ export function makeMenus(G) {
       b(t('Integritet och support'), () => openUrl(WEB + 'privacy.html'), { icon: 'info' });
       b(t('Börja om från början'), () => M.show('confirm'), { icon: 'trowel' });
       text(c, 'v' + VERSION, p.x + p.w / 2, yy, { font: 'small', align: 'center', color: C.grey });
-      msgLine(c, p.x, y + h + 4, p.w);   // svaret på «Återställ köp»
+      lapp(c, p.x, y + h + 4, p.w);   // svaret på «Återställ köp»
     },
 
     confirm(c) {
@@ -500,7 +503,7 @@ export function makeMenus(G) {
       draw(c, 'icon_g_' + tema().sort, p.x + 4, yy + 2) || icon(c, 'plant', p.x + 4, yy + 2);
       if (roseOwned()) para(c, t(tema().har), p.x + 26, yy + 5, p.w - 30, { color: C.ink });
       else { text(c, fit(t(tema().mal, ROSE_AT), p.w - 30, 'small'), p.x + 26, yy + 2, { font: 'small', color: C.ink }); bar(c, p.x + 26, yy + 12, p.w - 60, k / ROSE_AT); text(c, `${k}/${ROSE_AT}`, p.x + p.w - 4, yy + 12, { font: 'small', align: 'right', color: C.ink }); }
-      msgLine(c, p.x, y + h + 4, p.w);
+      lapp(c, p.x, y + h + 4, p.w);
     },
 
     reward(c) {

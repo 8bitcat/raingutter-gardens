@@ -12,13 +12,19 @@
 //            B/b  blad fäst till vänster (utfällt/hopfällt) – utfällt rinner vattnet åt höger
 //            D/d  blad fäst till höger (utfällt/hopfällt) – utfällt rinner vattnet åt vänster
 //            H/h  lucka (stängd/öppen)        S/s  stuprör (utlopp åt höger/vänster)
+//            P/p  pump (på/av): på suger den upp vattnet och släpper ut det ur sitt utlopp o högre upp; av rinner
+//                 vattnet rakt igenom. Pump nr k (läsordning) hör till utlopp nr k (läsordning). (Pumphuset, rapporten s1)
+//            K/k  kamin (tänd/släckt) – tänd smälter den isen i rutorna till vänster och höger om sig
+//            i    isblock: fast som en mur, men smält (genomsläppligt) när en tänd kamin står bredvid (Frostkvarteret, s5)
+//            V/v  ångpanna (ånga åt höger/vänster): vattnet i tratten blir ånga som stiger snett uppåt två rutor
+//                 och regnar ner igen (Ångbacken, rapporten s5)
 //            1–4  kruka (tomat, ros, solros, lavendel)    C  guldkannan    c  molnet (översta raden)
 export const CPT = 8;               // celler per ruta
 export const CELL = 2;              // spelpixlar per cell
 export const KINDS = ['tomato', 'rose', 'sunflower', 'lavender'];
-const TOG = { R: ['gutter', 0], r: ['gutter', 1], B: ['leafL', 1], b: ['leafL', 0], D: ['leafR', 1], d: ['leafR', 0], H: ['hatch', 1], h: ['hatch', 0], S: ['spout', 0], s: ['spout', 1] };
+const TOG = { R: ['gutter', 0], r: ['gutter', 1], B: ['leafL', 1], b: ['leafL', 0], D: ['leafR', 1], d: ['leafR', 0], H: ['hatch', 1], h: ['hatch', 0], S: ['spout', 0], s: ['spout', 1], P: ['pump', 1], p: ['pump', 0], K: ['heater', 1], k: ['heater', 0], V: ['kettle', 0], v: ['kettle', 1] };
 // tillståndens tecken (för lösningen och startläget): för varje sort, tecknet för tillstånd 0 och 1
-const STCH = { gutter: ['R', 'r'], leafL: ['b', 'B'], leafR: ['d', 'D'], hatch: ['h', 'H'], spout: ['S', 's'] };
+const STCH = { gutter: ['R', 'r'], leafL: ['b', 'B'], leafR: ['d', 'D'], hatch: ['h', 'H'], spout: ['S', 's'], pump: ['p', 'P'], heater: ['k', 'K'], kettle: ['V', 'v'] };
 export const isToggle = (ch) => !!TOG[ch];
 
 export function rng(seed) {
@@ -40,6 +46,9 @@ export function parse(L) {
     if (ch === 'C') { P.can = { x, y, need: L.cap || 6, n: 0 }; continue; }
     P.fixed.push({ t: ch, x, y });
   }
+  // pumparna och deras utlopp, parvis i läsordning
+  const outs = P.fixed.filter((f) => f.t === 'o');
+  P.pieces.filter((p) => p.t === 'pump').forEach((p, k) => { p.out = outs[k] || null; });
   return P;
 }
 // lösningen / ett läge som sträng av tillståndstecken i bitarnas ordning
@@ -64,6 +73,16 @@ function cellsOf(t, s, put) {
     case 'leafR': if (s) for (let i = 0; i < 8; i++) { const b = 2 + Math.floor(i * 2 / 7); put(7 - i, b); put(7 - i, b + 1); } break;
     case 'hatch': if (s) all(6, 7); break;
     case 'spout': for (let cy = 0; cy < 5; cy++) { put(0, cy); put(7, cy); } for (let cy = 5; cy < 8; cy++) for (let cx = 1; cx < 7; cx++) put(cx, cy); break;
+    // pumpen: på = tratt med botten (som stupröret), av = bara sidorna, vattnet faller rakt igenom
+    case 'pump': for (let cy = 0; cy < 8; cy++) { if (cy < 5 || !s) { put(0, cy); put(7, cy); } } if (s) for (let cy = 5; cy < 8; cy++) for (let cx = 1; cx < 7; cx++) put(cx, cy); break;
+    // pumpens utlopp: ett munstycke överst i rutan, vattnet kommer ut under det
+    case 'o': for (let cy = 0; cy < 4; cy++) for (let cx = 2; cx < 6; cx++) put(cx, cy); break;
+    // kaminen: en låg spis i rutans nedre halva (vattnet rinner av den)
+    case 'heater': for (let cy = 4; cy < 8; cy++) for (let cx = 1; cx < 7; cx++) put(cx, cy); break;
+    // isblocket: fast när det är fruset (s = 0), borta när det har smält (s = 1)
+    case 'i': if (!s) all(0, 7); break;
+    // ångpannan: tratt med botten, som stupröret
+    case 'kettle': for (let cy = 0; cy < 5; cy++) { put(0, cy); put(7, cy); } for (let cy = 5; cy < 8; cy++) for (let cx = 1; cx < 7; cx++) put(cx, cy); break;
     default: break;
   }
 }
@@ -82,7 +101,11 @@ export function makeSim(P, opts = {}) {
   function build() {
     solid.fill(0); zone.fill(0);
     const put = (tx, ty) => (cx, cy) => { solid[(ty * 8 + cy) * W + tx * 8 + cx] = 1; };
-    for (const f of P.fixed) cellsOf(f.t, 0, put(f.x, f.y));
+    // isen smälter i rutorna bredvid en tänd kamin
+    const warm = new Set();
+    P.pieces.forEach((p, i) => { if (p.t === 'heater' && states[i]) { warm.add((p.x - 1) + ',' + p.y); warm.add((p.x + 1) + ',' + p.y); } });
+    sim.warm = warm;
+    for (const f of P.fixed) cellsOf(f.t, f.t === 'i' && warm.has(f.x + ',' + f.y) ? 1 : 0, put(f.x, f.y));
     P.pieces.forEach((p, i) => cellsOf(p.t, states[i], put(p.x, p.y)));
     // krukor och kannan: väggar + fångstzon (full = fylld med jord/vatten, alltså fast)
     targets.forEach((tg, k) => {
@@ -99,7 +122,7 @@ export function makeSim(P, opts = {}) {
     }
     sim.drops = sim.drops.filter((d) => !d.dead);
     spouts.length = 0;
-    P.pieces.forEach((p, i) => { if (p.t === 'spout') spouts.push({ p, i, q: [] }); });
+    P.pieces.forEach((p, i) => { if (p.t === 'spout' || p.t === 'kettle' || (p.t === 'pump' && p.out)) spouts.push({ p, i, q: [], pump: p.t === 'pump', steam: p.t === 'kettle' }); });
   }
   const spoutQ = new Map();   // bitens index → kö av droppar på väg genom röret
   build();
@@ -121,11 +144,11 @@ export function makeSim(P, opts = {}) {
     if (d.y >= roofY) { remove(d); sim.lost++; ev({ e: 'lost', x: d.x, y: d.y, roof: true }); return true; }
     // stuprörets tratt
     const tx = d.x >> 3, ty = d.y >> 3, cx = d.x & 7, cy = d.y & 7;
-    for (const sp of spouts) if (sp.p.x === tx && sp.p.y === ty && cx >= 1 && cx <= 6 && cy >= 1 && cy <= 4) {
+    for (const sp of spouts) if (sp.p.x === tx && sp.p.y === ty && cx >= 1 && cx <= 6 && cy >= 1 && cy <= 4 && !(sp.pump && !states[sp.i])) {   // en avslagen pump tar inget, men tömmer sitt rör
       remove(d);
       let q = spoutQ.get(sp.i); if (!q) spoutQ.set(sp.i, (q = []));
-      q.push(sim.frame + 8);
-      ev({ e: 'spout', i: sp.i });
+      q.push(sim.frame + (sp.pump ? 10 + 3 * Math.max(0, sp.p.y - sp.p.out.y) : sp.steam ? 6 : 8));
+      ev({ e: sp.pump ? 'pump' : sp.steam ? 'kettle' : 'spout', i: sp.i });
       return true;
     }
     return false;
@@ -133,6 +156,24 @@ export function makeSim(P, opts = {}) {
   function emitSpouts() {
     for (const sp of spouts) {
       const q = spoutQ.get(sp.i); if (!q || !q.length || q[0] > sim.frame) continue;
+      if (sp.pump) {   // ut ur pumpens utlopp, rakt ner
+        const o = sp.p.out, px = o.x * 8 + 3 + (sim.frame & 1), py = o.y * 8 + 5;
+        if (!free(px, py)) continue;
+        q.shift();
+        const d = { x: px, y: py, vy: 0.4, acc: 0, sl: 0, dir: sim.frame & 2 ? 1 : -1, mv: 0, still: 0, id: sim.idc++ };
+        occ[py * W + px] = 1; sim.drops.push(d); ev({ e: 'pumpout', i: sp.i, x: px, y: py });
+        arrive(d);
+        continue;
+      }
+      if (sp.steam) {   // ånga upp ur pannans skorsten, snett uppåt åt det håll pannan står
+        const right = states[sp.i] === 0, px = sp.p.x * 8 + (right ? 5 : 2), py = sp.p.y * 8 - 1;
+        if (py < 0) { q.shift(); sim.lost++; continue; }
+        if (!free(px, py)) continue;
+        q.shift();
+        const d = { x: px, y: py, vy: 0, acc: 0, sl: 0, dir: right ? 1 : -1, mv: 0, still: 0, id: sim.idc++, steam: 1, rise: 0 };
+        occ[py * W + px] = 1; sim.drops.push(d); ev({ e: 'steam', i: sp.i, x: px, y: py });
+        continue;
+      }
       const right = states[sp.i] === 0, ox = right ? sp.p.x * 8 + 8 : sp.p.x * 8 - 1, oy = sp.p.y * 8 + 5;
       if (ox < 0 || ox >= W) { q.shift(); sim.lost++; ev({ e: 'lost', x: Math.max(0, Math.min(W - 1, ox)), y: oy }); continue; }
       if (!free(ox, oy)) continue;
@@ -164,6 +205,16 @@ export function makeSim(P, opts = {}) {
       const ox = d.x, oy = d.y;
       occ[d.y * W + d.x] = 0;
       let gone = false;
+      // ånga: stiger snett uppåt en cell per bildruta (rakt upp om det snea är stängt) och blir vatten igen efter
+      // två rutor eller när den slår i något
+      if (d.steam) {
+        let nx = d.x + d.dir, ny = d.y - 1;
+        if (!free(nx, ny)) { nx = d.x; if (!free(nx, ny)) nx = null; }
+        if (nx !== null) { d.x = nx; d.y = ny; d.rise++; }
+        if (nx === null || d.rise >= 16) { d.steam = 0; d.vy = 0; ev({ e: 'condense', x: d.x, y: d.y }); }
+        occ[d.y * W + d.x] = 1; d.still = 0; moving++;
+        continue;
+      }
       // utkastad ur ett stuprör: åker åt sidan några bildrutor
       if (d.mv > 0) { d.mv--; if (free(d.x + d.dir, d.y)) { d.x += d.dir; if (arrive(d)) gone = true; } else d.mv = 0; }
       // fall

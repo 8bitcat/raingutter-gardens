@@ -429,6 +429,11 @@
    "w": 16,
    "h": 16
   },
+  "build": {
+   "file": "icons/build.png",
+   "w": 16,
+   "h": 16
+  },
   "star_big": {
    "file": "icons/star_big.png",
    "w": 24,
@@ -476,6 +481,11 @@
   },
   "logo": {
    "file": "logo/logo.png",
+   "w": 192,
+   "h": 80
+  },
+  "logo_rain": {
+   "file": "logo/logo_rain.png",
    "w": 192,
    "h": 80
   }

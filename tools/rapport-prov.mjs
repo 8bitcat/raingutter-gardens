@@ -248,7 +248,7 @@ PROV.m5 = async (browser) => {
 PROV.p3 = async (browser) => {
   const sv = JSON.parse(JSON.stringify(MITT)); sv.stars = { k1: Array(12).fill(3) };
   const { page, ctx } = await oppna(browser, 's390', sv);
-  await page.evaluate(() => { window.__st8 = []; window.stats8 = { h: (n) => window.__st8.push(n), start() {} }; });
+  await page.evaluate(() => { window.__st8 = []; window.stats8 = { h: (n) => window.__st8.push(n), start() {}, butik: (pl) => window.__st8.push('butik_oppnad:' + pl) }; });
   const tl = await page.evaluate(() => { const g = window.__gh; return g.G.menus && (window.__ts = 1); });
   await page.evaluate(() => { window.__gh.G.goto('play', { room: 'k1', index: 3 }); window.__gh.G.menus.show('lose', { tries: 4, key: 'k1:3', pots: [1], need: [6], kinds: ['rose'], spec: { room: 'k1', index: 3 } }); });
   await vanta(page, 500);
