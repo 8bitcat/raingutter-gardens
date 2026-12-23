@@ -1025,7 +1025,7 @@
       "size": 2423
     },
     "js/config.js": {
-      "sha256": "5005d349a7149795a7f12e0b6dc42202fd799c25de7868c4a3230703539226f7",
+      "sha256": "fdeb60694da36a6b519cc9b386b459e169aa3e41eb1bdf4e4a2c024538e8e8cc",
       "size": 359
     },
     "js/egen.js": {
@@ -1129,8 +1129,8 @@
       "size": 21387
     },
     "js/menus.js": {
-      "sha256": "f9c85ca095b23adbd095786646a8a9209fdae5c030f2c9cb59f3968e95164483",
-      "size": 45584
+      "sha256": "b2e4a598780332fbf719095b393898d3b2a589206c6849147130d325e298732b",
+      "size": 46163
     },
     "js/more.js": {
       "sha256": "b5d162b5344d9fa51883c7118d38e15c389a101e1c55188be449310cdc61695b",
@@ -1161,8 +1161,8 @@
       "size": 16907
     },
     "js/shop.js": {
-      "sha256": "69878e65dc6e4482837cac0086ed64356cf1f39e807759e06dc73b35ef2ee849",
-      "size": 4678
+      "sha256": "455b97d572b8067e7a5e9064b0b6025a66f66decff69a27c0251595ec6fc3297",
+      "size": 5638
     },
     "js/sim.js": {
       "sha256": "e27b228229ddbddba86bdc466267375c6626c008acada99683e020a0163f08d3",
@@ -1177,8 +1177,8 @@
       "size": 6702
     },
     "js/stats8.js": {
-      "sha256": "693d12e35b1d3a1310ba5287d9ce643a1e845229367972b334d22c891fb66786",
-      "size": 5195
+      "sha256": "966e03427cfc00a071e576b7f4eea92b1bd922c6eb40dbbb50664ca8e3d45402",
+      "size": 12356
     },
     "js/ui.js": {
       "sha256": "b806ec677c8351c53f719c0609a533a6d643efb460d301bb69bd241ae2e10888",

@@ -6,6 +6,9 @@
   Tornsidan: https://kingensdator.taildec823.ts.net/rapport/raingutter-gardens-omritning/
 - **App Store-bilderna och ikonen byttes 23 dec 2026.** Siffror före och efter den dagen går inte att jämföra rakt av.
 - 1.1 och 1.2 är ute (READY_FOR_SALE).
+- **1.3 (bygge 7) är inskickad 23 dec** (inskick c25869a6, WAITING_FOR_REVIEW, släpps automatiskt efter godkännandet). Bygget har 1.0.19 i sig.
+- **1.0.19 är ute:** köpen mäts med vara och plats, och «Tack!» visas direkt. Prov: `node tools/kop-prov.mjs`. Ett riktigt köp i TestFlight är inte gjort.
+  Kolla `kop_fel_rader` i `stats.8bitcat.io/r` dagen efter släppet.
 - Balansen (1.0.17) är ute sedan 23 dec. Kvar: ett mål missas («nio av tio köp kommer inom 1–5 min», se BESLUT.md).
 - Väntskriptet (`tools/vanta-och-skicka.sh`) dog 20 dec och behövs inte längre. Starta det inte igen.
 
