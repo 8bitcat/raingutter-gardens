@@ -2,7 +2,7 @@
 // skördas för fler frön (regnliljan ger tips). En rad sorter syns överst och låses upp med frön. Köpet
 // «Växthusvåning» ger sex lådor till och dubbel växttakt. Notisen «dina solrosor har blommat» planeras i notify.js
 // (ripeAt).
-import { ui, C, text, tw, nine, button, roundButton, bar, icon, fit, para, paraH, fmtTime, box } from './ui.js';
+import { ui, C, text, tw, nine, button, roundButton, bar, icon, fit, para, paraH, fmtTime, box, plankor } from './ui.js';
 import { assets, draw, drawFoot, spr } from './assets.js';
 import { play, music } from './sound.js';
 import { t } from './i18n.js';
@@ -95,7 +95,7 @@ export function makeHouse(G) {
     draw(c, dt) {
       time += dt;
       const now = Date.now(), W = ui.W, H = ui.H, two = plotCount() > 6;
-      c.fillStyle = '#885032'; c.fillRect(0, 0, W, H);
+      plankor(c, 0, 0, W, H);
       // rubrikraden
       const y0 = ui.safeT + 3;
       // valraden: sorterna (låsta visar priset)
@@ -163,9 +163,9 @@ export function makeHouse(G) {
       for (const f of fx) { f.life -= dt; f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 160 * dt; if (f.life > 0) draw(c, 'seed_fx', f.x, f.y, Math.floor(time * 10)) || (c.fillStyle = C.sun, c.fillRect(f.x, f.y, 2, 2)); }
       for (let i = fx.length - 1; i >= 0; i--) if (fx[i].life <= 0) fx.splice(i, 1);
       // nedtill: utanför rummet
-      c.fillStyle = '#885032'; c.fillRect(0, top1 + h1, W, H - top1 - h1);
+      plankor(c, 0, top1 + h1, W, H - top1 - h1);
       // valraden
-      c.fillStyle = '#885032'; c.fillRect(0, 0, W, top2);
+      plankor(c, 0, 0, W, top2, true);
       // med julrosen blir det åtta sorter: är raden för bred lappar facken över varandra (det valda ritas överst)
       const SL = shownSpecies(), sw = 30, step = Math.min(sw + Math.max(1, Math.floor((W - 8 - SL.length * sw) / (SL.length - 1))), Math.floor((W - 6 - sw) / (SL.length - 1))), tot = (SL.length - 1) * step + sw, sx = (W - tot) >> 1;
       const order = SL.map((s, i) => [s, i]).sort((a, b) => (a[0].id === save.sel) - (b[0].id === save.sel));

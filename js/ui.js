@@ -233,5 +233,13 @@ export function stars(ctx, x, y, n, big = false) {
   const sz = big ? 24 : 16;
   for (let i = 0; i < 3; i++) icon(ctx, (big ? 'star_big' : 'star') + (i < n ? '' : '_empty'), x + i * (sz + 1), y);
 }
+// träplankor (väggen bakom kartan och växthusets rubriker), med en mörk list nedtill när list = true
+export function plankor(ctx, x, y, w, h, list = false) {
+  if (h <= 0) return;
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  for (let yy = y; yy < y + h; yy += 16) for (let xx = x; xx < x + w; xx += 32) if (!draw(ctx, 'planka', xx, yy)) { ctx.fillStyle = '#885032'; ctx.fillRect(xx, yy, 32, 16); }
+  ctx.restore();
+  if (list) { ctx.fillStyle = '#fab469'; ctx.fillRect(x, y + h - 4, w, 1); ctx.fillStyle = '#b55232'; ctx.fillRect(x, y + h - 3, w, 2); ctx.fillStyle = '#552a26'; ctx.fillRect(x, y + h - 1, w, 1); ctx.fillStyle = 'rgba(51,25,42,0.25)'; ctx.fillRect(x, y + h, w, 2); }
+}
 export const dim = (ctx, a = 0.5) => { ctx.fillStyle = `rgba(51,25,42,${a})`; ctx.fillRect(0, -40, ui.W, ui.H + 80); };   // lite utanför: rutan kan glida (menus.js)
 export const fmtTime = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;

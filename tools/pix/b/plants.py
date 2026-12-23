@@ -60,8 +60,10 @@ def pot(wet=0, mood='smile'):
             else:
                 if i == 1:
                     c = 't2'
-                elif i == 2 and y <= 26:
-                    c = 't1'
+                elif i == 2 and y <= 27:
+                    c = 't1' if y < 26 else 't2'
+                elif i == 3 and y < 30:
+                    c = 't2'
                 elif j == 1:
                     c = 't4'
                 elif j == 2:
@@ -170,20 +172,20 @@ def leaf_at(im, at, side, length, v, pal, width=1.6, lift=0.0, sway=0.0):
 
 # ------------------------------------------------------------------ blommorna (huvudena)
 ROSE_OPEN = [
-    '..2223..',
-    '.212233.',
-    '21133234',
-    '21344334',
-    '.233443.',
-    '..3444..',
+    '..1122..',
+    '.1233223',
+    '12422423',
+    '12344233',
+    '.2233334',
+    '..34444.',
 ]
 ROSE_BIG = [
-    '..22223..',
-    '.2112233.',
-    '211223334',
-    '213344334',
-    '213433434',
-    '.2334434.',
+    '..11223..',
+    '.1122323.',
+    '112444223',
+    '124223423',
+    '122442333',
+    '.22333334',
     '..34444..',
 ]
 ROSE_BUD = [
@@ -250,20 +252,23 @@ def sun_head(lay_, kind, tip, scale=0, face_dir=0):
                 if dx + dy < -r * 0.6:
                     c = 'e3' if (xx + yy) % 2 else 'e4'
                 px(lay_, xx, yy, c)
-            elif d <= R + 0.55 * math.cos(ang * 12 + 0.4):
-                # kronblad: ljusast uppe till vänster
-                s = (dx + dy) / max(d, 0.01)
-                if s < -0.6:
-                    c = 'y1' if d < R - 0.8 else 'y2'
-                elif s < 0.2:
-                    c = 'y2'
-                elif s < 0.75:
-                    c = 'y3'
-                else:
-                    c = 'y4'
-                if d <= r + 0.9 and s > -0.3:
-                    c = 'y4'
-                px(lay_, xx, yy, c)
+            else:
+                kronblad(lay_, xx, yy, d, ang, dx, dy, r, R + 0.5, 5)
+
+
+def kronblad(im, xx, yy, d, ang, dx, dy, r, R, n):
+    """En punkt i solrosens krans med 2n kronblad: rund spets, mörkare springa mellan bladen, ljus uppifrån vänster."""
+    b = abs(math.cos(ang * n + 0.3))
+    if d > R - 1.5 * (1 - b) ** 1.3:
+        return
+    s = (dx + dy) / max(d, 0.01)
+    if b < 0.36:
+        c = 'y4' if s < 0.5 else 'y5'
+    elif d <= r + 0.9:
+        c = 'y4'
+    else:
+        c = 'y1' if s < -0.9 and b > 0.8 else 'y2' if s < 0.0 else 'y3'
+    px(im, xx, yy, c)
 
 
 def lav_spike(lay_, top, length, kind, sway=0.0):
@@ -505,16 +510,16 @@ def icon(name):
         leaf(g, (8, 12), (12, 14), (14, 11), 1.6, 'g2', 'g3', mid='g5')
         lay(im, g, 'inkgreen')
         big = [
-            '...22223...',
-            '..2112233..',
-            '.211122334.',
-            '21112333334',
-            '21133444334',
-            '21342234434',
-            '21344444434',
-            '.233444434.',
-            '..2334444..',
-            '...34444...',
+            '...11222...',
+            '.112222332.',
+            '11224443223',
+            '12243322423',
+            '12432234233',
+            '22434443233',
+            '22233333334',
+            '.223333344.',
+            '..3334444..',
+            '...44444...',
         ]
         r = new(16, 16)
         grid(r, 2, 2, big, ROSE_LEG)
@@ -535,12 +540,8 @@ def icon(name):
                     if dx + dy < -r * 0.5:
                         c = 'e3' if (xx + yy) % 2 else 'e4'
                     px(s, xx, yy, c)
-                elif d <= R + 0.8 * math.cos(ang * 12):
-                    sh = (dx + dy) / max(d, 0.01)
-                    c = 'y1' if sh < -0.65 else 'y2' if sh < 0.1 else 'y3' if sh < 0.7 else 'y4'
-                    if d <= r + 1.0:
-                        c = 'y4' if sh > -0.4 else 'y3'
-                    px(s, xx, yy, c)
+                else:
+                    kronblad(s, xx, yy, d, ang, dx, dy, r, R + 0.6, 6)
         lay(im, s, 'inkwarm')
     elif name == 'lavender':
         g = new(16, 16)

@@ -491,6 +491,9 @@ def portrait(mood):
         px(face, x, y, 'r1')
     for (x, y) in ((17, 24), (19, 25), (15, 25), (29, 24), (31, 24), (30, 25)):
         px(face, x, y, 'k3')
+    for (x, y) in ((16, 27), (17, 27), (30, 27), (31, 27)):
+        px(face, x, y, '#ffd3b6')
+    pts(face, [(23, 25), (24, 25)], 'k3')        # näsan
     # munnen
     M = 'inkwarm'
     if mood == 'neutral':

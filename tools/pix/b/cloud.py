@@ -7,34 +7,38 @@ CW, CH = 16, 20
 
 
 # ------------------------------------------------------------------ molnet
-def _mid_top(x, puff):
-    u = (((x % 16) + 0.5) - 8) / 8.0
-    r = 5.6 if puff else 5.0
-    return (7.0 + (0 if not puff else -0.6)) - r * math.sqrt(max(0.0, 1 - u * u))
+# Molnet är en rad mjuka bollar. Mittdelen upprepas var 16:e bildpunkt; ändarna har egna bollar som slutar vid skarven.
+_MITT = [(4.0, 8.0, 5.6), (12.0, 9.6, 4.6), (3.5, 14.0, 3.7), (10.5, 14.2, 3.9)]
+_VANSTER = [(10.2, 8.4, 5.9), (4.6, 11.8, 4.1), (10.0, 14.0, 4.0), (14.0, 12.5, 4.0)]
+_HOGER = [(4.0, 8.0, 5.6), (11.0, 11.6, 4.3), (4.5, 14.0, 4.0), (8.5, 13.2, 4.4)]
 
 
-def _bottom(x, puff):
-    return 17.0 + (0.6 if puff else 0)
+def _bollar(piece):
+    ut = []
+    for k in (-1, 0, 1):
+        src = _MITT if k or piece == 'm' else _VANSTER if piece == 'l' else _HOGER
+        if (k < 0 and piece == 'l') or (k > 0 and piece == 'r'):
+            continue
+        ut += [(cx + 16 * k, cy, r) for (cx, cy, r) in src]
+    return ut
+
+
+def _boll(piece, x, y, puff):
+    """(höjd, normal-x, normal-y) för den boll som ligger överst i punkten, eller None utanför molnet."""
+    best = None
+    for (cx, cy, r) in _bollar(piece):
+        r2 = r + (0.45 if puff else 0)
+        dx, dy = x + 0.5 - cx, y + 0.5 - cy + (0.3 if puff else 0)
+        q = r2 * r2 - dx * dx - dy * dy
+        if q >= 0:
+            z = math.sqrt(q) + cy * 0.22
+            if best is None or z > best[0]:
+                best = (z, dx / r2, dy / r2)
+    return best
 
 
 def inside(piece, x, y, puff):
-    """Molnets form i styckets egna koordinater (x får gå utanför 0..15: där fortsätter mitten)."""
-    yc = y + 0.5
-    if piece == 'l' and x < 8:
-        cx, cy, rx, ry = 8.5, 11.4, 8.6 + (0.4 if puff else 0), 9.0 + (0.6 if puff else 0)
-        if ((x + 0.5 - cx) / rx) ** 2 + ((yc - cy) / ry) ** 2 > 1:
-            return False
-        return yc >= _mid_top(x, puff) - 0.01 or x < 8 and yc > cy - ry and yc <= _bottom(x, puff) + 0.6
-    if piece == 'r' and x > 7:
-        cx, cy, rx, ry = 7.5, 11.4, 8.6 + (0.4 if puff else 0), 9.0 + (0.6 if puff else 0)
-        if ((x + 0.5 - cx) / rx) ** 2 + ((yc - cy) / ry) ** 2 > 1:
-            return False
-        return yc <= _bottom(x, puff) + 0.6
-    if x < 0 and piece == 'l':
-        return False
-    if x > 15 and piece == 'r':
-        return False
-    return _mid_top(x, puff) <= yc <= _bottom(x, puff) + 0.6
+    return y < 18 and _boll(piece, x, y, puff) is not None
 
 
 def cloud_piece(piece, puff):
@@ -43,25 +47,13 @@ def cloud_piece(piece, puff):
         for x in range(CW):
             if not inside(piece, x, y, puff):
                 continue
-            ins = lambda dx, dy: inside(piece, x + dx, y + dy, puff)
-            bot = not ins(0, 2)
-            if not ins(-1, -1) or not ins(0, -1):
-                c = '#fffaf0' if not ins(-1, -1) and not ins(0, -1) else '#fff9ec'
-            elif not ins(-1, -2) or not ins(0, -2) or not ins(-2, -1):
-                c = '#fff9ec'
-            else:
-                c = '#f0ece4'
-            if not ins(0, 1):
-                c = '#84b6cc'
-            elif bot:
-                c = '#c4d4dc'
-            elif not ins(0, 3) and c == '#f0ece4':
-                c = '#c4d4dc' if (x + y) % 2 == 0 else '#f0ece4'
-            elif not ins(0, 4) and c == '#f0ece4' and (x % 4 == 0 and y % 2 == 0):
-                c = '#c4d4dc'
-            # högerkantens skugga
-            if c == '#f0ece4' and (not ins(1, 0) or not ins(2, 0)) and piece == 'r':
-                c = '#c4d4dc'
+            _, nx, ny = _boll(piece, x, y, puff)
+            s = nx * 0.55 + ny * 0.85
+            c = '#fffdf6' if s < 0.18 else '#f1f3f0' if s < 0.5 else '#d6e4ee' if s < 0.76 else '#b3cde2'
+            if y >= 14 and c == '#fffdf6':
+                c = '#f1f3f0'
+            if y >= 16:
+                c = '#d6e4ee' if s < 0.35 else '#b3cde2' if s < 0.8 else '#93b3d4'
             px(im, x, y, c)
     # kontur bara mot genomskinligt (inte mot grannstycket)
     src = im.copy(); a = src.load(); o = im.load()
@@ -76,7 +68,7 @@ def cloud_piece(piece, puff):
                 else:
                     on = inside(piece, xx, yy, puff)
                 if on:
-                    o[x, y] = col('ink')
+                    o[x, y] = col('#7488b4' if (dx, dy) != (0, -1) else '#55659a')
                     break
     return im
 

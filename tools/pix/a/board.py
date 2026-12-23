@@ -48,12 +48,8 @@ def gutter_frame(s, cap=None, pip=None, fixed=False, rivet=True):
             px(lay, x, yc + 2, belly)
             px(lay, x, yc + 3, belly2 if u < 0.6 else under)
     if not fixed:
-        for x in (3, 4):                       # solblänket på läppen
-            px(lay, x, ys[x] + 1, 'white')
-        for x in (2, 13):                      # fogband
-            for dy in (1, 2, 3):
-                px(lay, x, ys[x] + dy, ('cu1', 'cu3', 'cu5')[dy - 1])
-        px(lay, 5, ys[5] + 3, 'v3'); px(lay, 11, ys[11] + 3, 'v3')
+        px(lay, 3, ys[3] + 1, 'white'); px(lay, 4, ys[4] + 1, 'white')     # solblänket på läppen
+        px(lay, 12, ys[12] + 2, 'v3')                                     # en fläck ärg
     else:
         px(lay, 5, ys[5] + 3, 'v4'); px(lay, 10, ys[10] + 3, 'v3'); px(lay, 9, ys[9] + 3, 'v4')
         for bx in (3, 12):                     # järnbyglarna
@@ -436,7 +432,7 @@ def roof_tile(var='a'):
         px(im, x, 3, R[5])
         if k == 7:
             px(im, x, 0, R[2]); px(im, x, 1, R[3]); px(im, x, 2, R[4])
-    KANT = [2, 1, 0, 0, 0, 1, 2, 9]                 # rundningen nedtill per kolumn
+    KANT = [1, 0, 0, 0, 0, 0, 1, 9]                 # rundningen nedtill per kolumn
     for row, y0 in ((0, 4), (1, 10)):
         off = 0 if row == 0 else 4
         for j in range(6):
@@ -754,6 +750,27 @@ def kettle_frame(k):
     return lay
 
 
+def planka():
+    """Träplankor 32×16 som kaklas: två brädor med ådring och spikar."""
+    im = new(32, 16)
+    B = ['#a5683c', '#8f5633', '#7a4530', '#552a26']
+    for y in range(16):
+        r, off = y // 8, y % 8
+        for x in range(32):
+            c = B[0] if off == 0 else B[3] if off == 7 else B[2] if off == 6 else B[1]
+            if (x + r * 16) % 32 == 0 and off < 7:
+                c = B[3]
+            elif (x + r * 16) % 32 == 1 and 0 < off < 6:
+                c = B[0]
+            elif off in (2, 4) and (x * 5 + y * 11) % 32 < 13 and (x + r * 16) % 32 > 3:
+                c = B[2] if off == 4 else '#9a5f38'
+            px(im, x, y, c)
+        if off == 3:
+            for x in (3 + (16 if r else 0), 29 - (16 if r else 0)):
+                px(im, x % 32, y, '#fab469'); px(im, x % 32, y + 1, '#552a26')
+    return im
+
+
 # ---------------------------------------------------------------- bygg
 def build(reg):
     g, gf = gutters()
@@ -773,6 +790,7 @@ def build(reg):
     reg.add('brick_c', brick_tile('c'), 'board')
     reg.add('brick_cap', brick_tile('a', cap=True), 'board')
     reg.add('ledge', ledge_tile(), 'board')
+    reg.add('planka', planka(), 'board')
     reg.add('slope_r', slope_tile(False), 'board')
     reg.add('slope_l', slope_tile(True), 'board')
     reg.add('roof_a', roof_tile('a'), 'board')

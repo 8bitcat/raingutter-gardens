@@ -111,6 +111,9 @@ def panel_wood():
         px(im, x, hh - 6, 'cu2')
     for y in range(4, hh - 6):
         px(im, 3, y, 'cu4'); px(im, w - 4, y, 'cu2')
+    for x in range(4, w - 4):              # ljusare överdel, borstad plåt
+        for y in range(4, 8):
+            px(im, x, y, mix('cu3', 'cu2', 0.45))
     # lite ärg i hörnen
     for (x, y) in ((2, hh - 5), (3, hh - 5), (2, hh - 6), (w - 3, 3), (w - 3, 4), (w - 4, 2)):
         px(im, x, y, 'v3')
@@ -254,6 +257,10 @@ def button(kind, down=False):
     paint(im, rmask(0, t, w, fh + 1, 4), ink)
     face_m = rmask(1, t + 1, w - 2, fh - 1, 3)
     paint(im, face_m, face)
+    # övre halvan lite ljusare (plåten välver sig), utan övertoning
+    for (x, y) in face_m:
+        if y <= t + 5:
+            px(im, x, y, mix(face, hi, 0.34))
     # nedre ytan (en rad skugga) och glans
     for x in range(2, w - 2):
         px(im, x, t + fh - 1, low)

@@ -98,12 +98,8 @@ def sunflower(stage):
                 if dx + dy < -r * 0.7:
                     c = 'e3'
                 px(hd, xx, yy, c)
-            elif d <= R + 0.7 * math.cos(ang * 14 + 0.3):
-                s = (dx + dy) / max(d, 0.01)
-                c = 'y1' if s < -0.65 else 'y2' if s < 0.15 else 'y3' if s < 0.7 else 'y4'
-                if d <= r + 1.0:
-                    c = 'y4' if s > -0.5 else 'y3'
-                px(hd, xx, yy, c)
+            else:
+                PL.kronblad(hd, xx, yy, d, ang, dx, dy, r, R + 0.6, 6)
     return finish(g, hd, 'inkwarm')
 
 
@@ -139,7 +135,7 @@ def tomato(stage):
     return finish(g, hd, 'r5', back=stake)
 
 
-ROSE_S = ['.22.', '2134', '2344', '.44.']
+ROSE_S = ['.12.', '1423', '2243', '.34.']
 
 
 def rose(stage):
@@ -248,14 +244,20 @@ def pumpkin(stage):
 
 def _trumpet(im, cx, cy, r=2.6, glow=True):
     """Månblomma framifrån: vit tratt med en stjärna i mitten."""
+    rows = ['..ww.w..', '.wwwnww.', 'wwwnwwwn', 'wnnyynwn', 'wwwyywnn', '.wwnwwn.', '.wnwwwn.', '..nn.n..'] if r > 3.4 else \
+        ['.ww.w.', 'wwnwwn', 'wnyynn', 'wwyywn', '.wnwn.', '..n.n.']
+    grid(im, int(round(cx - len(rows) / 2)), int(round(cy - len(rows) / 2)), rows, {'w': 'white', 'n': '#c2d8ee', 'y': 'y3'})
+    return
     for yy in range(int(cy - r - 2), int(cy + r + 3)):
         for xx in range(int(cx - r - 2), int(cx + r + 3)):
             d = math.hypot(xx + 0.5 - cx, yy + 0.5 - cy)
             ang = math.atan2(yy + 0.5 - cy, xx + 0.5 - cx)
             if d <= r + 0.5 * math.cos(ang * 5):
                 c = 'white' if (xx + 0.5 - cx) + (yy + 0.5 - cy) < 0 else 'n1'
-                if d > r - 0.4:
-                    c = 'n2'
+                if d > r - 0.7:
+                    c = 'n2' if xx + 0.5 - cx + yy + 0.5 - cy < 1 else 'n3'
+                if abs(math.cos(ang * 2.5)) < 0.3 and d > 1:
+                    c = 'n3'
                 if d < 1.1:
                     c = 'w1'
                 px(im, xx, yy, c)

@@ -28,7 +28,7 @@ RAMP = {
     'gold': ('y2', 'y3', 'y4'), 'copper': ('cu2', 'cu3', 'cu4'), 'water': ('w2', 'w3', 'w4'),
     'steel': ('s1', 's2', 's3'), 'cream': ('#fff4dc', '#f2e0b8', '#e0c890'), 'pink': ('p2', 'p3', 'p4'),
     'storm': ('n4', 'n5', 'n6'), 'cloud': ('n1', 'n2', 'n3'), 'wood': ('e1', 'e2', 'e3'),
-    'terra': ('t2', 't3', 't4'), 'ice': ('w1', 'w2', 'w3'), 'dark': ('e4', 'e5', 'e6'),
+    'terra': ('t2', 't3', 't4'), 'ice': ('w1', 'w2', 'w3'), 'dark': ('e4', 'e5', 'e6'), 'frost': ('w3', 'w4', 'w5'),
 }
 
 
@@ -638,7 +638,7 @@ def icons16():
                       '.b..a..b.',
                       '....a....'], 3, 3)
     sn = overlay(sn, ['+'], 7, 3)
-    I['snow'] = render(sn, 'dark')     # snöflinga på en marinblå bricka (frysskydd)
+    I['snow'] = render(sn, 'frost')     # snöflinga på en marinblå bricka (frysskydd)
 
     I['mail'] = render([
         '2222222222222',

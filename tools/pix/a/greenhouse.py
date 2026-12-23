@@ -36,9 +36,10 @@ def glass_wall(im, x0, y0, w, hh, seed, horizon, cols=6, rows=3, frame='n2', fra
     for y in range(hh):
         for x in range(w):
             r, g, b, a = p[x, y]
-            m = mix((r, g, b, 255), 'n4', 0.12)
-            if (x + y * 2) % 53 < 3:
-                m = mix(m, 'n2', 0.18)
+            m = mix((r, g, b, 255), '#d8f0f2', 0.26)
+            q = (x + y) % 88
+            if q < 9 or 13 < q < 17:           # breda glansband i glaset
+                m = mix(m, '#fffaf0', 0.22)
             p[x, y] = m
     # regnrännilar på glaset
     rnd = random.Random(seed + 1)
@@ -58,59 +59,60 @@ def glass_wall(im, x0, y0, w, hh, seed, horizon, cols=6, rows=3, frame='n2', fra
     cw = w / float(cols)
     for i in range(cols + 1):
         x = int(x0 + i * cw)
-        vl(im, x - 1, y0, y0 + hh - 1, 'ink'); vl(im, x, y0, y0 + hh - 1, frame); vl(im, x + 1, y0, y0 + hh - 1, frame_d)
-        vl(im, x + 2, y0, y0 + hh - 1, 'ink')
+        vl(im, x - 1, y0, y0 + hh - 1, '#fffdf4'); vl(im, x, y0, y0 + hh - 1, '#f0ece4'); vl(im, x + 1, y0, y0 + hh - 1, '#c4d0dc')
+        vl(im, x + 2, y0, y0 + hh - 1, 'n5')
     rh = hh / float(rows)
     for j in range(1, rows):
         y = int(y0 + j * rh)
-        hl(im, x0, x0 + w - 1, y - 1, 'ink'); hl(im, x0, x0 + w - 1, y, frame); hl(im, x0, x0 + w - 1, y + 1, frame_d)
-        hl(im, x0, x0 + w - 1, y + 2, 'ink')
+        hl(im, x0, x0 + w - 1, y - 1, '#fffdf4'); hl(im, x0, x0 + w - 1, y, '#f0ece4'); hl(im, x0, x0 + w - 1, y + 1, '#c4d0dc')
+        hl(im, x0, x0 + w - 1, y + 2, 'n5')
         for i in range(cols + 1):
             x = int(x0 + i * cw)
             px(im, x, y, 'n1'); px(im, x + 1, y + 1, 'n3')
 
 
 def floor_planks(im, y0, y1, dark=0.0, warm=None, missing=()):
-    """Trägolv i perspektiv (vågräta plankor, bredare nedåt)."""
-    y = y0
-    k = 0
-    hh = 3
+    """Trägolv i perspektiv (vågräta plankor, bredare nedåt): ljus överkant, lugn yta, mörk fog."""
+    y, k, hh = y0, 0, 3
+    T3 = ('#d9a062', '#c68a50', '#bb7f48', '#8f5836')
     while y < y1:
+        seg = 26 + k * 7
+        off = (k * 17) % seg
         for j in range(hh):
             yy = y + j
             if yy >= y1:
                 break
-            seg = 22 + k * 6
-            off = (k * 13) % seg
             for x in range(W):
                 u = (x + off) % seg
-                c = 'e3' if j == 0 else ('e4' if j < hh - 1 else 'e5')
-                if u == 0:
-                    c = 'e6'
-                elif j == 0 and u < seg * 0.4:
-                    c = 'e2'
-                if (x * 7 + yy * 3) % 29 == 0 and j > 0:
-                    c = 'e5'
+                n = (x + off) // seg
+                bas = T3[1] if (n + k) % 3 else T3[2]
+                c = T3[0] if j == 0 else T3[3] if j == hh - 1 else bas
+                if u == 0 and j < hh - 1:
+                    c = T3[3]
+                elif hh > 5 and j in (hh // 3, 2 * hh // 3) and 6 < u < seg - 8 and (u // 9 + n + j) % 3 == 0:
+                    c = T3[2] if bas == T3[1] else '#a96f40'
+                elif hh > 5 and j == 2 and u in (3, seg - 3):
+                    c = '#7a4a34'
                 if k in missing and 40 < x < 110:
                     c = 'ink2' if j < hh - 1 else 'e6'
                 px(im, x, yy, c)
-        y += hh
-        k += 1
-        hh = min(12, hh + 1)
-    # skymning i hörnen + ev. varmt ljus
-    for yy in range(y0, y1):
+        y += hh; k += 1; hh = min(12, hh + 1)
+    for yy in range(y0, y1):                 # skugga mot väggarna i två steg
         for xx in range(W):
             d = abs(xx - W / 2.0) / (W / 2.0)
-            t = dark + d * 0.35
-            if bay(xx, yy) < t:
-                tint(im, xx, yy, '#3a1c38', 0.2)
-    if warm:
-        cx, cy, r = warm
-        for yy in range(y0, y1):
-            for xx in range(W):
-                d = math.hypot((xx - cx) / 1.6, (yy - cy)) / r
-                if d < 1 and bay(xx, yy) < (1 - d) * 1.2:
-                    tint(im, xx, yy, 'o2', 0.22 * (1 - d))
+            if d > 0.94 or yy < y0 + 2:
+                tint(im, xx, yy, '#3a1c38', 0.24)
+            elif d > 0.86:
+                tint(im, xx, yy, '#3a1c38', 0.12)
+            if dark:
+                tint(im, xx, yy, '#3a1c38', dark * 0.5)
+    if warm:                                 # solfläckar från glaset
+        for (cx, cw) in ((70, 30), (150, 34), (222, 26)):
+            for yy in range(y0 + 6, min(y1, y0 + 62)):
+                sk = (yy - y0) * 0.5
+                for xx in range(int(cx - sk - cw / 2), int(cx - sk + cw / 2)):
+                    if 0 <= xx < W and (xx + int(sk)) % 16 > 1:
+                        tint(im, xx, yy, '#fff0b8', 0.2)
 
 
 def lamp_glow(im, cx, cy, r, amt=0.3, c='o2'):
@@ -232,18 +234,31 @@ def gh_room():
     # bröstning av trä y 118–132
     for y in range(118, 132):
         for x in range(W):
-            c = 'e3' if (x // 22) % 2 == 0 else 'e4'
+            c = '#6fb98f' if x % 11 not in (0, 1) else '#4f9a7c' if x % 11 == 0 else '#8fd0a6'
             if y == 118:
-                c = 'e1'
+                c = '#fffdf4'
             elif y == 119:
-                c = 'e2'
+                c = '#e4dccb'
+            elif y == 120:
+                c = '#3f8570'
             elif y == 131:
-                c = 'e6'
-            elif x % 22 == 0:
-                c = 'e5'
+                c = '#2f5f58'
             px(im, x, y, c)
     hl(im, 0, W - 1, 117, 'ink')
     floor_planks(im, 132, H, 0.12, warm=(132, 150, 120))
+    # murgröna uppför spröjsen
+    vin = layer(im)
+    rv = random.Random(12)
+    for (vx, vt) in ((44, 60), (88, 86), (176, 78), (220, 50)):
+        for y in range(118, vt, -1):
+            x = vx + int(round(1.6 * math.sin(y * 0.35 + vx)))
+            px(vin, x, y, 'g5')
+            if y % 3 == 0:
+                sd = 1 if (y // 3) % 2 else -1
+                px(vin, x + sd, y, 'g3'); px(vin, x + 2 * sd, y, 'g4'); px(vin, x + sd, y - 1, 'g2')
+            if rv.random() < 0.09:
+                px(vin, x - 1, y, 'p2'); px(vin, x, y, 'p1')
+    outline(vin, 'inkgreen'); im.alpha_composite(vin)
     # sidokolonner
     iron_column(im, 2, 4, 132)
     iron_column(im, W - 6, 4, 132)
@@ -354,6 +369,7 @@ def gh_floor2():
         hanging_lamp(im, cx, 50, 60)
     # klätterväxt längs spröjsen
     rnd = random.Random(4)
+
     lay = layer(im)
     for x0 in (22, 242):
         for y in range(52, 102):

@@ -3,7 +3,7 @@
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import { startServer } from './serve.mjs';
-const [, , LED = 'efter', bara0, del] = process.argv, bara = bara0 === 'alla' ? null : bara0, UT = 'tools/out/omritning', PORT = 8983 + (process.pid % 12);
+const [, , LED = 'efter', bara0, del] = process.argv, bara = bara0 === 'alla' ? null : bara0, UT = 'tools/out/omritning', PORT = 7600 + (process.pid % 300);
 fs.mkdirSync(UT, { recursive: true });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const V = {};

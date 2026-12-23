@@ -1,6 +1,6 @@
 // Startskärmen och stadskartan (kvarteren och deras tak).
 import { nyttNamn } from './appnamn.js';
-import { ui, C, text, tw, nine, button, roundButton, bar, icon, fit, para } from './ui.js';
+import { ui, C, text, tw, nine, button, roundButton, bar, icon, fit, para, plankor } from './ui.js';
 import { assets, draw, spr } from './assets.js';
 import { play, music } from './sound.js';
 import { t } from './i18n.js';
@@ -130,7 +130,7 @@ export function makeMap(G, startKv = null) {
     draw(c, dt) {
       time += dt;
       const W = ui.W, H = ui.H, kv = KVARTER[ri], open = kvOpen(kv), n = levelCount(kv.id);
-      c.fillStyle = '#603430'; c.fillRect(0, 0, W, H);
+      plankor(c, 0, 0, W, H);
       const y0 = ui.safeT + 3;
       // kvarterets skylt
       const pw = Math.min(W - 12, 220), px = (W - pw) >> 1, py = y0 + 28;
@@ -167,7 +167,7 @@ export function makeMap(G, startKv = null) {
         else { para(c, t('Öppnas vid {0} stjärnor. Du har {1}.', kv.need, totalStars()), bx0 + 10, byy + 30, bw0 - 20, { align: 'center', color: C.ink }); bar(c, bx0 + 20, byy + 66, bw0 - 40, totalStars() / kv.need); }
       }
       // rubriken
-      c.fillStyle = '#885032'; c.fillRect(0, 0, W, mapTop - 2);
+      plankor(c, 0, 0, W, mapTop, true);
       nine(c, 'panel_paper', px, py, pw, 46);
       draw(c, open ? 'kv_' + bild : 'kv_locked', px + 5, py + 1) || (c.fillStyle = C.blue, c.fillRect(px + 5, py + 4, 60, 38));
       { const nf = tw(t(kv.name), 'big') > pw - 90 ? 'med' : 'big'; text(c, fit(t(kv.name), pw - 86, nf), px + 82, py + 6, { font: nf, color: C.ink }); }
@@ -181,7 +181,7 @@ export function makeMap(G, startKv = null) {
       roundButton(c, W - 28, y0, 'home', () => G.goto('house'), { dot: pendingItems() > 0 });
       if (ri > 0) roundButton(c, 2, py + 11, 'arrow_l', () => go(-1), { sound: 'page' });
       if (ri < KVARTER.length - 1) roundButton(c, W - 26, py + 11, 'arrow_r', () => go(1), { sound: 'page', dot: KVARTER.slice(ri + 1).some((k) => kvOpen(k) && nextLevel(k.id) >= 0 && !k.paid) });
-      KVARTER.forEach((r, i) => { c.fillStyle = i === ri ? C.sun : kvOpen(r) ? C.blue : '#6b6078'; c.fillRect(W / 2 - KVARTER.length * 5 + i * 10, mapTop - 6, 6, 3); });
+      KVARTER.forEach((r, i) => { const kx = Math.round(W / 2 - KVARTER.length * 5 + i * 10), ky = mapTop - 10; c.fillStyle = '#33192a'; c.fillRect(kx - 1, ky - 1, 8, 5); c.fillStyle = i === ri ? C.sun : kvOpen(r) ? C.blue : '#6b6078'; c.fillRect(kx, ky, 6, 3); });
     },
     swipe(dx) { go(dx < 0 ? 1 : -1); play('page'); },
   };

@@ -127,8 +127,8 @@ def make_logo():
     ox = (W - ww) // 2; oy = 19
     # skugga (2 px ner) i mörk marin
     sh = new(W, H)
-    paint(sh, shift(m, ox, oy + 3), 'ink2')
-    outline(sh, 'ink2')
+    paint(sh, shift(m, ox, oy + 3), 'cu6')
+    outline(sh, 'ink')
     letters = new(W, H)
     shade_word(letters, m, ox, oy, hh, ('cu1', 'cu2', 'cu3', 'cu4', 'cu5'), glint=None)
     # glansband: en ljus rad en bit ner i varje bokstav
@@ -156,8 +156,8 @@ def make_logo():
     g, gw, gh = word('GARDENS', 1, 3, 2)
     gx = (W - gw) // 2; gy = 52
     gs = new(W, H)
-    paint(gs, shift(g, gx, gy + 2), 'ink2')
-    outline(gs, 'ink2')
+    paint(gs, shift(g, gx, gy + 2), 'g6')
+    outline(gs, 'inkgreen')
     gl_ = new(W, H)
     shade_word(gl_, g, gx, gy, gh, ('g1', 'g2', 'g3', 'g4', 'g5'))
     outline(gl_, 'inkgreen')
@@ -196,13 +196,13 @@ def make_logo_rain():
     sp = 8
     tx = (W - (w1 + sp + w2)) // 2; ty = 17
     m1 = shift(l1, tx, 0) | shift(l2, tx + w1 + sp, 0)
-    s1 = new(W, H); paint(s1, shift(m1, 0, ty + 2), 'ink2'); outline(s1, 'ink2')
+    s1 = new(W, H); paint(s1, shift(m1, 0, ty + 2), 'n7'); outline(s1, 'ink2')
     t1 = new(W, H); shade_word(t1, m1, 0, ty, max(h1, h2), ('w1', 'w2', 'w3', 'w4', 'w5')); outline(t1, 'ink')
     im.alpha_composite(s1); im.alpha_composite(t1)
     # RAIN
     m, ww, hh = word('RAIN', 3, 3, 3)
     ox = (W - ww) // 2; oy = 36
-    sh = new(W, H); paint(sh, shift(m, ox, oy + 3), 'ink2'); outline(sh, 'ink2')
+    sh = new(W, H); paint(sh, shift(m, ox, oy + 3), 'cu6'); outline(sh, 'ink')
     letters = new(W, H)
     shade_word(letters, m, ox, oy, hh, ('cu1', 'cu2', 'cu3', 'cu4', 'cu5'))
     for (x, y) in m:
