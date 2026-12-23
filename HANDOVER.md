@@ -1,39 +1,26 @@
-# Raingutter Gardens / Let It Rain – överlämning (20 dec 2026 kl. 11:55)
+# Raingutter Gardens / Let It Rain – överlämning (23 dec 2026)
 
 ## Läget nu
-- **Balansen är klar på grenen `balans` (23 dec), inte släppt:** blir 1.0.17 som självuppdatering. Se BESLUT 2026-12-23.
-- **1.1 är ute:** Apple godkände den, READY_FOR_SALE 20 dec 10:40.
-- **1.2 granskas av Apple:** inskickad 20 dec 11:31 av väntskriptet, WAITING_FOR_REVIEW, AFTER_APPROVAL.
-  - Inskicket: `5f6c1979-bcce-488c-9107-fa04bf1aa399`, bygge 5.
-  - Med i inskicket: 15 språk, namnet «Let It Rain: Pipe Puzzle», skärmbilder 15 × 18, köpet
-    `io.eightbitcat.raingutter.coats` ($1.99) och 7 Game Center-saker, bland dem topplistan `raingutter.veckans`.
-  - Carl är INSTALLED i TestFlight, och bygge 5 är IN_BETA_TESTING.
-- **Självuppdateringen är 1.0.16.** I apprapporten är 30 av 31 förslag klara (p1 bockad 20 dec,
-  https://kingensdator.taildec823.ts.net/rapport/raingutter-gardens/). Kvar är bara p2 (PPO).
+- **Omritningen är klar (23 dec, OMRITNING.md):** all grafik är omritad i spelets egen stil. Den går ut som självuppdatering
+  1.0.18 och som App Store-version 1.3 med ny ikon, ny startbild och nya App Store-bilder på 15 språk.
+  Tornsidan: https://kingensdator.taildec823.ts.net/rapport/raingutter-gardens-omritning/
+- **App Store-bilderna och ikonen byttes 23 dec 2026.** Siffror före och efter den dagen går inte att jämföra rakt av.
+- 1.1 och 1.2 är ute (READY_FOR_SALE).
+- Balansen (1.0.17) är ute sedan 23 dec. Kvar: ett mål missas («nio av tio köp kommer inom 1–5 min», se BESLUT.md).
+- Väntskriptet (`tools/vanta-och-skicka.sh`) dog 20 dec och behövs inte längre. Starta det inte igen.
 
-## Väntskriptet går fortfarande (fristående, håller inte fönstret öppet)
-- `tools/vanta-och-skicka.sh`, bash PID 81524, startat dolt via `tools/vanta-och-skicka.cmd`. Loggen ligger i
-  `vanta-och-skicka.log` i roten. Den 20 dec 11:50 levde processen och sista raden var «12-20 11:31 1.2: WAITING_FOR_REVIEW».
-- Steg 1 är klart: det skickade in 1.2 och skrev «KLART: 1.2 inskickad». Nu kollar det 1.2 var 30:e minut.
-- **När 1.2 är READY_FOR_SALE:** skriptet kör `asc-ppo.mjs skicka 1.2` och sedan `starta 1.2` var 30:e minut, tills Apple har
-  godkänt PPO-testet (f9e71645, två varianter: en-US och sv).
-- **Stoppa:** `taskkill /PID 81524 /F`. **Starta om:** kör `tools/vanta-och-skicka.cmd` dolt
-  (`powershell Start-Process … -WindowStyle Hidden`). Det hoppar över inskicket, eftersom 1.2 redan är inskickad.
+## Kvar att göra
+- **När 1.3 är READY_FOR_SALE:**
+  - Byt Game Center-bilderna i ett eget inskick (de nya ligger i `app/store/gamecenter/`).
+  - PPO-testet (f9e71645, en-US och sv) skickades aldrig. Gör om bilderna med `tools/ppo-bilder.mjs` först, de visar den gamla
+    grafiken. Skicka sedan med `app/tools/asc-ppo.mjs`. Det är rapportens p2.
+- Julskurarnas händelsebild i App Store är den gamla. Händelsen slutar 1 jan, så den byts inte.
 
-## Nästa steg när sessionen väcks
-- **Står det «KLART: PPO-testet går» i loggen:**
-  - Kör `node D:/GamesProjects/kontrolltorn/app/tools/framsteg.mjs --rapport raingutter-gardens --klar p2`.
-  - Skriv en BESLUT-rad.
-  - Skicka en klart.mjs-notis till Carl (`--typ slappt`).
-- **Står det «STOPP»:** läs raden, rätta felet och starta om skriptet (eller gör PPO-stegen för hand).
-- **1.2 avvisad (REJECTED):** läs Apples svar (Resolution Center), rätta, svara och skicka in igen enligt reglerna.
-  Kolla APPLE-FEL.md först.
-- **Lever inte skriptet och 1.2 är ute:** kör `node app/tools/asc-ppo.mjs skicka 1.2` och sedan `starta 1.2` för hand.
-- Frivilligt senare: Game Center på 13 nya språk. Varje ny lokal behöver en egen bild, annars blir det 409 (APPLE-FEL).
-
-## Väntar på
-- **Apple:** granskningen av 1.2, och sedan godkännandet av PPO-testet.
-- Inga köjobb, inget på grafikkortet och inga bakgrundsskal i den här sessionen.
+## Så byggs grafiken
+- `python tools/pix/a/build.py [board bg title citymap greenhouse]` (miljö), `tools/pix/b/build.py` (figurer) och
+  `tools/pix/c/build.py` (gränssnitt, logga, ikon). Kör sedan `node app/tools/ikon.mjs`.
+- Före- och efterbilder: `node tools/omritning.mjs efter alla 1/3` (och 2/3, 3/3 samtidigt). Butiksbilder: `tools/shot.mjs --butik --lang xx`.
+- Bitarnas, krukornas och kannans mått styr fysiken och får inte ändras.
 
 ## Fallgropar
 - `asc-app.mjs koll` gör hundratals anrop och hänger när nyckeln är strypt (429). Använd `app/tools/vanta-lage.mjs`.
@@ -44,12 +31,3 @@
 
 ## Öppna frågor
 - Inga till Carl. De rekommenderade valen står i BESLUT.md.
-
-## Bevis
-- **Loggen** `vanta-och-skicka.log`:
-  - rad 32: «12-20 10:40 1.1: READY_FOR_SALE»
-  - rad 411–417: inskicket 5f6c1979 och «inskickad till App Review: 1.2 med bygge 5»
-  - rad 433: «Carl: INSTALLED»
-  - rad 434–435: «KLART: 1.2 inskickad» och «1.2: WAITING_FOR_REVIEW»
-- **Tornet:** `framsteg.mjs --klar p1` gav «30/31 klara».
-- **BESLUT.md:** raden 2026-12-20 11:31.

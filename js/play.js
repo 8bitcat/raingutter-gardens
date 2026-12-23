@@ -392,7 +392,7 @@ export function makePlay(G, spec) {
       text(c, sub, W / 2, y0 + 15, { font: 'small', align: 'center', color: C.cream2 });
       // med 0 tips visar knappen «+» och öppnar «Tipsen är slut» (rapporten p4)
       if (!egen) roundButton(c, W - 28, y0, 'hint', () => hint(), { badge: save.hints > 0 ? save.hints : '+', badgeColor: save.hints > 0 ? undefined : C.terra, sound: false });
-      if (!egen) text(c, t('Tips'), W - 14, y0 + 30, { font: 'small', align: 'center', color: C.paper, outline: C.ink });
+      if (!egen) text(c, t('Tips'), Math.min(W - 14, W - 3 - Math.ceil(tw(t('Tips'), 'small') / 2)), y0 + 30, { font: 'small', align: 'center', color: C.paper, outline: C.ink });
       if (edit) { drawEdit(c, Lo); return; }
       // ---------- nedtill: droppar, krukor, knappar ----------
       const yb = Lo.barY;
