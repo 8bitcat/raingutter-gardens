@@ -347,8 +347,8 @@ def rainlily(stage):
 
 
 # ------------------------------------------------------------------ julrosen (Helleborus niger, julhändelsen)
-CR_W = ('#fff8ec', '#f0e4cc', '#d8c8ac')     # gräddvitt: ljus, bas, skugga (vitt-rampen)
-SNOW = ('#fff8ec', '#dcecf0', '#a8d4e0')     # snö: ljus, skugga (blåaktig), djup skugga
+CR_W = ('#fff9ec', '#f0e4cc', '#d8c8ac')     # gräddvitt: ljus, bas, skugga (vitt-rampen)
+SNOW = ('#fff9ec', '#e2f2f2', '#a9dce6')     # snö: ljus, skugga (blåaktig), djup skugga
 
 
 def hellebore(im, cx, cy, r, a0=-0.31):

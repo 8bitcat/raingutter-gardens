@@ -11,29 +11,27 @@ from lib import *
 PARTS = ['board', 'bg', 'title', 'citymap', 'greenhouse']
 
 
-def main():
-    want = [a for a in sys.argv[1:] if not a.startswith('-')] or PARTS
+def en(p):
     reg = Reg()
-    extra = {}
-    mods = {}
-    for p in PARTS:
-        try:
-            mods[p] = importlib.import_module(p)
-        except ModuleNotFoundError as e:
-            if e.name != p:
-                raise
-            continue
-        r = mods[p].build(reg)
-        if isinstance(r, dict):
-            extra.update(r)
-    data = {'sprites': reg.sprites}
-    data.update(extra)
+    try:
+        m = importlib.import_module(p)
+    except ModuleNotFoundError:
+        return {}, {}
+    r = m.build(reg)
+    return reg.sprites, r if isinstance(r, dict) else {}
+
+
+def main():
+    """Delarna byggs samtidigt i egna processer. Med namn: bara de delarna, resten av manifestet behålls."""
+    want = [a for a in sys.argv[1:] if not a.startswith('-')]
+    mp = os.path.join(ASSETS, 'manifest-a.json')
+    data = json.load(open(mp, encoding='utf-8')) if want else {'sprites': {}}
+    from concurrent.futures import ProcessPoolExecutor
+    with ProcessPoolExecutor(5) as ex:
+        for sp, extra in ex.map(en, want or PARTS):
+            data['sprites'].update(sp); data.update(extra)
     write_manifest('a', data)
-    if '--noprev' not in sys.argv:
-        for p in want:
-            if p in mods and hasattr(mods[p], 'previews'):
-                mods[p].previews(reg)
-    print('klart: %d sprites%s' % (len(reg.sprites), ', ' + ', '.join(sorted(extra)) if extra else ''))
+    print('klart: %d sprites' % len(data['sprites']))
 
 
 if __name__ == '__main__':

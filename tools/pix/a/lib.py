@@ -286,6 +286,58 @@ class Reg:
         return im
 
 
+SKY = ['#6fb6e4', '#86c6ea', '#a0d6ee', '#bce4ee', '#d8efe6', '#f6f0d4', '#ffe6bc']     # klarblått till persika
+
+
+def himmel(im, x0, y0, w, hh, ramp=None, band=9):
+    """Himmel i rena band. Bara två rader mellan banden är prickade, så att den ligger lugn bakom spelet."""
+    R = smooth_ramp(ramp or SKY, band)
+    for j in range(hh):
+        t = j / max(1.0, hh - 1.0) * band
+        k = min(band - 1, int(t)); fr = (t - k) * hh / band      # rader in i bandet
+        for i in range(w):
+            c = R[k]
+            if k and fr < 3:
+                pk = (x0 + i + (y0 + j) * 2) % 4
+                if (fr < 1 and pk != 0) or (1 <= fr < 2 and pk % 2) or (fr >= 2 and pk == 3):
+                    c = R[k - 1]
+            px(im, x0 + i, y0 + j, c)
+
+
+def stackmoln(im, x0, by, w, hh, seed=0, tone=('#fffdf2', '#fdf2e0', '#dfe6ee', '#bcd3e6'), t=1.0, wrap=0):
+    """Stackmoln med platt botten: runda bollar, vit solsida uppe till vänster och blålila undersida."""
+    rnd = random.Random(seed * 17 + w)
+    n = max(3, int(round(w / (hh * 0.95))))
+    B = []
+    for i in range(n):
+        u = (i + 0.5) / n
+        r = max(w / n * 0.72, hh * (0.34 + 0.5 * math.sin(math.pi * u)) * rnd.uniform(0.85, 1.12))
+        r = min(r, hh * 0.9)
+        B.append((x0 + u * w, by - r * 0.5 - (hh * 0.25 if 0.2 < u < 0.8 else 0), r))
+    for y in range(int(by - hh * 2.2), int(by) + 1):
+        for x in range(int(x0 - hh), int(x0 + w + hh)):
+            traff = [(((x - cx) ** 2 + (y - cy) ** 2) / (r * r), cx, cy, r) for cx, cy, r in B if (x - cx) ** 2 + (y - cy) ** 2 <= r * r]
+            fyll = any(abs(x - cx) < r * 0.9 and y > cy for cx, cy, r in B)
+            if not traff and not fyll:
+                continue
+            k = 1
+            if traff:
+                _, cx, cy, r = min(traff)
+                v = ((x - cx) * 0.55 + (y - cy)) / r
+                k = 0 if v < -0.1 else 1
+            f = (by - y) / float(hh)
+            if y >= by - 1:
+                k = 3
+            elif f < 0.34 + 0.07 * math.sin(x * 0.45 + seed):
+                k = 2
+            X = x % wrap if wrap else x
+            if 0 <= X < im.width and 0 <= y < im.height:
+                if t >= 1 or not im.getpixel((X, y))[3]:
+                    px(im, X, y, tone[k])
+                else:
+                    tint(im, X, y, tone[k], t)
+
+
 def ramp_pick(ramp, t, x=0, y=0, dith=0.0):
     n = len(ramp)
     k = t * (n - 1) + (bay(x, y) - 0.5) * dith

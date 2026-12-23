@@ -46,13 +46,13 @@ def cloud_piece(piece, puff):
             ins = lambda dx, dy: inside(piece, x + dx, y + dy, puff)
             bot = not ins(0, 2)
             if not ins(-1, -1) or not ins(0, -1):
-                c = '#fffaf0' if not ins(-1, -1) and not ins(0, -1) else '#fff8ec'
+                c = '#fffaf0' if not ins(-1, -1) and not ins(0, -1) else '#fff9ec'
             elif not ins(-1, -2) or not ins(0, -2) or not ins(-2, -1):
-                c = '#fff8ec'
+                c = '#fff9ec'
             else:
                 c = '#f0ece4'
             if not ins(0, 1):
-                c = '#8cb0c0'
+                c = '#84b6cc'
             elif bot:
                 c = '#c4d4dc'
             elif not ins(0, 3) and c == '#f0ece4':

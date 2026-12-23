@@ -38,34 +38,29 @@ def gutter_frame(s, cap=None, pip=None, fixed=False, rivet=True):
     for x in range(16):
         yc = ys[x]
         u = x / 15.0
-        px(lay, x, yc - 1, rim)
+        px(lay, x, yc - 1, rim if u > 0.3 else ('cu2' if not fixed else 'cu3'))
         px(lay, x, yc, inner)
-        px(lay, x, yc + 1, lip_hi if u < 0.45 else lip)
-        px(lay, x, yc + 2, belly)
-        px(lay, x, yc + 3, under if x % 5 else belly2)
+        px(lay, x, yc + 1, lip_hi if u < 0.62 else lip)
         if not fixed:
-            px(lay, x, yc + 2, 'cu2' if u < 0.25 else ('cu3' if u < 0.8 else 'cu4'))
-            px(lay, x, yc + 3, 'cu4' if u < 0.7 else 'cu5')
-    # blänk och vått ljus
+            px(lay, x, yc + 2, 'cu2' if u < 0.5 else 'cu3')
+            px(lay, x, yc + 3, 'cu3' if u < 0.3 else ('cu4' if u < 0.85 else 'cu5'))
+        else:
+            px(lay, x, yc + 2, belly)
+            px(lay, x, yc + 3, belly2 if u < 0.6 else under)
     if not fixed:
-        for x in (2, 3):
-            px(lay, x, ys[x] + 1, 'white' if x == 2 else 'cu1')
-        px(lay, 10, ys[10] - 1, 'cu2')
-        px(lay, 5, ys[5], 'w4')
-        # ärg
-        for (x, dy, c) in ((4, 3, 'v3'), (5, 3, 'v3'), (12, 3, 'v3'), (11, 3, 'v2')):
-            px(lay, x, ys[x] + dy, c)
+        for x in (3, 4):                       # solblänket på läppen
+            px(lay, x, ys[x] + 1, 'white')
+        for x in (2, 13):                      # fogband
+            for dy in (1, 2, 3):
+                px(lay, x, ys[x] + dy, ('cu1', 'cu3', 'cu5')[dy - 1])
+        px(lay, 5, ys[5] + 3, 'v3'); px(lay, 11, ys[11] + 3, 'v3')
     else:
-        for (x, dy, c) in ((5, 2, 'd1'), (6, 3, 'e4'), (10, 2, 'v4'), (9, 3, 'v3'), (13, 2, 'd1'), (2, 3, 'e4')):
-            px(lay, x, ys[x] + dy, c)
-        px(lay, 3, ys[3] + 1, 'cu2')
-        # fästenas band över framkanten
-        for bx in (3, 12):
+        px(lay, 5, ys[5] + 3, 'v4'); px(lay, 10, ys[10] + 3, 'v3'); px(lay, 9, ys[9] + 3, 'v4')
+        for bx in (3, 12):                     # järnbyglarna
             yc = ys[bx]
             for y in range(yc + 1, yc + 4):
-                px(lay, bx, y, 's3' if y == yc + 1 else 's4')
+                px(lay, bx, y, 's2' if y == yc + 1 else 's3')
                 px(lay, bx + 1, y, 's5')
-            px(lay, bx, yc + 2, 's2')
     # ändlock (övre änden)
     if cap:
         x0 = 0 if cap == 'l' else 14
@@ -101,7 +96,7 @@ def gutter_frame(s, cap=None, pip=None, fixed=False, rivet=True):
         px(lay, x, ys[x], 'cu6')
     # nit/axel i mitten (8,8)
     if rivet:
-        px(lay, 7, 8, 's1'); px(lay, 8, 8, 's2'); px(lay, 7, 9, 's3'); px(lay, 8, 9, 's4')
+        px(lay, 7, 8, 'y1'); px(lay, 8, 8, 'y3'); px(lay, 7, 9, 'y3'); px(lay, 8, 9, 'y5')
         px(lay, 6, 8, 'ink'); px(lay, 9, 8, 'ink'); px(lay, 6, 9, 'ink'); px(lay, 9, 9, 'ink')
         px(lay, 7, 10, 'ink'); px(lay, 8, 10, 'ink')
     outline(lay, 'ink')
@@ -203,13 +198,11 @@ def hatch_tex():
     t = {}
     for u in range(16):
         for v in range(4):
-            c = ['e2', 'e3', 'e3', 'e4'][v]
-            if v == 2 and u % 6 == 4:
+            c = ['e1', 'e2', 'e3', 'e4'][v]
+            if v in (1, 2) and u % 8 == 3:
                 c = 'e4'
-            if v == 1 and u % 7 == 2:
-                c = 'e2'
             if u in (5, 11):
-                c = 's4' if v else 's3'
+                c = 's3' if v else 's1'
             if u in (6, 12):
                 c = 's5'
             if u == 15:
@@ -347,79 +340,63 @@ def spout_frame(k):
 
 # ---------------------------------------------------------------- tegel och sten
 def brick_tile(var='a', cap=False):
+    """Murat tegel: fyra rader stenar (8×3) med ljus överkant, mörk fog och varierad ton. Kaklas i alla led."""
     im = new(16, 16)
-    rnd = random.Random({'a': 3, 'b': 5, 'c': 7, 'cap': 11}[var if not cap else 'cap'])
+    B = [('#f0845c', '#d9604c', '#b84648'), ('#e5744f', '#cc5449', '#a83e46'), ('#f8a070', '#e5744f', '#c04f47'), ('#cc5a50', '#b0444a', '#8c3446')]
+    FOG = '#7a2f44'
+    val = {'a': (0, 1, 2, 0, 1, 3, 0, 1), 'b': (1, 0, 0, 3, 2, 1, 1, 0), 'c': (2, 1, 1, 0, 0, 2, 3, 1)}[var]
     for y in range(16):
-        r = y // 4; ry = y % 4
+        r, ry = y // 4, y % 4
         off = 4 if r % 2 else 0
         for x in range(16):
             bx = (x + off) % 8
-            bi = (r, ((x + off) // 8) % 2)
-            if ry == 3:
-                c = 's5' if (x + y) % 3 else 't6'
-            elif bx == 7:
-                c = 's5' if ry < 2 else 't6'
+            hi, mid, lo = B[val[r * 2 + ((x + off) // 8) % 2]]
+            if ry == 3 or bx == 7:
+                c = FOG
+            elif ry == 0:
+                c = hi if bx < 6 else mid
+            elif bx == 0:
+                c = hi if ry == 1 else mid
+            elif ry == 2 or bx == 6:
+                c = lo
             else:
-                dark = (hash(bi) + {'a': 0, 'b': 1, 'c': 2}.get(var, 0)) % 3 == 0
-                base = 't5' if dark else 't4'
-                c = base
-                if ry == 0:
-                    c = 't3' if not dark else 't4'
-                if bx == 0 and ry < 2:
-                    c = 't3'
-                if ry == 2 and bx > 3:
-                    c = 't5' if not dark else 't6'
+                c = mid
             px(im, x, y, c)
-    # våta blänk
-    for (x, y) in ((1, 0), (2, 0), (10, 4), (5, 8), (13, 12), (6, 12)):
-        px(im, x, y, 't2')
-    px(im, 1, 0, 'n3'); px(im, 13, 12, 'n4')
-    px(im, 9, 4, 'n4')
     if var == 'b' and not cap:
-        # mosstuva i en fog
-        grid(im, 9, 9, ['.gG.', 'gGGg', 'GGgk', '.k.k'], {'g': 'g3', 'G': 'g4', 'k': 'g5'})
-        px(im, 10, 9, 'g2')
-        px(im, 11, 13, 'g5')
+        grid(im, 8, 8, ['..gg..', '.gGGg.', 'gGhGGk', '.kGkk.', '..k...'], {'g': 'g3', 'G': 'g4', 'h': 'g2', 'k': 'g5'})
+        px(im, 11, 8, 'p2'); px(im, 11, 9, 'y3')
     if var == 'c' and not cap:
-        # sprucken sten
-        for (x, y) in ((2, 5), (3, 6), (3, 7)):
-            px(im, x, y, 't6')
-        px(im, 4, 5, 'inkwarm'); px(im, 2, 6, 'inkwarm')
-        px(im, 4, 6, 't2')
-        for (x, y) in ((11, 13), (12, 14), (13, 13)):
-            px(im, x, y, 't6')
+        for (x, y) in ((5, 4), (4, 5), (5, 6), (12, 12), (11, 13)):
+            px(im, x, y, FOG)
     if cap:
         for x in range(16):
-            px(im, x, 0, 's1' if x < 10 else 's2')
-            px(im, x, 1, 's2' if x % 7 else 's1')
-            px(im, x, 2, 's3' if x % 5 else 's4')
-            px(im, x, 3, 'ink' if x % 4 else 't6')
-        px(im, 3, 0, 'white'); px(im, 4, 0, 'n2')
-        px(im, 7, 2, 's4'); px(im, 15, 1, 's3')
-        # mossa på kanten
-        grid(im, 9, 0, ['.gg..', 'gGGg.', 'G..k.', 'k....'], {'g': 'g3', 'G': 'g4', 'k': 'g5'})
-        px(im, 10, 0, 'g2')
-        px(im, 1, 3, 'g4'); px(im, 0, 2, 'g3')
+            px(im, x, 0, '#fffbea' if x % 8 < 5 else '#f0e6d6')
+            px(im, x, 1, '#e4dccb' if x % 8 != 7 else '#a99ba0')
+            px(im, x, 2, '#beb2a6' if x % 8 != 7 else '#7d6f86')
+            px(im, x, 3, '#6b4a5c')
+        grid(im, 9, 0, ['.gg.g.', 'gGGgGg', '.k.kG.', '....k.'], {'g': 'g2', 'G': 'g4', 'k': 'g5'})
+        px(im, 1, 1, 'g3'); px(im, 0, 1, 'g4'); px(im, 0, 2, 'g5')
     return im
 
 
 def ledge_tile():
+    """Stenhylla på två snidade konsoler."""
     lay = new(16, 16)
     for x in range(16):
-        px(lay, x, 0, 's1' if x < 12 else 's2')
-        px(lay, x, 1, 's2')
-        px(lay, x, 2, 's3' if x % 6 else 's2')
-        px(lay, x, 3, 's4')
-    px(lay, 2, 0, 'white'); px(lay, 3, 0, 'n2'); px(lay, 9, 1, 's1'); px(lay, 7, 2, 's4'); px(lay, 13, 2, 's4')
-    # konsoler
+        px(lay, x, 0, '#fffbea' if x < 11 else '#f0e6d6')
+        px(lay, x, 1, '#e4dccb' if x < 14 else '#cbbfb4')
+        px(lay, x, 2, '#beb2a6'); px(lay, x, 3, '#948894')
     for cx in (3, 12):
-        grid(lay, cx - 2, 4, ['sSSd', '.Sd.', '.sd.'], {'s': 's2', 'S': 's3', 'd': 's4'})
+        grid(lay, cx - 2, 4, ['Sssd', 'Ssd.', '.sd.'], {'S': '#e4dccb', 's': '#beb2a6', 'd': '#7d6f86'})
     outline(lay, 'ink')
-    # ingen kontur ovanför (ytan ligger på y 0)
     return lay
 
 
+PANNA = ['#ffc09a', '#f8946c', '#e5704f', '#c4504a', '#93354a', '#6c2742']
+
+
 def slope_tile(left=False):
+    """Lutande tegeltak: vattnet rinner på diagonalen. Pannrader med ljus nederkant."""
     lay = new(16, 16)
     for y in range(16):
         for x in range(16):
@@ -427,69 +404,63 @@ def slope_tile(left=False):
             d = y - xx
             if d < 0:
                 continue
-            s = xx + y
+            r = y % 4
+            k = (xx + (y // 4) * 2) % 4
             if d == 0:
-                c = 'ink'
+                c = selout(col(PANNA[1]), not left)
             elif d == 1:
-                c = 't1' if y % 4 == 0 else 't2'
+                c = PANNA[0] if left is False or y % 4 < 2 else PANNA[1]
+            elif d == 2:
+                c = PANNA[1]
+            elif r == 3:
+                c = PANNA[4]
+            elif k == 3:
+                c = PANNA[4] if r else PANNA[3]
+            elif r == 0:
+                c = PANNA[1] if k == 0 else PANNA[2]
             else:
-                r = y % 4
-                row = y // 4
-                k = (xx + (2 if row % 2 else 0)) % 4
-                c = ['t2', 't3', 't4', 't6'][r]
-                if r < 3:
-                    if k == 3:
-                        c = 't5'
-                    elif k == 0 and r < 2:
-                        c = 't2'
-                if r == 2 and k == 2:
-                    c = 't5'
-                if d == 2 and r < 3:
-                    c = 't3'
+                c = PANNA[2] if k < 2 else PANNA[3]
             px(lay, x, y, c)
-    # våta blänk
-    for (i, j) in ((5, 8), (11, 14), (2, 5)):
-        x = (15 - i) if left else i
-        px(lay, x, j, 'n2')
     return lay
 
 
 def roof_tile(var='a'):
+    """Takets rutor: nockrad y 0–3, sedan två rader välvda pannor (8 breda) med rund nederkant."""
     im = new(16, 16)
-    # takåsen y 0–3
+    R = PANNA
     for x in range(16):
         k = x % 8
-        px(im, x, 0, 's1' if k < 6 else 's2')
-        px(im, x, 1, 't2' if k < 3 else ('t3' if k < 7 else 't5'))
-        px(im, x, 2, 't3' if k < 6 else 't5')
-        px(im, x, 3, 't6')
-    px(im, 2, 0, 'white'); px(im, 10, 0, 'n2')
-    # två rader pannor (6 px vardera), förskjutna 2 px
+        px(im, x, 0, '#ffe0bc' if 0 < k < 6 else R[0])
+        px(im, x, 1, R[1] if k < 5 else R[2])
+        px(im, x, 2, R[2] if k < 6 else R[3])
+        px(im, x, 3, R[5])
+        if k == 7:
+            px(im, x, 0, R[2]); px(im, x, 1, R[3]); px(im, x, 2, R[4])
+    KANT = [2, 1, 0, 0, 0, 1, 2, 9]                 # rundningen nedtill per kolumn
     for row, y0 in ((0, 4), (1, 10)):
-        off = 0 if row == 0 else 2
+        off = 0 if row == 0 else 4
         for j in range(6):
-            y = y0 + j
             for x in range(16):
-                k = (x + off) % 4
-                c = ['t2', 't3', 't4', 't5'][k]
-                if j == 0:
-                    c = ['t2', 't2', 't3', 't5'][k] if row == 0 else ['t3', 't3', 't4', 't5'][k]
-                if j == 4:
-                    c = ['t3', 't4', 't4', 't5'][k]
-                if j == 5:
-                    c = 't6' if k == 3 else 't5'
-                px(im, x, y, c)
-        # blanka regnblänk
-        for x in range(16):
-            if (x + off) % 4 == 0:
-                px(im, x, y0 + 1, 't1')
-    for (x, y) in ((1, 5), (8, 11), (12, 6), (5, 12)):
-        px(im, x, y, 'n2' if (x + y) % 2 else 'w1')
+                k = (x + off) % 8
+                n = 5 - KANT[k]
+                if k == 7 or j > n:
+                    c = R[5] if j >= 4 or k != 7 else R[4]
+                elif j == n:
+                    c = R[4] if k > 3 else R[3]
+                elif j == 0:
+                    c = R[4] if k > 0 else R[3]     # raden ovanför skuggar
+                elif k == 0:
+                    c = R[1]
+                elif k in (1, 2):
+                    c = R[0] if (k == 1 and 1 < j < 4) else R[1]
+                elif k < 5:
+                    c = R[2]
+                else:
+                    c = R[3]
+                px(im, x, y0 + j, c)
     if var == 'b':
-        # pöl på en panna + mossig panna
-        grid(im, 5, 7, ['.www.', 'wWWnw', '.wnn.'], {'w': 'w3', 'W': 'w1', 'n': 'w4'})
-        grid(im, 11, 12, ['gGg', 'GGk', '.k.'], {'g': 'g3', 'G': 'g4', 'k': 'g5'})
-        px(im, 11, 12, 'g2')
+        grid(im, 9, 6, ['.gGg.', 'gGhGk', '.kGk.'], {'g': 'g3', 'G': 'g4', 'h': 'g2', 'k': 'g5'})
+        px(im, 11, 6, 'y2'); px(im, 2, 12, 'w2'); px(im, 3, 12, 'w1'); px(im, 2, 13, 'w3')
     return im
 
 
@@ -541,7 +512,7 @@ def ring_frames(kind):
                     d = math.hypot(x - cx, y - cy)
                     e = abs(d - r)
                     if e < 0.75:
-                        im.putpixel((x, y), A('y2' if (x + y) % 5 else 'y1', 255))
+                        im.putpixel((x, y), A('y3' if y > cy + 2 else 'y1', 255))
                     elif e < 1.6:
                         im.putpixel((x, y), A('y3', glow))
                     elif d < r - 1.4:
@@ -710,7 +681,9 @@ def ice_frame(k):
     for y in range(top, 16):
         for x in range(16):
             t = (x + (y - top) * 0.6) / 22.0
-            c = 'w1' if t < 0.18 else 'w2' if t < 0.5 else 'n3' if t < 0.8 else 'n4'
+            c = '#f4ffff' if t < 0.14 else '#cdf4fa' if t < 0.44 else '#9fdcf0' if t < 0.74 else '#74bce2'
+            if 0.30 < t < 0.36 or 0.52 < t < 0.55:
+                c = '#eefcff'
             px(lay, x, y, c)
     if k < 3:
         hl(lay, 0, 15, top, 'n1')

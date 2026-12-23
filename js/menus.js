@@ -76,7 +76,7 @@ export function makeMenus(G) {
       dim(c, Math.min(0.45, el));
       const p = panel(c, x, y, w, h, null, null, 'panel_seed');
       nine(c, 'ribbon', x + 14, y - 8, w - 28, 22, (cc, X, Y, W2, H2) => { cc.fillStyle = C.terra; cc.fillRect(X, Y, W2, H2); });
-      text(c, t('Taket räddat!'), x + w / 2, y - 4, { font: 'big', align: 'center', color: C.paper, shadow: '#8c2636' });
+      text(c, t('Taket räddat!'), x + w / 2, y - 4, { font: 'big', align: 'center', color: C.paper, shadow: '#8e2448' });
       // stjärnorna slår in en i taget
       const sx = x + w / 2 - 37;
       for (let i = 0; i < 3; i++) {

@@ -4,13 +4,13 @@ from lib import *
 import town as T
 
 # Drömgården-stilen: ljus dagshimmel i platta band (övergångarna ditheras), varm vid horisonten
-SKY_RAMP = ['#86bcd8', '#98c8e0', '#acd4e8', '#c0e0ee', '#d4eaf2', '#e6f2f2', '#fff4dc']
+SKY_RAMP = ['#6fb6e4', '#86c6ea', '#a0d6ee', '#bce4ee', '#d8efe6', '#e6f2f2', '#fff4dc']
 SKY_STOPS = [0.0, 0.2, 0.38, 0.55, 0.7, 0.85, 1.0]
 
 
 def sky_strip(hh=300, w=8):
     im = new(w, hh)
-    dgrad(im, 0, 0, w, hh, SKY_RAMP, SKY_STOPS, sharp=0.3)
+    himmel(im, 0, 0, w, hh, band=11)
     return im
 
 
@@ -21,87 +21,61 @@ def wrap_draw(w, fn):
 
 
 def city_far():
+    """Staden långt bort: två lager tak, torn och skorstenar i diset, med stackmoln bakom."""
     W, H = 128, 90
     im = new(W, H)
-    rnd = random.Random(21)
-    sil = col('#b4d4e2'); sil2 = col('#c8e0ea'); dk = col('#a4c8d8')
-    # husprofiler: (x, bredd, höjd, taktyp)
-    houses = []
-    x = 0
-    while x < W:
-        w = rnd.choice([10, 12, 14, 16, 18, 22])
-        hgt = rnd.randint(34, 66)
-        houses.append((x, w, hgt, rnd.choice(['gable', 'hip', 'flat', 'gable', 'spire' if rnd.random() < 0.2 else 'hip'])))
-        x += w - rnd.choice([0, 1, 2])
-    for dx in (-W, 0, W):
-        for (x, w, hgt, kind) in houses:
-            x += dx
-            top = H - hgt
-            for yy in range(top, H):
-                for xx in range(x, x + w):
-                    px(im, xx, yy, sil if xx > x else sil2)
-            if kind == 'gable':
-                rh = w // 2
-                for j in range(rh):
-                    hl(im, x + j, x + w - 1 - j, top - 1 - j, sil)
-                    px(im, x + j, top - 1 - j, sil2)
-            elif kind == 'hip':
-                for j in range(4):
-                    hl(im, x + j + 1, x + w - 2 - j, top - 1 - j, sil)
-            elif kind == 'spire':
-                for j in range(10):
-                    hl(im, x + w // 2 - max(0, 3 - j // 3), x + w // 2 + max(0, 3 - j // 3), top - 1 - j, sil)
-            # skorstenar
-            if rnd.random() < 0.7:
-                cx = x + rnd.randint(1, max(1, w - 4))
-                for yy in range(top - 7, top):
-                    hl(im, cx, cx + 1, yy, sil)
-                hl(im, cx - 1, cx + 2, top - 7, sil2)
-            # svaga fönsterljus
-            for yy in range(top + 3, H - 2, 5):
-                for xx in range(x + 2, x + w - 2, 3):
-                    if rnd.random() < 0.13:
-                        c = col('#98bcd0') if rnd.random() < 0.6 else col('#dceef4')
-                        px(im, xx, yy, c)
-                        if rnd.random() < 0.4:
-                            px(im, xx, yy + 1, col('#a8c8d8'))
-    # mörkare längst ner (dis vid marken)
-    for yy in range(H - 20, H):
-        for xx in range(W):
-            if im.getpixel((xx, yy))[3] and bay(xx, yy) < (yy - (H - 20)) / 26.0:
-                p = im.getpixel((xx, yy))
-                if p[0] < 200:
-                    px(im, xx, yy, dk)
+    stackmoln(im, 6, 46, 54, 17, seed=4, tone=('#f4fbf6', '#e6f4f0', '#cfe6ee', '#bcdcea'), wrap=W)
+    stackmoln(im, 78, 34, 38, 12, seed=8, tone=('#f4fbf6', '#e6f4f0', '#cfe6ee', '#bcdcea'), wrap=W)
+    for lager, (c, cl, lo, hi) in enumerate((('#b9dfe9', '#cdeaee', 40, 62), ('#9fcfe2', '#b9dfe9', 24, 44))):
+        rnd = random.Random(21 + lager)
+        x = 0
+        hus = []
+        while x < W:
+            w = min(W - x, rnd.choice([11, 13, 15, 17, 20]))
+            if W - x - w < 9:
+                w = W - x
+            hus.append((x, w, rnd.randint(lo, hi), rnd.random(), rnd.random() < 0.5))
+            x += w
+        for dx in (-W, 0, W):
+            for (x, w, hgt, k, sk) in hus:
+                x += dx
+                top = H - hgt
+                rect(im, x, top, w, hgt, c); vl(im, x, top, H - 1, cl)
+                if k < 0.5:
+                    for j in range(w // 2):
+                        hl(im, x + j, x + w - 1 - j, top - 1 - j, c); px(im, x + j, top - 1 - j, cl)
+                elif k < 0.6:
+                    for j in range(14):
+                        hl(im, x + w // 2 - (14 - j) // 4, x + w // 2 + (14 - j) // 4, top - 1 - j, c)
+                else:
+                    for j in range(4):
+                        hl(im, x + j, x + w - 1 - j, top - 1 - j, c if j else cl)
+                if sk:
+                    rect(im, x + w - 5, top - 8, 3, 8, c); hl(im, x + w - 6, x + w - 2, top - 8, cl)
+                for yy in range(top + 5, H - 4, 7):
+                    for xx in range(x + 3, x + w - 3, 5):
+                        if (xx * 7 + yy * 3 + int(hgt)) % 5 < 2:
+                            px(im, xx - 0, yy, cl); px(im, xx, yy + 1, cl)
     return im
 
 
 def city_near():
+    """Husen bakom spelplanen: samma byggsats som startbilden, med träd vid foten."""
     W, H = 128, 120
     im = new(W, H)
-    rnd = random.Random(7)
-    # husen (x, w, väggens höjd, taktyp, takhöjd)
-    specs = [(0, 22, 58, 'gable', 13), (21, 30, 70, 'hip', 10), (50, 18, 48, 'gable', 10),
-             (67, 26, 76, 'mansard', 9), (92, 20, 52, 'hip', 8), (111, 18, 64, 'gable', 10)]
-    walls = [('cream', 'plaster'), ('brick', 'brick'), ('ochre', 'plaster'), ('blue', 'wood'), ('rose', 'plaster'), ('stone', 'brick')]
-    roofs = ['tile', 'slate', 'tile', 'copper', 'tile', 'slate']
+    specs = [(0, 23, 60, 'gable', 13), (24, 27, 72, 'hip', 12), (52, 19, 50, 'gable', 11),
+             (72, 27, 74, 'mansard', 11), (100, 26, 58, 'hip', 11)]
+    walls = [('cream', 'plaster'), ('rose', 'plaster'), ('ochre', 'plaster'), ('blue', 'plaster'), ('brick', 'brick')]
+    roofs = ['tile', 'tile', 'slate', 'copper', 'tile']
     for dx in (-W, 0, W):
         for i, (x, w, wh, kind, rh) in enumerate(specs):
             r = random.Random(100 + i)
             T.house(im, x + dx, H, w, wh, kind, rh, walls[i][0], walls[i][1], roofs[i], r, detail=2,
-                    chim=(r.randint(2, max(3, w - 7)), r.randint(8, 12)) if kind != 'mansard' else (3, 9),
-                    smoke=5 if i in (1, 4) else 0, gut=False, lit=0.08, win=(3, 4), dormers=1 if kind == 'hip' else 0,
-                    glow=False, sparse=0.25, sill=True, hz=0.12, hzc='n2')
-    # tvättlina mellan två hus
-    for dx in (-W, 0, W):
-        y0 = H - 58; x0 = 52 + dx; x1 = 66 + dx
-        for x in range(x0, x1 + 1):
-            t = (x - x0) / float(x1 - x0)
-            y = int(y0 + 3 * math.sin(t * math.pi))
-            px(im, x, y, 's3')
-        for (xx, c, hh) in ((55, 'r4', 4), (58, 'n4', 3), (62, 'y5', 4)):
-            t = (xx - x0) / float(x1 - x0)
-            y = int(y0 + 3 * math.sin(t * math.pi)) + 1
-            rect(im, xx + dx, y, 2, hh, col(c))
+                    chim=(r.randint(3, max(4, w - 8)), 10) if kind != 'mansard' else (3, 9),
+                    smoke=0, gut=False, lit=0.12, win=(3, 4), dormers=1 if kind == 'hip' else 0,
+                    glow=False, sparse=0.1, sill=True, hz=0.10, hzc='n1')
+        for (x, r, k) in ((23, 7, 'rund'), (51, 6, 'smal'), (99, 8, 'rund'), (125, 5, 'smal')):
+            T.trad(im, x + dx, H, r, k, seed=x, hz=0.1, hzc='n1')
     return im
 
 
@@ -116,8 +90,8 @@ def rain_frames():
             for k in range(L):
                 y = (y0 + f * 16 + k) % W
                 x = (x0 - (f * 16 + k) // 4) % W
-                a = int(60 + 80 * (k / float(L)) * (0.6 + 0.4 * b))
-                c = 'w4' if k == L - 1 else 'w3'
+                a = int(90 + 110 * (k / float(L)) * (0.6 + 0.4 * b))
+                c = 'w1' if k == L - 1 else 'w4'
                 bl(im, x, y, A(c, a))
         out.append(im)
     return strip(out)

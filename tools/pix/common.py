@@ -21,36 +21,36 @@ def h(s, a=255):
 # ---------- paletten (håll dig till den; enstaka mellantoner får läggas till) ----------
 # Konceptets fem färger: #22303f (skiffer/natt), #5b7f99 (regnblått), #dce8ee (dimma), #f2c14e (regnrock), #d9534f (stövlar)
 P = {
-    # Drömgården-stilen (grafikstilar/dromgarden): varma ramper, kontur #2a1c1e, gräddvitt, gult-grönt.
+    # Drömgården-stilen (grafikstilar/dromgarden): varma ramper, kontur #33192a, gräddvitt, gult-grönt.
     # Nycklarna är desamma som förut så att all ritkod fungerar; värdena är Drömgårdens ramper.
-    'ink': '#2a1c1e', 'ink2': '#1e1416', 'inkwarm': '#52301e', 'inkgreen': '#2c3a20',
+    'ink': '#33192a', 'ink2': '#24101f', 'inkwarm': '#552a26', 'inkgreen': '#1f3a2e',
     # himmel, dimma, glas (skiffer + vatten, ljust och varmt överst)
-    'n1': '#fff8ec', 'n2': '#dcecf0', 'n3': '#a8d4e0', 'n4': '#8cb0c0', 'n5': '#6a8ea4', 'n6': '#4e6e86', 'n7': '#364e68', 'n8': '#2a2a3c',
+    'n1': '#fff9ec', 'n2': '#e2f2f2', 'n3': '#a9dce6', 'n4': '#84b6cc', 'n5': '#5f8fb2', 'n6': '#466c98', 'n7': '#354a78', 'n8': '#2b2a50',
     # vatten
-    'w1': '#e4f8fc', 'w2': '#a8e4f0', 'w3': '#6cc4e4', 'w4': '#3e9ad0', 'w5': '#2a70b0',
+    'w1': '#eafcf8', 'w2': '#a4eef2', 'w3': '#5ccdee', 'w4': '#349cdf', 'w5': '#2c6cc0',
     # gul (regnrock, guld)
-    'y1': '#fff8c8', 'y2': '#fff0a0', 'y3': '#f6d050', 'y4': '#d8a030', 'y5': '#a87020', 'y6': '#74482c',
+    'y1': '#fffbd0', 'y2': '#fff096', 'y3': '#fdd24a', 'y4': '#e89f34', 'y5': '#b86a2c', 'y6': '#784636',
     # röd
-    'r1': '#ffb8a4', 'r2': '#ff9a84', 'r3': '#e8604c', 'r4': '#c23e3a', 'r5': '#8c2636',
+    'r1': '#ffc0a6', 'r2': '#ff9c80', 'r3': '#f0604e', 'r4': '#c83a48', 'r5': '#8e2448',
     # koppar (rännor, stuprör) och ärg
-    'cu1': '#ffd8a8', 'cu2': '#f0a868', 'cu3': '#d87a40', 'cu4': '#a4542e', 'cu5': '#74362a', 'cu6': '#52261e',
-    'v1': '#c4ecd0', 'v2': '#86ccaa', 'v3': '#56a088', 'v4': '#3a7060',
+    'cu1': '#ffe4ae', 'cu2': '#fab469', 'cu3': '#e57f3e', 'cu4': '#b55232', 'cu5': '#7f3434', 'cu6': '#552334',
+    'v1': '#cdf6d4', 'v2': '#86dab2', 'v3': '#4aae94', 'v4': '#337a7a',
     # grönt (gräs-rampen, drar åt gult)
-    'g1': '#d8ee8c', 'g2': '#a8d65a', 'g3': '#86c04a', 'g4': '#67a63e', 'g5': '#4c8a36', 'g6': '#386c2e',
+    'g1': '#e6f690', 'g2': '#b2e05a', 'g3': '#82c548', 'g4': '#54a544', 'g5': '#358243', 'g6': '#24633f',
     # rosa och lila
-    'p1': '#ffe4ec', 'p2': '#ffb8cc', 'p3': '#f080a4', 'p4': '#c8507c', 'p5': '#8c3460',
-    'l1': '#e0b8f0', 'l2': '#c494e0', 'l3': '#a874d0', 'l4': '#7a4ca8',
+    'p1': '#ffe4ec', 'p2': '#ffbcd0', 'p3': '#fa82a8', 'p4': '#d44c86', 'p5': '#93306c',
+    'l1': '#e6c2fa', 'l2': '#c896ee', 'l3': '#a56fdc', 'l4': '#7446b2',
     # tegel (tak-rampen)
-    't1': '#f4a080', 't2': '#e8705a', 't3': '#c8503e', 't4': '#a03a32', 't5': '#762a2a', 't6': '#521e20',
+    't1': '#ffb48c', 't2': '#f3805e', 't3': '#d9574a', 't4': '#b03c44', 't5': '#802a40', 't6': '#561f36',
     # trä
-    'e1': '#e8b878', 'e2': '#c98e52', 'e3': '#a46a3a', 'e4': '#7c4a2a', 'e5': '#56321e', 'e6': '#3c2418',
+    'e1': '#f3c884', 'e2': '#d99e58', 'e3': '#b3743f', 'e4': '#885032', 'e5': '#603430', 'e6': '#43222c',
     # sten
-    's1': '#d8d0c0', 's2': '#b0a898', 's3': '#8a8278', 's4': '#645e58', 's5': '#443e3c',
+    's1': '#e4dccb', 's2': '#beb2a6', 's3': '#948894', 's4': '#6b6078', 's5': '#483e5a',
     # hud och hår
-    'k1': '#ffe0c0', 'k2': '#f4c098', 'k3': '#d8986e', 'k4': '#b0703c', 'h1': '#d8843c', 'h2': '#a8582c', 'h3': '#74382a',
+    'k1': '#ffe6c6', 'k2': '#fac49a', 'k3': '#e29a70', 'k4': '#b0703c', 'h1': '#e58a3e', 'h2': '#b3572f', 'h3': '#7a3432',
     # fönsterljus och jord
-    'o1': '#fff4c8', 'o2': '#ffd880', 'o3': '#f6a848', 'd1': '#96643c', 'd2': '#74482c', 'd3': '#52301e',
-    'white': '#fff8ec',
+    'o1': '#fff6cc', 'o2': '#ffdc82', 'o3': '#fca94a', 'd1': '#9a643e', 'd2': '#784636', 'd3': '#552a26',
+    'white': '#fff9ec',
 }
 C = {k: h(v) for k, v in P.items()}
 CLEAR = (0, 0, 0, 0)
@@ -92,27 +92,32 @@ def grid(im, x, y, rows, legend):
 
 def outline(im, c='ink', diagonal=False):
     """Sel-out-kontur (Drömgården-stilen): 1 px runt allt som inte är genomskinligt, i en mörkare ton av färgen
-    innanför (grannen × 0,42, blandad 40 % mot #2a1c1e). Aldrig svart. c används bara när grannen saknar färg."""
+    innanför (grannen × 0,42, blandad 40 % mot #33192a). Aldrig svart. c används bara när grannen saknar färg."""
     K = (0x2a, 0x1c, 0x1e)
     src = im.copy(); w, hh = im.size; a = src.load(); out = im.load()
     nb = [(1, 0), (-1, 0), (0, 1), (0, -1)] + ([(1, 1), (-1, 1), (1, -1), (-1, -1)] if diagonal else [])
-    for y in range(hh):
-        for x in range(w):
+    bb = src.getchannel('A').getbbox()      # bara runt det som är ritat (snabbt även i stora lager)
+    if not bb:
+        return im
+    for y in range(max(0, bb[1] - 1), min(hh, bb[3] + 1)):
+        for x in range(max(0, bb[0] - 1), min(w, bb[2] + 1)):
             if a[x, y][3] != 0:
                 continue
             for dx, dy in nb:
                 xx, yy = x + dx, y + dy
                 if 0 <= xx < w and 0 <= yy < hh and a[xx, yy][3] != 0:
                     r, g, b, al = a[xx, yy]
-                    out[x, y] = selout((r, g, b))
+                    # solsidan (föremålet ligger nedanför eller till höger): ljusare, mättad kontur
+                    out[x, y] = selout((r, g, b), (dx, dy) in ((0, 1), (1, 0)) and not (0 <= x - dx < w and 0 <= y - dy < hh and a[x - dx, y - dy][3]))
                     break
     return im
 
 
-def selout(c):
-    """Sel-out-tonen för färgen c: c × 0,42 blandad 40 % mot #2a1c1e."""
-    K = (0x2a, 0x1c, 0x1e)
-    return tuple(int(round(v * 0.42 * 0.6 + k * 0.4)) for v, k in zip(c[:3], K)) + (255,)
+def selout(c, sol=False):
+    """Konturtonen för färgen c: mörk plommon i skuggan, en varmare och ljusare ton på solsidan (omritningen 23 dec 2026)."""
+    K = (0x33, 0x19, 0x2a)
+    f, m = (0.60, 0.80) if sol else (0.42, 0.62)
+    return tuple(int(round(v * f * m + k * (1 - m))) for v, k in zip(c[:3], K)) + (255,)
 
 
 def strip(frames):
@@ -135,15 +140,15 @@ def selout_pass(im):
             p = src[x, y]
             if p[3] == 0 or p[:3] not in inks:
                 continue
-            edge = False; inner = None
-            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            edge = False; inner = None; sol = False
+            for dx, dy in ((0, 1), (1, 0), (-1, 0), (0, -1)):
                 xx, yy = x + dx, y + dy
                 if not (0 <= xx < w and 0 <= yy < hh) or src[xx, yy][3] == 0:
                     edge = True
                 elif src[xx, yy][3] >= 128 and src[xx, yy][:3] not in inks and inner is None:
-                    inner = src[xx, yy]
+                    inner = src[xx, yy]; sol = (dx, dy) in ((0, 1), (1, 0))
             if edge and inner is not None:
-                out[x, y] = selout(inner)[:3] + (p[3],)
+                out[x, y] = selout(inner, sol)[:3] + (p[3],)
     return im
 
 

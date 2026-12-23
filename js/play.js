@@ -116,7 +116,7 @@ export function makePlay(G, spec) {
   function drawEdit(c, Lo) {
     const W = Lo.W, yb = Lo.barY;
     // rutnätet: tunna linjer, så att det syns var en bit hamnar
-    c.globalAlpha = 0.18; c.fillStyle = '#fff8ec';
+    c.globalAlpha = 0.18; c.fillStyle = '#fff9ec';
     for (let x = 0; x <= EW; x++) c.fillRect(Lo.bx + x * TS, Lo.by, 1, Lo.BH);
     for (let y = 0; y <= EH; y++) c.fillRect(Lo.bx, Lo.by + y * TS, Lo.BW, 1);
     c.globalAlpha = 1;
@@ -173,15 +173,15 @@ export function makePlay(G, spec) {
   // ---------- rita ----------
   // markskugga (Drömgården-stilen): platt pixelellips i varm skugga, ritas före det som står på marken
   function skugga(c, cx, cy, rx, ry) {
-    c.fillStyle = 'rgba(30,26,20,0.26)';
+    c.fillStyle = 'rgba(58,28,56,0.26)';
     for (let dy = -ry; dy <= ry; dy++) { const hw = Math.round(rx * Math.sqrt(Math.max(0, 1 - (dy * dy) / ((ry + 0.5) * (ry + 0.5))))); c.fillRect(Math.round(cx - hw), Math.round(cy + dy), hw * 2, 1); }
   }
   function drawBg(c, Lo) {
     const W = Lo.W, H = Lo.H;
     const sky = spr('sky');
     // himlen i naturlig storlek (aldrig sträckt), nederkanten mot taket; ovanför fylls med översta tonen
-    if (sky) { const sy = Lo.roofY - sky.h; if (sy > 0) { c.fillStyle = '#86bcd8'; c.fillRect(0, 0, W, sy); } for (let x = 0; x < W; x += sky.w) draw(c, 'sky', x, sy); }
-    else { const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#364e68'); g.addColorStop(1, '#8cb0c0'); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+    if (sky) { const sy = Lo.roofY - sky.h; if (sy > 0) { c.fillStyle = '#6fb6e4'; c.fillRect(0, 0, W, sy); } for (let x = 0; x < W; x += sky.w) draw(c, 'sky', x, sy); }
+    else { const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#354a78'); g.addColorStop(1, '#84b6cc'); c.fillStyle = g; c.fillRect(0, 0, W, H); }
     const far = spr('city_far'), near = spr('city_near');
     if (far) for (let x = -((time * 2) % far.w); x < W; x += far.w) draw(c, 'city_far', x, Lo.roofY - far.h - 40);
     if (near) for (let x = -((time * 4) % near.w) - 30; x < W; x += near.w) draw(c, 'city_near', x, Lo.roofY - near.h + 10);
@@ -190,10 +190,10 @@ export function makePlay(G, spec) {
     c.fillStyle = 'rgba(255,248,236,0.2)'; c.fillRect(0, Lo.by - 10, W, Lo.roofY - 120 - Lo.by + 10);
     // taket under krukorna
     const ry = Lo.roofY;
-    c.fillStyle = '#762a2a'; c.fillRect(0, ry, W, H - ry);
-    for (let x = Lo.bx - TS * 3; x < W + TS; x += TS) { const tx = Math.floor((x - Lo.bx) / TS); draw(c, (tx & 3) === 1 ? 'roof_b' : 'roof_a', x, ry) || (c.fillStyle = (tx & 1) ? '#c8503e' : '#a03a32', c.fillRect(x, ry, TS, TS)); }
+    c.fillStyle = '#802a40'; c.fillRect(0, ry, W, H - ry);
+    for (let x = Lo.bx - TS * 3; x < W + TS; x += TS) { const tx = Math.floor((x - Lo.bx) / TS); draw(c, (tx & 3) === 1 ? 'roof_b' : 'roof_a', x, ry) || (c.fillStyle = (tx & 1) ? '#d9574a' : '#b03c44', c.fillRect(x, ry, TS, TS)); }
     for (let y = ry + TS; y < H; y += TS) for (let x = Lo.bx - TS * 3; x < W + TS; x += TS) draw(c, 'roof_a', x, y);
-    c.fillStyle = 'rgba(30,26,20,0.12)'; c.fillRect(0, ry + TS, W, H - ry - TS);
+    c.fillStyle = 'rgba(58,28,56,0.12)'; c.fillRect(0, ry + TS, W, H - ry - TS);
   }
 
   function drawPiece(c, p, i, x, y) {
@@ -205,11 +205,11 @@ export function makePlay(G, spec) {
     else if (p.t === 'hatch') ok = draw(c, 'hatch', x, y, Math.round((1 - v) * 3));
     else if (p.t === 'spout') ok = draw(c, 'spout', x, y, Math.round(v * 3));
     else if (p.t === 'pump') ok = draw(c, 'pump', x, y, Math.round(v * 3));
-    else if (p.t === 'heater') { ok = draw(c, 'heater', x, y, Math.round(v * 3)); if (ok && v > 0.9) { c.fillStyle = (Math.floor(time * 10 + i) & 1) ? '#ffd880' : '#f6a848'; c.fillRect(x + 7, y + 11, 2, 1); c.globalAlpha = 0.5; c.fillStyle = '#d8d0c0'; const r = (time * 0.8 + i * 0.3) % 1; c.fillRect(x + 10 + Math.round(r * 2), y + 2 - Math.round(r * 6), 2, 2); c.globalAlpha = 1; } }
+    else if (p.t === 'heater') { ok = draw(c, 'heater', x, y, Math.round(v * 3)); if (ok && v > 0.9) { c.fillStyle = (Math.floor(time * 10 + i) & 1) ? '#ffdc82' : '#fca94a'; c.fillRect(x + 7, y + 11, 2, 1); c.globalAlpha = 0.5; c.fillStyle = '#e4dccb'; const r = (time * 0.8 + i * 0.3) % 1; c.fillRect(x + 10 + Math.round(r * 2), y + 2 - Math.round(r * 6), 2, 2); c.globalAlpha = 1; } }
     else if (p.t === 'kettle') {
       ok = draw(c, 'kettle', x, y, Math.round(v * 3));
       // en liten ångpuff över ventilen visar åt vilket håll ångan går
-      if (ok && (v < 0.05 || v > 0.95)) { const sd = v < 0.5 ? 1 : -1, r = (time * 0.9 + i * 0.37) % 1; c.globalAlpha = 0.85 - r * 0.6; c.fillStyle = '#fff8ec'; const px0 = x + (sd > 0 ? 14 : 0) + Math.round(sd * r * 6), py0 = y - 1 - Math.round(r * 7); c.fillRect(px0, py0, 3, 2); c.fillRect(px0 + 1, py0 - 1, 1, 1); c.globalAlpha = 1; }
+      if (ok && (v < 0.05 || v > 0.95)) { const sd = v < 0.5 ? 1 : -1, r = (time * 0.9 + i * 0.37) % 1; c.globalAlpha = 0.85 - r * 0.6; c.fillStyle = '#fff9ec'; const px0 = x + (sd > 0 ? 14 : 0) + Math.round(sd * r * 6), py0 = y - 1 - Math.round(r * 7); c.fillRect(px0, py0, 3, 2); c.fillRect(px0 + 1, py0 - 1, 1, 1); c.globalAlpha = 1; }
     }
     return ok;
   }
@@ -250,15 +250,15 @@ export function makePlay(G, spec) {
           const k = pk++, sd = Math.sign(p.out.x - p.x) || 1, on = vis[i] > 0.5, px0 = bx + p.x * TS;
           const vx = px0 + (sd > 0 ? TS + 1 : -4) + sd * k * 4, y0 = by + p.y * TS + 9;
           const yt = by + p.out.y * TS - 3 - k * 4, xo = bx + p.out.x * TS + 6, oy = by + p.out.y * TS;
-          const pipe = (x, y, w, h) => { c.fillStyle = '#52301e'; c.fillRect(x - 1, y - 1, w + 2, h + 2); c.fillStyle = on ? '#d87a40' : '#a4542e'; c.fillRect(x, y, w, h); c.fillStyle = on ? '#f0a868' : '#c86a38'; if (w > h) c.fillRect(x, y, w, 1); else c.fillRect(x, y, 1, h); };
+          const pipe = (x, y, w, h) => { c.fillStyle = '#552a26'; c.fillRect(x - 1, y - 1, w + 2, h + 2); c.fillStyle = on ? '#e57f3e' : '#b55232'; c.fillRect(x, y, w, h); c.fillStyle = on ? '#fab469' : '#c86a38'; if (w > h) c.fillRect(x, y, w, 1); else c.fillRect(x, y, 1, h); };
           const pe = sd > 0 ? px0 + 13 : px0;
           pipe(Math.min(pe, vx), y0, Math.abs(vx - pe) + 3, 3);
           pipe(vx, yt, 3, y0 - yt + 3);
           pipe(Math.min(vx, xo), yt, Math.abs(xo - vx) + 3, 3);
           pipe(xo, yt, 3, oy - yt + 2);
           // vattnet syns i röret medan pumpen arbetar
-          if (on && phase === 'rain') { c.fillStyle = '#6cc4e4'; const f = Math.floor(time * 20) % 6; for (let yy = y0 - f; yy > yt + 1; yy -= 6) c.fillRect(vx + 1, yy, 1, 2); }
-          if (np > 1) { const col = ['#f6d050', '#6cc4e4', '#9ad060'][k % 3]; parMark.push([px0 + 6, by + p.y * TS - 3, col], [xo - 1, oy + 9, col]); }
+          if (on && phase === 'rain') { c.fillStyle = '#5ccdee'; const f = Math.floor(time * 20) % 6; for (let yy = y0 - f; yy > yt + 1; yy -= 6) c.fillRect(vx + 1, yy, 1, 2); }
+          if (np > 1) { const col = ['#fdd24a', '#5ccdee', '#9ad060'][k % 3]; parMark.push([px0 + 6, by + p.y * TS - 3, col], [xo - 1, oy + 9, col]); }
         }); }
       // isblocken smälter i takt med kaminen bredvid (Frostkvarteret, rapporten s5)
       const meltOf = (f) => { let m = 0; P.pieces.forEach((p, i) => { if (p.t === 'heater' && p.y === f.y && Math.abs(p.x - f.x) === 1) m = Math.max(m, vis[i]); }); return m; };
@@ -274,13 +274,13 @@ export function makePlay(G, spec) {
         if (!drawPiece(c, p, i, x, y)) fallbackTile(c, p.t, states[i], x, y);
         if (locked.has(i)) {
           // tipset har ställt biten rätt: guldram och ett litet lås i hörnet (rapporten m7: förut en prick på 2×2)
-          c.fillStyle = '#f6d050'; c.fillRect(x - 1, y - 1, 18, 1); c.fillRect(x - 1, y + 16, 18, 1); c.fillRect(x - 1, y, 1, 16); c.fillRect(x + 16, y, 1, 16);
+          c.fillStyle = '#fdd24a'; c.fillRect(x - 1, y - 1, 18, 1); c.fillRect(x - 1, y + 16, 18, 1); c.fillRect(x - 1, y, 1, 16); c.fillRect(x + 16, y, 1, 16);
           c.fillStyle = C.ink; c.fillRect(x + 11, y + 10, 6, 6); c.fillRect(x + 12, y + 7, 4, 1); c.fillRect(x + 12, y + 8, 1, 2); c.fillRect(x + 15, y + 8, 1, 2);
-          c.fillStyle = '#f6d050'; c.fillRect(x + 12, y + 11, 4, 4); c.fillStyle = '#a87020'; c.fillRect(x + 13, y + 12, 2, 2);
+          c.fillStyle = '#fdd24a'; c.fillRect(x + 12, y + 11, 4, 4); c.fillStyle = '#b86a2c'; c.fillRect(x + 13, y + 12, 2, 2);
         }
         else if (phase === 'setup' && Math.floor(time * 1.5 + i * 0.7) % 3 === 0) draw(c, 'tap_mark', x + 10, y, Math.floor(time * 4));
       });
-      for (const [mx, my, col] of parMark) { c.fillStyle = '#2a1c1e'; c.fillRect(mx - 1, my - 1, 6, 6); c.fillStyle = col; c.fillRect(mx, my, 4, 4); c.fillStyle = '#fff8ec'; c.fillRect(mx, my, 1, 1); }
+      for (const [mx, my, col] of parMark) { c.fillStyle = '#33192a'; c.fillRect(mx - 1, my - 1, 6, 6); c.fillStyle = col; c.fillRect(mx, my, 4, 4); c.fillStyle = '#fff9ec'; c.fillRect(mx, my, 1, 1); }
       // krukorna och kannan
       const tg = sim ? sim.targets : [...P.pots.map((p) => ({ ...p, n: 0 })), ...(P.can ? [{ ...P.can, n: 0, can: true }] : [])];
       tg.forEach((g, k) => {
@@ -294,20 +294,20 @@ export function makePlay(G, spec) {
           let fr = 0;
           if (full) { const el = time - (fullT[k] ?? -9); fr = el < 0.3 ? 4 + Math.min(2, Math.floor(el * 10)) : 7 + Math.floor(time * 5 + k) % 4; }
           else if (g.n > 0) fr = 1 + Math.min(2, Math.floor(f * 3));
-          if (!draw(c, nm, x, y - TS, fr)) { c.fillStyle = '#c8503e'; c.fillRect(x + 1, y + 4, 14, 12); c.fillStyle = full ? C.sun : g.n ? C.green : '#a46a3a'; c.fillRect(x + 5, y - 8, 6, 12); }
+          if (!draw(c, nm, x, y - TS, fr)) { c.fillStyle = '#d9574a'; c.fillRect(x + 1, y + 4, 14, 12); c.fillStyle = full ? C.sun : g.n ? C.green : '#b3743f'; c.fillRect(x + 5, y - 8, 6, 12); }
         }
-        if ((phase === 'fail' || phase === 'failed') && !full && !g.can && Math.floor(time * 4) % 2) { c.fillStyle = '#e8604c'; c.fillRect(x - 2, y - TS - 2, 20, 1); c.fillRect(x - 2, y + TS + 1, 20, 1); c.fillRect(x - 2, y - TS - 2, 1, TS * 2 + 4); c.fillRect(x + 17, y - TS - 2, 1, TS * 2 + 4); }
+        if ((phase === 'fail' || phase === 'failed') && !full && !g.can && Math.floor(time * 4) % 2) { c.fillStyle = '#f0604e'; c.fillRect(x - 2, y - TS - 2, 20, 1); c.fillRect(x - 2, y + TS + 1, 20, 1); c.fillRect(x - 2, y - TS - 2, 1, TS * 2 + 4); c.fillRect(x + 17, y - TS - 2, 1, TS * 2 + 4); }
         // vatten kvar att ge
         // räknaren på en ljus platta (rapporten 19 dec, u1: syntes knappt mot taket)
         const s = full ? '✓' : `${g.n}/${g.need}`, pw = tw(s, 'small') + 6;
         box(c, x + 8 - (pw >> 1), Lo.roofY + 3, pw, 11, full ? '#e8f4d0' : C.cream, C.ink);
-        text(c, s, x + 8, Lo.roofY + 5, { font: 'small', align: 'center', color: full ? '#386c2e' : C.ink });
+        text(c, s, x + 8, Lo.roofY + 5, { font: 'small', align: 'center', color: full ? '#24633f' : C.ink });
       });
       // molnet
       if (P.cloud) {
         const x0 = bx + P.cloud.x0 * TS - 8, x1 = bx + P.cloud.x1 * TS + 8, cy = by - 6 + Math.round(Math.sin(time * 1.5) * 1), fr = Math.floor(time * 2) % 2;
         if (spr('cloud_m')) { draw(c, 'cloud_l', x0, cy, fr); for (let x = x0 + 16; x < x1; x += 16) draw(c, 'cloud_m', x, cy, fr); draw(c, 'cloud_r', x1, cy, fr); }
-        else { c.fillStyle = '#a8d4e0'; c.fillRect(x0, cy + 4, x1 - x0 + 16, 12); }
+        else { c.fillStyle = '#a9dce6'; c.fillRect(x0, cy + 4, x1 - x0 + 16, 12); }
         // ansiktet: väntar, regnar, glatt när taket är räddat, ledset bara när skuren misslyckats (rapporten a1:
         // läget won fick förut det ledsna ansiktet bakom rutan «Taket räddat!»)
         const face = phase === 'setup' ? 0 : phase === 'rain' ? 1 : phase === 'bloom' || phase === 'won' ? 2 : 3;
@@ -319,32 +319,32 @@ export function makePlay(G, spec) {
         if (el > 0.8) loose = null;
         else {
           c.globalAlpha = Math.max(0, 1 - el / 0.8);
-          for (const d of loose) { d.vy += 420 * dt; d.y += d.vy * dt; const x = Math.round(d.x), y = Math.round(d.y); c.fillStyle = '#2a70b0'; c.fillRect(x, y - 3, 2, 6); c.fillRect(x - 1, y, 4, 2); c.fillStyle = '#6cc4e4'; c.fillRect(x, y - 2, 2, 3); }
+          for (const d of loose) { d.vy += 420 * dt; d.y += d.vy * dt; const x = Math.round(d.x), y = Math.round(d.y); c.fillStyle = '#2c6cc0'; c.fillRect(x, y - 3, 2, 6); c.fillRect(x - 1, y, 4, 2); c.fillStyle = '#5ccdee'; c.fillRect(x, y - 2, 2, 3); }
           c.globalAlpha = 1;
         }
       } else if (sim && phase !== 'bloom' && phase !== 'won') {
         // varje droppe ritas som en klump på 4×4 med ett kort blekt spår, så att vattnet syns som en ström
         // (simuleringen räknar i celler på 2×2; bara utseendet är större)
-        c.globalAlpha = 0.4; c.fillStyle = '#6cc4e4';
+        c.globalAlpha = 0.4; c.fillStyle = '#5ccdee';
         for (const d of sim.drops) for (const [hx, hy] of d._h || []) c.fillRect(hx, hy, 2, 2);
         c.globalAlpha = 1;
         for (const d of sim.drops) {
           const x = bx + d.x * CELL, y = by + d.y * CELL;
           if (d.steam) {   // ånga: en vit puff som växer och bleknar medan den stiger
-            const r = Math.min(1, d.rise / 16); c.globalAlpha = 0.9 - r * 0.35; c.fillStyle = '#fff8ec';
+            const r = Math.min(1, d.rise / 16); c.globalAlpha = 0.9 - r * 0.35; c.fillStyle = '#fff9ec';
             const w = 3 + Math.round(r * 3); c.fillRect(x - (w >> 1), y - 1, w, 3); c.fillRect(x - (w >> 1) + 1, y - 2, w - 2, 5);
-            c.fillStyle = '#dcecf0'; c.fillRect(x - (w >> 1), y + 1, w, 1); c.globalAlpha = 1; d._h = null; continue;
+            c.fillStyle = '#e2f2f2'; c.fillRect(x - (w >> 1), y + 1, w, 1); c.globalAlpha = 1; d._h = null; continue;
           }
           const h = d._h || (d._h = []);
           if (!h.length || h[h.length - 1][0] !== x || h[h.length - 1][1] !== y) { h.push([x, y]); if (h.length > 4) h.shift(); }
           if (d.vy > 1) {   // faller: avlång droppe
-            c.fillStyle = '#2a70b0'; c.fillRect(x, y - 3, 2, 6); c.fillRect(x - 1, y, 4, 2);
-            c.fillStyle = '#6cc4e4'; c.fillRect(x, y - 2, 2, 3);
-            c.fillStyle = '#e4f8fc'; c.fillRect(x, y - 2, 1, 1);
+            c.fillStyle = '#2c6cc0'; c.fillRect(x, y - 3, 2, 6); c.fillRect(x - 1, y, 4, 2);
+            c.fillStyle = '#5ccdee'; c.fillRect(x, y - 2, 2, 3);
+            c.fillStyle = '#eafcf8'; c.fillRect(x, y - 2, 1, 1);
           } else {          // rinner: rund klump
-            c.fillStyle = '#2a70b0'; c.fillRect(x - 1, y - 1, 4, 3); c.fillRect(x, y - 2, 2, 5);
-            c.fillStyle = '#3e9ad0'; c.fillRect(x - 1, y - 1, 4, 2); c.fillRect(x, y - 2, 2, 3);
-            c.fillStyle = '#e4f8fc'; c.fillRect(x, y - 1, 1, 1);
+            c.fillStyle = '#2c6cc0'; c.fillRect(x - 1, y - 1, 4, 3); c.fillRect(x, y - 2, 2, 5);
+            c.fillStyle = '#349cdf'; c.fillRect(x - 1, y - 1, 4, 2); c.fillRect(x, y - 2, 2, 3);
+            c.fillStyle = '#eafcf8'; c.fillRect(x, y - 1, 1, 1);
           }
         }
       }
@@ -360,7 +360,7 @@ export function makePlay(G, spec) {
       const wm = phase === 'bloom' ? 'cheer' : phase === 'rain' ? 'umbrella' : sad ? 'turn' : 'idle';
       skugga(c, wx, wy - 1, 6, 2);
       drawFoot(c, 'wren', wx, wy, animFrame('wren', wm, time));
-      if (sad) { const sy = wy - 34 + Math.round((time - phaseT) * 6) % 4; c.fillStyle = C.ink; c.fillRect(wx + 7, sy, 3, 4); c.fillRect(wx + 8, sy - 1, 1, 1); c.fillStyle = '#6cc4e4'; c.fillRect(wx + 8, sy + 1, 1, 2); }
+      if (sad) { const sy = wy - 34 + Math.round((time - phaseT) * 6) % 4; c.fillStyle = C.ink; c.fillRect(wx + 7, sy, 3, 4); c.fillRect(wx + 8, sy - 1, 1, 1); c.fillStyle = '#5ccdee'; c.fillRect(wx + 8, sy + 1, 1, 2); }
       // regnet över allt
       // (före skuren bara ett tunt duggregn, så att det syns att knappen släpper det riktiga regnet)
       const rn = spr('rain_fx');
@@ -369,7 +369,7 @@ export function makePlay(G, spec) {
       if (phase === 'bloom') {
         const el = time - phaseT;
         const rb = spr('rainbow'); if (rb) { c.globalAlpha = Math.min(1, el * 2); draw(c, 'rainbow', W / 2 - rb.w / 2, by + 10); c.globalAlpha = 1; }
-        for (const p of petals) { p.y += p.vy * dt; p.x += (p.vx + Math.sin(time * 2 + p.ph) * 12) * dt; draw(c, p.s, p.x, p.y, Math.floor(time * 6 + p.ph)) || (c.fillStyle = p.s === 'petal_p' ? '#ffb8cc' : C.sun, c.fillRect(p.x, p.y, 2, 2)); }
+        for (const p of petals) { p.y += p.vy * dt; p.x += (p.vx + Math.sin(time * 2 + p.ph) * 12) * dt; draw(c, p.s, p.x, p.y, Math.floor(time * 6 + p.ph)) || (c.fillStyle = p.s === 'petal_p' ? '#ffbcd0' : C.sun, c.fillRect(p.x, p.y, 2, 2)); }
         if (el > 1.8 && result) {
           // guiden räknas klar när skuren är slut, även om spelaren inte tryckte på bubblan (m1: intro_klar räknades för lågt)
           if (tut?.at === 'pots') { tutQ.length = 0; nextTut(); }
@@ -387,7 +387,7 @@ export function makePlay(G, spec) {
       else roundButton(c, 4, y0, 'pause', () => G.menus.show('pause'), { sound: 'open' });
       const title = egen ? (edit ? t('Bygg ett tak') : egen.mine ? t('Ditt tak') : t('En väns tak')) : vecka ? t('Veckans storm') : daily ? t('Dagens skur') : t(kv.name), sub0 = kv?.gard ? t('Bakgården') + ' · ' : '', sub = egen ? (edit ? t('Tryck på en ruta') : egen.kod || '') : vecka ? `#${spec.vecka + 1}` : daily ? `#${spec.daily + 1}` : sub0 + t('Tak {0}', spec.index + 1);
       const wT = Math.max(tw(title, 'med'), tw(sub, 'small')) + 18;
-      nine(c, 'panel_wood', (W - wT) >> 1, y0, wT, 24, (cc, X, Y, W2, H2) => { cc.fillStyle = '#d87a40'; cc.fillRect(X, Y, W2, H2); });
+      nine(c, 'panel_wood', (W - wT) >> 1, y0, wT, 24, (cc, X, Y, W2, H2) => { cc.fillStyle = '#e57f3e'; cc.fillRect(X, Y, W2, H2); });
       text(c, title, W / 2, y0 + 4, { align: 'center', color: C.paper, shadow: C.warm });
       text(c, sub, W / 2, y0 + 15, { font: 'small', align: 'center', color: C.cream2 });
       // med 0 tips visar knappen «+» och öppnar «Tipsen är slut» (rapporten p4)
@@ -399,7 +399,7 @@ export function makePlay(G, spec) {
       const potsFull = tg.filter((g) => !g.can && g.n >= g.need).length, pots = tg.filter((g) => !g.can).length;
       const left = sim ? P.n - sim.emitted : P.n;
       const dS = t('Droppar {0}', left), vS = t('Vattnat {0}/{1}', potsFull, pots);
-      c.fillStyle = 'rgba(42,28,30,0.55)'; c.fillRect(5, yb - 1, tw(dS, 'small') + 21, 13); c.fillRect(W - 11 - tw(vS, 'small'), yb - 1, tw(vS, 'small') + 6, 13);
+      c.fillStyle = 'rgba(51,25,42,0.55)'; c.fillRect(5, yb - 1, tw(dS, 'small') + 21, 13); c.fillRect(W - 11 - tw(vS, 'small'), yb - 1, tw(vS, 'small') + 6, 13);
       icon(c, 's_drop', 8, yb + 1); text(c, dS, 21, yb + 3, { font: 'small', color: C.paper, outline: C.ink });
       text(c, vS, W - 8, yb + 3, { font: 'small', align: 'right', color: C.paper, outline: C.ink });
       const st = sim ? sim.result().stars : 0;
@@ -467,13 +467,13 @@ export function makePlay(G, spec) {
 const ARROW = ['..#####..', '..#ooo#..', '..#ooo#..', '..#ooo#..', '###ooo###', '#ooooooo#', '.#ooooo#.', '..#ooo#..', '...#o#...', '....#....'];
 function drawArrow(c, x, y) {
   const x0 = Math.round(x) - 9, y0 = Math.round(y) - ARROW.length * 2;   // varje punkt 2×2
-  ARROW.forEach((row, j) => { for (let i = 0; i < row.length; i++) { const ch = row[i]; if (ch === '.') continue; c.fillStyle = ch === '#' ? C.ink : j < 5 ? C.sun : '#d8a030'; c.fillRect(x0 + i * 2, y0 + j * 2, 2, 2); } });
+  ARROW.forEach((row, j) => { for (let i = 0; i < row.length; i++) { const ch = row[i]; if (ch === '.') continue; c.fillStyle = ch === '#' ? C.ink : j < 5 ? C.sun : '#e89f34'; c.fillRect(x0 + i * 2, y0 + j * 2, 2, 2); } });
 }
 
 const FB = new Map();
 // reserv när grafiken inte finns (prov utan bilder): rutans celler i enkla färger
 function fallbackTile(c, t, s, x, y) {
-  const col = { '#': '#a03a32', '^': '#c8503e', '=': '#8a8278', '\\': '#c8503e', '/': '#c8503e', G: '#a4542e', g: '#a4542e', gutter: '#d87a40', leafL: '#67a63e', leafR: '#67a63e', hatch: '#a46a3a', spout: '#56a088', pump: '#d87a40', o: '#d87a40', heater: '#645e58', i: '#a8e4f0', kettle: '#d87a40' }[t] || '#888';
+  const col = { '#': '#b03c44', '^': '#d9574a', '=': '#948894', '\\': '#d9574a', '/': '#d9574a', G: '#b55232', g: '#b55232', gutter: '#e57f3e', leafL: '#54a544', leafR: '#54a544', hatch: '#b3743f', spout: '#4aae94', pump: '#e57f3e', o: '#e57f3e', heater: '#6b6078', i: '#a4eef2', kettle: '#e57f3e' }[t] || '#888';
   // samma geometri som simuleringen: rita fasta celler
   const k = t + s;
   let tmp = FB.get(k);

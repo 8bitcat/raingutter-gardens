@@ -8,86 +8,107 @@ from lib import *
 
 # väggfärger (ljus, mellan, mörk, skugga) – Drömgården-stilen: dagsljus, varma ramper utan skymning
 WALLS = {
-    'brick': ['t2', 't3', 't4', 't5'],
-    'cream': ['#fff4dc', '#f0e4cc', '#d8c8ac', '#b4a084'],
-    'blue': ['n3', 'n4', 'n5', 'n6'],
-    'green': ['v2', 'v3', 'v4', mix('v4', 'ink', 0.3)],
-    'ochre': ['y3', 'y4', 'y5', 'y6'],
-    'rose': ['r2', 'r3', 'r4', 'r5'],
-    'stone': ['s1', 's2', 's3', 's4'],
-    'wood': ['e2', 'e3', 'e4', 'e5'],
+    'brick': ['#f8a070', '#e5744f', '#c04f47', '#8c3446'],
+    'cream': ['#fffbea', '#fbecca', '#e8cfa4', '#c39a78'],
+    'blue': ['#c8ecf2', '#98d0e4', '#6aa8d0', '#4a7eb4'],
+    'green': ['#c0eec4', '#92d6ae', '#5fb39c', '#3f8586'],
+    'ochre': ['#ffe48a', '#fbc85a', '#e39c40', '#b06a34'],
+    'rose': ['#ffc8b4', '#fa9f8c', '#dd6f70', '#a84a62'],
+    'stone': ['#f0e6d6', '#d3c6b8', '#a99ba0', '#7d6f86'],
+    'wood': ['#eebb7c', '#cf9052', '#a56640', '#744036'],
 }
 ROOFS = {
-    'tile': ['t2', 't3', 't4', 't5', 't6'],
-    'slate': ['n3', 'n4', 'n5', 'n6', 'n7'],
+    'tile': ['t1', 't2', 't3', 't4', 't5'],
+    'slate': ['#a8d8ec', '#74aed6', '#5088bc', '#3b669c', '#32477a'],
     'copper': ['v1', 'v2', 'v3', 'v4', mix('v4', 'ink', 0.4)],
-    'dark': ['t3', 't4', 't5', 't6', 'inkwarm'],
-    'moss': ['g2', 'g3', 'g4', 'g5', 'g6'],
+    'dark': ['t2', 't3', 't4', 't5', 't6'],
+    'sno': ['#ffffff', '#f6fbfd', '#dfeef8', '#b9d6ec', '#86acd4'],
+    'moss': ['#c6e868', '#94cc50', '#5fa64a', '#3f8248', '#2b5e40'],
 }
 WIN_LIT = ['o1', 'o2', 'o3', mix('o3', 'cu3', 0.4)]
 
 
-def window(im, x, y, w, hh, lit, detail=1, frame='e4', glow=None, sill=True):
-    """Ett fönster: tänt (varmt) eller mörkt (speglar himlen)."""
+def window(im, x, y, w, hh, lit, detail=1, frame='e4', glow=None, sill=True, shut=None, box=None):
+    """Ett fönster: gräddvit karm, mörkt klart glas med himmelsreflex eller varmt lampljus. shut = luckfärg, box = blomlåda."""
     if detail == 0:
         for j in range(hh):
             for i in range(w):
-                px(im, x + i, y + j, ('o2' if j == 0 else 'o3') if lit else ('w2' if (i + j) % 4 else 'w1'))
+                px(im, x + i, y + j, ('o1' if j == 0 else 'o2') if lit else ('n5' if j == 0 else 'n6'))
         return
-    if lit:
-        for j in range(hh):
-            for i in range(w):
-                t = (i + j) / max(1.0, (w + hh - 2))
-                px(im, x + i, y + j, WIN_LIT[min(2, int(t * 2.6))])
-        px(im, x, y, 'o1')
-    else:
-        for j in range(hh):
-            for i in range(w):
-                px(im, x + i, y + j, 'w1' if (i + j) in (1, 2) else ('w3' if i + j >= w + hh - 3 else 'w2'))
-        px(im, x, y, 'n1')
-    if detail >= 2 and w >= 4 and hh >= 4:
-        mc = 'n1'
-        vl(im, x + w // 2, y, y + hh - 1, mc)
-        hl(im, x, x + w - 1, y + hh // 2 - 1, mc)
-    # karm runt och fönsterbräda
-    for i in range(-1, w + 1):
-        px(im, x + i, y - 1, frame)
     for j in range(hh):
-        px(im, x - 1, y + j, frame); px(im, x + w, y + j, frame)
-    hl(im, x - 1, x + w, y + hh, ('n1' if detail else frame) if sill else frame)
-    if glow and lit:
+        for i in range(w):
+            if lit:
+                c = 'o1' if j < hh / 3.0 else ('o2' if j < hh * 0.75 else 'o3')
+            else:
+                c = 'n4' if j == 0 else ('n5' if j < hh - 1 else 'n6')
+                if i + j == 1:
+                    c = 'w2'
+            px(im, x + i, y + j, c)
+    if detail >= 2 and w >= 4 and hh >= 4:
+        vl(im, x + w // 2, y, y + hh - 1, 'n1' if not lit else 'o1')
+    # karmen: ljus överkant och vänster, skuggad höger
+    hl(im, x - 1, x + w, y - 1, 'n1')
+    for j in range(hh):
+        px(im, x - 1, y + j, 'n1'); px(im, x + w, y + j, 's1')
+    hl(im, x - 1, x + w, y + hh, 's1' if sill else 'n1')
+    if sill and detail >= 2:
+        hl(im, x - 1, x + w, y + hh + 1, 's3')
+    if shut:
+        for j in range(-1, hh + 1):
+            px(im, x - 2, y + j, shut[0] if j % 2 else shut[1]); px(im, x + w + 1, y + j, shut[1] if j % 2 else shut[2])
+    if box:
+        hl(im, x - 1, x + w, y + hh + 1, 'e4'); hl(im, x - 1, x + w, y + hh, 'g4')
         for i in range(-1, w + 1):
-            tint(im, x + i, y + hh + 1, 'o3', 0.35)
-            tint(im, x + i, y + hh + 2, 'o3', 0.18)
+            if (i + x) % 2 == 0:
+                px(im, x + i, y + hh, box); px(im, x + i, y + hh - 1, 'g3')
 
 
 def wall(im, x, y0, w, hh, pal, tex, rnd):
+    """Slät fasad med solkant till vänster, skuggsida till höger och takfotens skugga överst. Lite murverk, inget brus."""
     W = WALLS[pal] if isinstance(pal, str) else pal
+    side = 2 if w >= 12 else 1
     for j in range(hh):
         for i in range(w):
-            t = j / max(1.0, hh - 1)
             k = 1
             if i == 0:
                 k = 0
-            elif i >= w - 2:
+            elif i >= w - side:
                 k = 2
-            if t > 0.75 and (bay(x + i, y0 + j) < (t - 0.75) * 3):
-                k = min(3, k + 1)
             c = W[k]
-            if tex == 'brick' and k < 3:
-                if j % 3 == 2 or ((i + (j // 3) * 3) % 6 == 0):
-                    c = W[min(3, k + 1)]
-            elif tex == 'wood':
-                if i % 3 == 2:
-                    c = W[min(3, k + 1)]
-            elif tex == 'plaster':
-                if rnd.random() < 0.05:
-                    c = W[min(3, k + 1)]
+            if k == 1:
+                if tex == 'brick' and j % 3 == 1 and ((i + (j // 3) * 5 + x) % 11) in (0, 1, 2):
+                    c = mix(W[1], W[2], 0.55)
+                elif tex == 'wood' and i % 4 == 3:
+                    c = mix(W[1], W[2], 0.6)
+                elif tex == 'plaster' and (i * 7 + j * 13 + x) % 61 == 0:
+                    c = W[0]
             px(im, x + i, y0 + j, c)
+    for i in range(w):                      # skuggan under takfoten och sockeln nere
+        px(im, x + i, y0 + 1, W[3] if i < w - side else mix(W[3], 'ink', 0.25))
+        if hh > 9:
+            px(im, x + i, y0 + 2, W[2])
+            px(im, x + i, y0 + hh - 1, W[2] if i < w - side else W[3])
+
+
+def tegelrad(R, x, a, b, r, rad, u, steg=4):
+    """Takpannornas färg: r = rad i pannan (0 nederkant, 1 mitten, 2 överkant), välvda pannor med solsida till vänster."""
+    f = (x + (rad % 2) * (steg // 2)) % steg
+    if r == 0:
+        return R[3] if f != steg - 1 else R[4]
+    if f == steg - 1:
+        return R[3]
+    k = 1 if f == 0 else 2
+    if u < 0.35:
+        k -= 1
+    elif u > 0.85:
+        k += 1
+    if r == 2 and k > 0 and u < 0.6:
+        k = max(0, k - 1) if f == 0 else k
+    return R[max(0, min(4, k))]
 
 
 def roof_hip(im, x0, x1, yb, rh, pal, inset=None, ridge_hi=True, sheen=True):
-    """Valmat/sadeltak sett från takfoten: trapets från (x0..x1, yb) upp till nocken yb-rh+1."""
+    """Valmat tak sett från takfoten: trapets från (x0..x1, yb) upp till nocken yb-rh+1, med rader av välvda pannor."""
     R = ROOFS[pal] if isinstance(pal, str) else pal
     inset = rh * 0.7 if inset is None else inset
     pts = []
@@ -95,90 +116,125 @@ def roof_hip(im, x0, x1, yb, rh, pal, inset=None, ridge_hi=True, sheen=True):
         y = yb - j
         f = j / max(1.0, rh - 1)
         a = int(round(x0 + inset * f)); b = int(round(x1 - inset * f))
-        r = j % 3
         for x in range(a, b + 1):
             u = (x - a) / max(1.0, b - a)
-            if r == 0:
-                c = R[3]
-            elif r == 1:
-                c = R[2] if u > 0.45 else R[1]
-            else:
-                c = R[1] if u > 0.6 else R[0]
-            if r != 0 and (x + (j // 3) * 2) % 5 == 0:
-                c = R[3] if r == 1 else R[2]
-            if x == a and inset > 0:
-                c = R[0]
-            if x == b and inset > 0:
-                c = R[3]
+            c = tegelrad(R, x, a, b, j % 3, j // 3, u)
+            if x <= a + 1 and inset > 0:
+                c = R[0] if x == a else R[1]
+            if x >= b - 1 and inset > 0:
+                c = R[3] if x == b - 1 else R[4]
             px(im, x, y, c)
         pts.append((a, b, y))
     if ridge_hi:
         a, b, y = pts[-1]
-        hl(im, a, b, y, R[0])
-    if sheen:
-        # regnblankt: en diagonal ljus strimma
-        for j in range(rh):
-            y = yb - j
-            a, b, _ = pts[j]
-            sx = int(a + (b - a) * 0.28) - j // 2
-            for x in (sx, sx + 1):
-                if a < x < b:
-                    tint(im, x, y, 'n2', 0.4)
+        for x in range(a, b + 1):
+            px(im, x, y, R[0] if (x - a) % 4 != 3 else R[2])
     return pts
 
 
 def roof_gable(im, cx, yb, half, rh, pal, wallpal, tex, rnd, detail=1, attic=True):
-    """Gavel mot betraktaren: triangelvägg med taklister längs sidorna."""
+    """Gavel mot betraktaren: triangelvägg under ett tjockt tak med solig vänstersida och skuggad högersida."""
     R = ROOFS[pal] if isinstance(pal, str) else pal
     W = WALLS[wallpal] if isinstance(wallpal, str) else wallpal
     top = yb - rh + 1
+    tj = 4 if detail >= 2 else (3 if detail else 2)
     for j in range(rh):
         y = top + j
         f = (j + 1) / float(rh)
         hw = half * f
         a = int(round(cx - hw)); b = int(round(cx + hw))
         for x in range(a, b + 1):
-            px(im, x, y, W[1] if x < cx + 1 else W[2])
-        # taklisterna (takets kant) 2–3 px
-        for k in range(3 if detail else 2):
-            px(im, a + k, y, R[0] if k == 0 else R[1])
-            px(im, b - k, y, R[2] if k == 0 else R[3])
-        px(im, a - 1, y, R[3]); px(im, b + 1, y, R[4])
-    px(im, cx, top - 1, R[1])
-    if attic and rh >= 9:
-        ay = top + rh // 2
-        if detail >= 1:
-            ell(im, cx, ay, 1.6, 1.6, 'o2' if rnd.random() < 0.3 else 'w2')
-            px(im, int(cx) - 1, ay - 1, 'o1')
+            px(im, x, y, W[1] if x < b - tj - 1 else W[2])
+        for k in range(tj):
+            if a + k <= b:
+                px(im, a + k, y, R[0] if k == 0 else (R[1] if k < tj - 1 else R[2]))
+            if b - k >= a + k:
+                px(im, b - k, y, R[4] if k == 0 else (R[2] if (j % 3) else R[3]))
+        if a + tj < b - tj:
+            px(im, a + tj, y, W[3])          # takets slagskugga på gaveln
+    px(im, cx, top - 1, R[0]); px(im, cx + 1, top - 1, R[2])
+    if attic and rh >= 9 and detail >= 1:
+        ay = top + int(rh * 0.62)
+        lit = rnd.random() < 0.3
+        ell(im, cx, ay, 1.6, 1.6, 'n1')
+        px(im, int(cx), ay, 'o2' if lit else 'n5'); px(im, int(cx) + 1, ay, 'o3' if lit else 'n6')
 
 
 def chimney(im, x, ytop, w, hh, smoke=0, rnd=None, pal='brick'):
     W = WALLS[pal]
     for j in range(hh):
         for i in range(w):
-            c = W[0] if i == 0 else (W[2] if i == w - 1 else W[1])
-            if j % 3 == 2 and i not in (0,):
+            c = W[0] if i == 0 else (W[3] if i == w - 1 else (W[1] if i < w - 2 or w < 4 else W[2]))
+            if w >= 8 and 0 < i < w - 1 and (j % 4 == 3 or (i + (j // 4) * 3) % 6 == 0):
+                c = W[2] if i < w - 3 else W[3]
+            elif w < 8 and j % 4 == 3 and 0 < i < w - 1:
                 c = W[2]
             px(im, x + i, ytop + j, c)
-    hl(im, x - 1, x + w, ytop, 's1')
-    hl(im, x - 1, x + w, ytop + 1, 's3')
-    px(im, x + w, ytop + 1, 's4')
+    hl(im, x - 1, x + w, ytop, 's1'); px(im, x + w, ytop, 's2')
+    hl(im, x - 1, x + w, ytop + 1, 's3'); hl(im, x, x + w - 1, ytop + 2, W[3])
+    if w >= 4:
+        px(im, x + 1, ytop - 1, 't3'); px(im, x + 2, ytop - 1, 't5')
     if smoke:
-        puff(im, x + w / 2.0, ytop - 2, smoke, rnd or random.Random(x))
+        puff(im, x + w / 2.0, ytop - 3, smoke, rnd or random.Random(x))
+
+
+def trad(im, x, by, r, kind='rund', seed=0, hz=0.0, hzc='n2'):
+    """Ett träd mellan husen: rund krona i tre bollar, eller en smal cypress. (x, by) = fot."""
+    lay = layer(im)
+    G = ['g1', 'g2', 'g3', 'g4', 'g5', 'g6']
+    if kind == 'smal':
+        hh = int(r * 3.4)
+        for j in range(hh):
+            hw = r * 0.62 * math.sin(math.pi * min(1.0, (j + 1.2) / hh * 0.86 + 0.02)) ** 0.8
+            for xx in range(int(round(x - hw)), int(round(x + hw)) + 1):
+                u = (xx - x) / max(0.8, hw)
+                k = 2 if u < -0.35 else (3 if u < 0.35 else 4)
+                if (xx * 3 + j * 2 + seed) % 7 == 0:
+                    k = max(1, k - 1)
+                px(lay, xx, by - hh + j, G[k])
+        vl(lay, x, by - 2, by - 1, 'e5')
+    else:
+        th = max(2, int(r * 0.7))
+        for j in range(th):
+            px(lay, x, by - 1 - j, 'e3'); px(lay, x + 1, by - 1 - j, 'e5')
+        cy = by - th - r * 0.75
+        rnd = random.Random(seed * 31 + 5)
+        for (dx, dy, s) in ((0.55, 0.15, 0.68), (-0.55, 0.2, 0.68), (0.0, -0.3, 0.85)):
+            cx, yy0, q = x + 0.5 + dx * r, cy + dy * r, s * r
+            for yy in range(int(yy0 - q) - 1, int(yy0 + q) + 2):
+                for xx in range(int(cx - q) - 1, int(cx + q) + 2):
+                    nx, ny = (xx - cx) / q, (yy - yy0) / q
+                    if nx * nx + ny * ny > 1:
+                        continue
+                    v = nx * 0.55 + ny * 0.8
+                    k = 1 if v < -0.62 else (2 if v < -0.12 else (3 if v < 0.5 else 4))
+                    px(lay, xx, yy, G[k])
+        for _ in range(int(r * 1.6)):          # lövtofsar: små ljusa och mörka v-former
+            a = rnd.random() * math.tau; d = rnd.random() * r * 0.8
+            xx, yy = int(x + math.cos(a) * d), int(cy + math.sin(a) * d * 0.8)
+            if get(lay, xx, yy)[3]:
+                px(lay, xx, yy, 'g1' if math.sin(a) < -0.2 else 'g5'); px(lay, xx + 1, yy, 'g2' if math.sin(a) < -0.2 else 'g5')
+    outline(lay, 'inkgreen')
+    if hz:
+        haze(lay, hz, hzc, False)
+    im.alpha_composite(lay)
 
 
 def puff(im, x, y, n, rnd):
-    """Rök som stiger och driver åt höger (blandas in)."""
-    for k in range(n):
-        cx = x + k * 1.6 + math.sin(k * 0.9) * 1.2
-        cy = y - k * 2.6
-        r = 1.3 + k * 0.45
-        a = max(0.08, 0.42 - k * 0.05)
+    """Rök: tre–fyra runda puffar som växer uppåt åt höger, platta och lite genomskinliga."""
+    for k in range(max(2, n // 2 + 1)):
+        cx = x + k * 2.6 + (k % 2); cy = y - k * 3.4
+        r = 1.2 + k * 0.75
+        a = max(0.25, 0.8 - k * 0.14)
         for yy in range(int(cy - r) - 1, int(cy + r) + 2):
             for xx in range(int(cx - r) - 1, int(cx + r) + 2):
                 d = math.hypot(xx - cx, yy - cy) / r
-                if d < 1 and bay(xx, yy) < (1 - d * 0.7):
-                    tint(im, xx, yy, 'n1' if d < 0.6 else 'n2', a * 1.4)
+                if d < 1:
+                    c = 'n1' if (xx - cx) + (yy - cy) * 1.4 < r * 0.35 else 'n2'
+                    if get(im, xx, yy)[3]:
+                        tint(im, xx, yy, c, a)
+                    else:
+                        px(im, xx, yy, A(c, 255)) if k < 2 else None
 
 
 def gutter_line(im, x0, x1, y, rnd, glints=True, pipe_x=None, pipe_to=None, thick=2):
@@ -187,18 +243,17 @@ def gutter_line(im, x0, x1, y, rnd, glints=True, pipe_x=None, pipe_to=None, thic
         hl(im, x0, x1, y + 1, 'cu4')
     px(im, x0, y, 'cu3'); px(im, x1, y, 'cu4')
     if glints:
-        for x in range(x0 + 2, x1, 7):
+        for x in range(x0 + 2, x1, 9):
             px(im, x, y, 'cu1')
             if rnd.random() < 0.3:
-                px(im, x + 1, y, 'white')
+                px(im, x + 1, y, 'cu1')
     if pipe_x is not None and pipe_to is not None:
         for yy in range(y + thick, pipe_to + 1):
             px(im, pipe_x, yy, 'cu3')
             if thick >= 2:
                 px(im, pipe_x + 1, yy, 'cu5')
-            if (yy - y) % 9 == 4:
-                px(im, pipe_x - 1, yy, 'cu5')
-                px(im, pipe_x + (2 if thick >= 2 else 1), yy, 'cu5')
+            if (yy - y) % 11 == 6:
+                px(im, pipe_x, yy, 'cu1')
         px(im, pipe_x, pipe_to, 'cu2')
 
 
@@ -323,8 +378,11 @@ def haze(im, f, c='n5', keep_warm=True):
         return im
     p = im.load()
     cc = col(c)
-    for y in range(im.height):
-        for x in range(im.width):
+    bb = im.getchannel('A').getbbox()
+    if not bb:
+        return im
+    for y in range(bb[1], bb[3]):
+        for x in range(bb[0], bb[2]):
             r, g, b, a = p[x, y]
             if a == 0:
                 continue
@@ -343,21 +401,24 @@ def house(im, x, base, w, wh, roof='hip', rh=8, wallpal='brick', tex='brick', ro
     wall(lay, x, y0, w, wh, wallpal, tex, rnd)
     # fönster
     ww, wwh = win
-    gx = ww + (2 if detail else 1) + (1 if detail >= 2 else 0)
-    gy = wwh + (3 if detail else 2)
+    luck = detail >= 1 and w >= 14 and rnd.random() < 0.45
+    LF = rnd.choice([('g3', 'g4', 'g5'), ('w3', 'w4', 'w5'), ('r2', 'r3', 'r4'), ('e2', 'e3', 'e4'), ('v2', 'v3', 'v4')])
+    gx = ww + (3 if detail else 2) + (1 if detail >= 2 else 0) + (2 if luck else 0)
+    gy = wwh + (4 if detail else 2) + (1 if detail >= 2 else 0)
     ncol = max(1, (w - 2) // gx)
-    nrow = max(1, (wh - 3) // gy)
+    nrow = max(1, (wh - 2) // gy)
     offx = x + (w - (ncol * gx - (gx - ww))) // 2
     for r in range(nrow):
         for c in range(ncol):
-            wy = y0 + 2 + r * gy
-            if wy + wwh > base - 1:
+            wy = y0 + (4 if detail else 3) + r * gy
+            if wy + wwh > base - (2 if detail else 1):
                 continue
             if door and r == nrow - 1 and c == ncol // 2:
                 continue
             if sparse and rnd.random() < sparse:
                 continue
-            window(lay, offx + c * gx, wy, ww, wwh, rnd.random() < lit, detail, frame='e4', glow=glow, sill=sill)
+            window(lay, offx + c * gx, wy, ww, wwh, rnd.random() < lit, detail, frame='e4', glow=glow, sill=sill,
+                   shut=LF if luck else None, box=rnd.choice(['p2', 'y3', 'r3', 'p3']) if (detail >= 1 and not luck and rnd.random() < 0.3) else None)
     if door:
         dx = offx + (ncol // 2) * gx
         rect(lay, dx, base - wwh - 2, ww, wwh + 2, 'e3')

@@ -4,10 +4,10 @@
 import { assets, spr, draw } from './assets.js';
 import { play } from './sound.js';
 
-export const C = { // Drömgården-stilen: varma ramper, kontur #2a1c1e, gräddvitt
-  ink: '#2a1c1e', ink2: '#1e1416', warm: '#52301e', cream: '#fff4dc', cream2: '#f2e0b8', paper: '#fff8ec', sand: '#e0c890',
-  green: '#67a63e', green2: '#86c04a', green3: '#4c8a36', leaf: '#a8d65a', sun: '#f6d050', sun2: '#fff0a0', gold: '#d8a030',
-  terra: '#e8604c', terra2: '#c23e3a', red: '#c23e3a', blue: '#3e9ad0', blue2: '#2a70b0', sky: '#a8e4f0', white: '#fff8ec', grey: '#8a8278', dark: '#2a1c1e',
+export const C = { // Drömgården-stilen: varma ramper, kontur #33192a, gräddvitt
+  ink: '#33192a', ink2: '#24101f', warm: '#552a26', cream: '#fff4dc', cream2: '#f2e0b8', paper: '#fff9ec', sand: '#e0c890',
+  green: '#54a544', green2: '#82c548', green3: '#358243', leaf: '#b2e05a', sun: '#fdd24a', sun2: '#fff096', gold: '#e89f34',
+  terra: '#f0604e', terra2: '#c83a48', red: '#c83a48', blue: '#349cdf', blue2: '#2c6cc0', sky: '#a4eef2', white: '#fff9ec', grey: '#948894', dark: '#33192a',
 };
 
 // ---------- text ----------
@@ -175,7 +175,7 @@ const isDownAt = (x, y, w, h) => { const d = down?.src || down; return !!(d && d
 // ---------- knappar ----------
 const TXT = { green: C.ink, terra: C.cream, yellow: C.ink, cream: C.ink, blue: C.cream };
 const SHD = { green: null, terra: null, yellow: null, cream: null, blue: null };
-const FALL = { green: ['#67a63e', '#386c2e'], terra: ['#e8604c', '#8c2636'], yellow: ['#f6d050', '#a87020'], cream: ['#fff4dc', '#c8a468'], blue: ['#3e9ad0', '#284a88'] };
+const FALL = { green: ['#54a544', '#24633f'], terra: ['#f0604e', '#8e2448'], yellow: ['#fdd24a', '#b86a2c'], cream: ['#fff4dc', '#c8a468'], blue: ['#349cdf', '#284a88'] };
 // button(ctx, x, y, w, h, label, onTap, { color, icon, font, disabled, sub, sound, dot })
 export function button(ctx, x, y, w, h, label, onTap, o = {}) {
   x = Math.round(x); y = Math.round(y);
@@ -215,7 +215,7 @@ export function panel(ctx, x, y, w, h, title, onClose, kind = 'panel_paper') {
   let top = y + 8;
   if (title) {
     const tw0 = Math.min(w - 30, tw(title, 'big') + 22);
-    nine(ctx, 'panel_wood', x + ((w - tw0) >> 1), y - 9, tw0, 24, (c, X, Y, W, H) => box(c, X, Y, W, H, '#c98e52', C.warm));
+    nine(ctx, 'panel_wood', x + ((w - tw0) >> 1), y - 9, tw0, 24, (c, X, Y, W, H) => box(c, X, Y, W, H, '#d99e58', C.warm));
     text(ctx, title, x + (w >> 1), y - 3, { font: 'big', align: 'center', color: C.paper, shadow: C.warm });
     top = y + 20;
   }
@@ -233,5 +233,5 @@ export function stars(ctx, x, y, n, big = false) {
   const sz = big ? 24 : 16;
   for (let i = 0; i < 3; i++) icon(ctx, (big ? 'star_big' : 'star') + (i < n ? '' : '_empty'), x + i * (sz + 1), y);
 }
-export const dim = (ctx, a = 0.5) => { ctx.fillStyle = `rgba(42,28,30,${a})`; ctx.fillRect(0, -40, ui.W, ui.H + 80); };   // lite utanför: rutan kan glida (menus.js)
+export const dim = (ctx, a = 0.5) => { ctx.fillStyle = `rgba(51,25,42,${a})`; ctx.fillRect(0, -40, ui.W, ui.H + 80); };   // lite utanför: rutan kan glida (menus.js)
 export const fmtTime = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;

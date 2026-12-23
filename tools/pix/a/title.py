@@ -18,43 +18,11 @@ def hill_y(x):
 
 
 def sky(im):
-    keys = ['#86bcd8', '#98c8e0', '#acd4e8', '#c0e0ee', '#d4eaf2', '#e6f2f2', '#fff4dc']
-    ramp = smooth_ramp(keys, 14)
-    dgrad(im, 0, 0, W, 280, ramp, sharp=0.32)
-    # mjuka moln: platta, lite ljusare kroppar med ljus underkant (lugnt kring logotypen i mitten)
-    clouds = [(-20, 18, 70, 9), (210, 10, 80, 8), (-30, 112, 120, 10), (150, 124, 150, 11), (40, 146, 110, 8),
-              (190, 62, 90, 6), (-10, 70, 60, 6)]
-    for (cx0, cy, w, hh) in clouds:
-        cloud(im, cx0, cy, w, hh)
-
-
-def cloud(im, x0, cy, w, hh):
-    rnd = random.Random(x0 * 7 + cy)
-    # profil: summa av några bulor
-    bumps = [(rnd.uniform(0.1, 0.9), rnd.uniform(0.35, 1.0)) for _ in range(5)]
-    for x in range(int(x0), int(x0 + w)):
-        u = (x - x0) / float(w)
-        if u <= 0 or u >= 1:
-            continue
-        top = 0
-        for (bu, bh) in bumps:
-            top = max(top, bh * max(0.0, 1 - ((u - bu) / 0.22) ** 2))
-        env = math.sin(u * math.pi) ** 0.5
-        th = hh * top * env
-        if th < 1:
-            continue
-        ybot = cy + hh * 0.4
-        for y in range(int(ybot - th), int(ybot) + 1):
-            k = (ybot - y) / max(1.0, th)
-            base = im.getpixel((x, y)) if 0 <= y < H and 0 <= x < W else None
-            if base is None:
-                continue
-            if k > 0.7 and bay(x, y) > (1 - k) * 2.6:
-                continue                      # mjuk, ditrad överkant
-            c = mix(base, 'n4', 0.2)
-            if y >= int(ybot):
-                c = mix(base, 'n3', 0.26)
-            im.putpixel((x, y), c)
+    himmel(im, 0, 0, W, 285, band=10)
+    # stackmoln: små högt upp vid sidorna, stora bakom staden (lugnt bakom logotypen i mitten)
+    for (x0, by, w, hh, t) in ((-24, 40, 58, 11, 0.55), (222, 30, 62, 10, 0.5), (-34, 176, 104, 20, 0.85), (186, 168, 110, 22, 0.85),
+                               (30, 128, 44, 7, 0.45), (206, 112, 40, 7, 0.45)):
+        stackmoln(im, x0, by, w, hh, seed=by, t=t)
 
 
 def glow(im, cx, cy, r, c, amt, sky_only=False, ymax=None):
@@ -71,44 +39,42 @@ def glow(im, cx, cy, r, c, amt, sky_only=False, ymax=None):
 
 
 def far_town(im):
-    """Avlägsna hustak på sidorna, i diset (bakom kullen)."""
+    """Kyrktorn och tak långt bort i diset på båda sidor om kullen, i två blå toner."""
     rnd = random.Random(8)
-    lay = layer(im)
-    x = -6
-    while x < W + 6:
-        w = rnd.randint(8, 16)
-        base = 262 + rnd.randint(-2, 2)
-        hh = rnd.randint(16, 34) + int(abs(x - GX) * 0.06)
-        top = base - hh
-        sil = col('#b4d4e2')
-        for yy in range(top, H):
-            for xx in range(x, x + w):
-                px(lay, xx, yy, sil)
-        kind = rnd.random()
-        if kind < 0.5:
-            for j in range(w // 2):
-                hl(lay, x + j, x + w - 1 - j, top - 1 - j, sil)
-        elif kind < 0.75:
-            for j in range(3):
-                hl(lay, x + j + 1, x + w - 2 - j, top - 1 - j, sil)
-        if rnd.random() < 0.6:
-            cx = x + rnd.randint(1, max(1, w - 3))
-            for yy in range(top - 6, top):
-                hl(lay, cx, cx + 1, yy, sil)
-        for yy in range(top + 3, base, 4):
-            for xx in range(x + 2, x + w - 1, 3):
-                if rnd.random() < 0.16:
-                    px(lay, xx, yy, col('#98bcd0'))
-        x += w - 1
-    im.alpha_composite(lay)
+    for (base0, c, cl, lo, hi) in ((246, '#b4dcea', '#cbe9ee', 18, 34), (258, '#97c8e0', '#b4dcea', 14, 26)):
+        lay = layer(im)
+        x = -6
+        while x < W + 6:
+            w = rnd.randint(9, 17)
+            hh = rnd.randint(lo, hi) + int(abs(x - GX) * 0.05)
+            top = base0 - hh
+            rect(lay, x, top, w, H - top, c)
+            vl(lay, x, top, H, cl)
+            k = rnd.random()
+            if k < 0.5:
+                for j in range(w // 2 + 1):
+                    hl(lay, x - 1 + j, x + w - j, top - 1 - j, c); px(lay, x - 1 + j, top - 1 - j, cl)
+            elif k < 0.62:
+                for j in range(12):
+                    hl(lay, x + w // 2 - (12 - j) // 4, x + w // 2 + (12 - j) // 4, top - 1 - j, c)
+            else:
+                hl(lay, x + 1, x + w - 2, top - 1, c); hl(lay, x + 2, x + w - 3, top - 2, cl)
+            for yy in range(top + 4, base0, 5):
+                for xx in range(x + 3, x + w - 2, 4):
+                    if rnd.random() < 0.3:
+                        px(lay, xx, yy, cl)
+            x += w + rnd.choice([0, 0, 1, 3])
+        im.alpha_composite(lay)
 
 
 def hill(im):
+    """Den gröna kullen under husen: syns mellan raderna, ljus kant mot solen."""
     lay = layer(im)
     for x in range(W):
-        y0 = int(hill_y(x))
+        y0 = int(hill_y(x)) - 2
         for y in range(y0, H):
-            px(lay, x, y, col('#a4c8d8'))
+            k = 'g3' if y < y0 + 2 else ('g4' if y < y0 + 26 else 'g5')
+            px(lay, x, y, mix(k, 'n3', max(0.0, 0.42 - (y - y0) * 0.004)))
     im.alpha_composite(lay)
 
 
@@ -179,8 +145,8 @@ def greenhouse(im, cx, by, sc=1.0):
     return (x0, top - rh, w)
 
 
-PALS = ['brick', 'cream', 'blue', 'green', 'ochre', 'rose', 'stone', 'wood', 'brick', 'cream', 'blue']
-RPALS = ['tile', 'slate', 'copper', 'tile', 'dark', 'tile', 'slate']
+PALS = ['brick', 'cream', 'blue', 'cream', 'ochre', 'rose', 'stone', 'green', 'cream', 'ochre', 'brick']
+RPALS = ['tile', 'slate', 'copper', 'tile', 'dark', 'tile', 'tile']
 
 
 GMODE = None    # None = som ritat, 'bloom' = alla takträdgårdar blommar (rapporten s4)
@@ -190,6 +156,7 @@ def row(im, off, sc, hz, seed, detail, lit, xr=(-8, W + 8), gard_p=0.6, bloom_p=
     rnd = random.Random(seed)
     x = xr[0] + rnd.randint(-6, 0)
     infos = []
+    tr = random.Random(seed + 9)
     while x < xr[1]:
         w = int(rnd.randint(*wbase) * sc)
         cxm = x + w / 2.0
@@ -215,82 +182,76 @@ def row(im, off, sc, hz, seed, detail, lit, xr=(-8, W + 8), gard_p=0.6, bloom_p=
         if roof != 'flat' and rnd.random() < 0.55:
             chim = (rnd.randint(2, max(3, w - 6)), int(rnd.randint(8, 12) * sc))
         win = (1, 2) if detail == 0 else ((2, 3) if detail == 1 else (3, 4))
-        info = T.house(im, x, base, w, wh, roof, rh, wp, tex, rp, rnd, detail=detail, chim=chim,
+        info = T.house(im, x, base + 4, w, wh + 4, roof, rh, wp, tex, rp, rnd, detail=detail, chim=chim,
                        smoke=(4 if rnd.random() < 0.3 else 0), garden_state=gs, lit=lit, win=win,
                        oc='ink', hz=hz * 0.8, hzc='n2',
                        dormers=1 if (roof == 'hip' and w > 20 and rnd.random() < 0.5) else 0, sparse=0.2)
         info['gs'] = gs0
         info['off'] = off
         infos.append(info)
-        x += w + rnd.choice([-3, -2, -1, 0, 1, 2]) + 2
+        x += w + rnd.choice([0, 1, 2, 3])
+        # ett träd i gluggen framför husen
+        if tr.random() < 0.42:
+            r = tr.uniform(4.5, 7.0) * sc
+            T.trad(im, int(x - 1), int(hill_y(x) + off) + 3, max(2.6, r), 'smal' if tr.random() < 0.35 else 'rund', seed=int(x) + seed, hz=hz * 0.6)
+            x += int(r * 0.9)
     return infos
 
 
 def foreground(im):
-    """Närmaste taket (y 352–460): stora blanka takpannor i perspektiv, mörkt och lugnt (knapparna ligger här)."""
+    """Närmaste taket (y 352–460): stora välvda tegelpannor i lugna, soliga toner (knapparna ligger här)."""
     lay = layer(im)
-    y = FG_Y
-    rows = []
-    hh = 9
+    y, hh, ri = FG_Y, 9, 0
     while y < H:
-        rows.append((y, hh))
-        y += hh
-        hh += 2
-    for ri, (y0, hh) in enumerate(rows):
-        dark = min(0.82, 0.40 + ri * 0.075)
-        R = [mix(c, 'n2', dark * 0.5) for c in ('t2', 't3', 't4', 't5', 't6')]
-        INK = col('ink')
-        cw = 10 + ri * 2
+        t = min(1.0, ri / 6.0)
+        R = [mix(c, d, t * 0.55) for c, d in (('#ffb088', '#d9707a'), ('#f28a64', '#b9566c'), ('#dd6a54', '#98465f'), ('#b84a4c', '#7a3554'), ('#8a3246', '#5e2848'))]
+        cw = 12 + ri * 2
         off = (cw // 2) if ri % 2 else 0
         for x in range(W):
-            u = ((x + off) % cw) / float(cw)
-            lip = int(round(1.8 * math.sin(math.pi * min(1.0, u / 0.8)))) if u < 0.8 else 0
-            for j in range(hh):
-                yy = y0 + j
-                if j < 2:
-                    c = R[4] if j == 0 else R[3]          # skuggan under raden ovanför
-                elif u >= 0.8:
-                    c = R[3] if j < hh - 1 else R[4]     # rännan mellan pannorna
-                elif u < 0.22:
-                    c = R[0] if j < hh - 2 else R[1]
-                elif u < 0.55:
+            i = (x + off) % cw
+            u = (i + 0.5) / cw
+            buk = int(round((hh * 0.42) * (1 - math.sqrt(max(0.0, 1 - (2 * u - 1) ** 2)))))     # rundad nederkant
+            for j in range(hh + 3):
+                yy = y + j
+                kant = hh + 2 - buk
+                if j > kant:
+                    continue
+                if i == cw - 1:
+                    c = R[4]
+                elif j >= kant - 1:
+                    c = R[3] if j == kant else R[2]
+                elif j < 2:
+                    c = R[3] if j == 0 else R[2]
+                elif u < 0.14:
+                    c = R[1]
+                elif u < 0.34:
+                    c = R[0] if j < hh - 3 else R[1]
+                elif u < 0.72:
                     c = R[1]
                 else:
                     c = R[2]
-                if j >= hh - 1 - (0 if u >= 0.8 else 0) and j > hh - 1 - lip:
-                    pass
                 px(lay, x, yy, c)
-            # pannans rundade nederkant (läpp) som skuggar raden under
-            yl = y0 + hh
-            for k in range(lip):
-                px(lay, x, yl + k, R[4] if k == lip - 1 else R[3])
-            if u < 0.22 and ri < 5:
-                px(lay, x, y0 + hh - 1, mix('n3', 'n4', dark * 0.8))
-        # blank våt glans på några pannor
-        rnd = random.Random(ri)
-        for _ in range(3 + ri):
-            gx = rnd.randint(0, W - 1)
-            u = ((gx + off) % cw) / float(cw)
-            if u < 0.2:
-                for j in range(2, hh - 2):
-                    if bay(gx, y0 + j) < 0.6:
-                        px(lay, gx, y0 + j, mix('n2', 'n3', dark * 0.7))
-    # ås överst med ljus kant
+        # skuggan under pannornas läpp
+        for x in range(W):
+            i = (x + off) % cw
+            u = (i + 0.5) / cw
+            buk = int(round((hh * 0.42) * (1 - math.sqrt(max(0.0, 1 - (2 * u - 1) ** 2)))))
+            for j in range(hh + 3 - buk, hh + 4):
+                if get(lay, x, y + j)[3] == 0:
+                    px(lay, x, y + j, R[4])
+        y += hh; hh += 2; ri += 1
+    # nockpannorna: gräddljus överkant, rundade delar
     for x in range(W):
-        px(lay, x, FG_Y - 3, mix('s2', 'n4', 0.3))
-        px(lay, x, FG_Y - 2, col('t3') if x % 10 < 7 else col('t4'))
-        px(lay, x, FG_Y - 1, 't5')
-        px(lay, x, FG_Y, 't6')
-        if x % 10 == 0:
-            px(lay, x, FG_Y - 3, 's2')
-    hl(lay, 0, W - 1, FG_Y - 4, 'ink')
+        k = x % 14
+        px(lay, x, FG_Y - 5, '#ffd0a4' if 1 < k < 11 else '#f28a64')
+        px(lay, x, FG_Y - 4, '#ffb088' if k < 5 else '#f28a64')
+        px(lay, x, FG_Y - 3, '#f28a64' if k < 9 else '#dd6a54')
+        px(lay, x, FG_Y - 2, '#dd6a54'); px(lay, x, FG_Y - 1, '#b84a4c'); px(lay, x, FG_Y, '#8a3246')
+        if k == 13:
+            for j in range(-5, 0):
+                px(lay, x, FG_Y + j, '#8a3246')
+    hl(lay, 0, W - 1, FG_Y - 6, selout(col('#f28a64'), True))
     im.alpha_composite(lay)
-    # mörkt mot nederkanten (vinjett)
-    for yy in range(392, H):
-        t = (yy - 392) / float(H - 392)
-        for xx in range(W):
-            if bay(xx, yy) < t:
-                tint(im, xx, yy, '#1e1a14', 0.16)
 
 
 def fg_props(im):
@@ -344,7 +305,7 @@ def rain(im, n=420, seed=9):
     for _ in range(n):
         x = rnd.randint(0, W + 40); y = rnd.randint(-10, H)
         L = rnd.choice([3, 4, 5, 6])
-        a = rnd.uniform(0.18, 0.4)
+        a = rnd.uniform(0.25, 0.45)
         for k in range(L):
             yy = y + k; xx = x - (y + k) // 4 + y // 4 - k // 4
             tint(im, xx, yy, 'n2', a * (0.5 + 0.5 * k / L))
@@ -378,31 +339,26 @@ def mist(im, off, th, amt, c='n4'):
 
 
 def build_title():
-    im = new(W, H, col('#86bcd8'))
+    im = new(W, H, col('#6fb6e4'))
     sky(im)
-    glow(im, GX, GY - 16, 84, 'o2', 0.40)
+    glow(im, GX, GY - 16, 84, 'o1', 0.45)
     glow(im, GX, GY - 16, 42, 'o1', 0.30)
     far_town(im)
     hill(im)
     infos = []
-    row(im, 2, 0.42, 0.56, 91, 0, 0.5, xr=(-10, 112), gard_p=0.5, bloom_p=0.5)
-    row(im, 2, 0.42, 0.56, 92, 0, 0.5, xr=(166, W + 10), gard_p=0.5, bloom_p=0.5)
-    infos += row(im, 14, 0.5, 0.46, 101, 0, 0.6, xr=(-4, 120), gard_p=0.8, bloom_p=0.6)
-    infos += row(im, 14, 0.5, 0.46, 111, 0, 0.6, xr=(162, W + 6), gard_p=0.8, bloom_p=0.6)
+    infos += row(im, 4, 0.5, 0.42, 91, 0, 0.3, xr=(-10, 114), gard_p=0.6, bloom_p=0.5)
+    infos += row(im, 4, 0.5, 0.42, 92, 0, 0.3, xr=(166, W + 10), gard_p=0.6, bloom_p=0.5)
     tower(im)
-    gh = greenhouse(im, GX, GY + 1)
-    glow(im, GX, GY - 8, 34, 'o2', 0.18, ymax=GY + 40)
-    mist(im, 30, 14, 0.30)
-    infos += row(im, 36, 0.6, 0.36, 202, 0, 0.55, gard_p=0.8, bloom_p=0.55)
-    mist(im, 54, 12, 0.22)
-    infos += row(im, 60, 0.72, 0.26, 303, 0, 0.5, gard_p=0.8, bloom_p=0.5)
-    mist(im, 80, 12, 0.16)
-    infos += row(im, 86, 0.86, 0.16, 404, 1, 0.5, gard_p=0.8, bloom_p=0.45)
-    infos += row(im, 114, 1.0, 0.07, 505, 1, 0.45, gard_p=0.85, bloom_p=0.5)
-    infos += row(im, 146, 1.18, 0.0, 606, 2, 0.45, gard_p=0.85, bloom_p=0.5, wbase=(22, 30))
+    greenhouse(im, GX, GY + 1)
+    glow(im, GX, GY - 8, 34, 'o2', 0.16, ymax=GY + 40)
+    infos += row(im, 26, 0.62, 0.28, 202, 0, 0.3, xr=(-8, 118), gard_p=0.8, bloom_p=0.55)
+    infos += row(im, 26, 0.62, 0.28, 212, 0, 0.3, xr=(162, W + 8), gard_p=0.8, bloom_p=0.55)
+    infos += row(im, 54, 0.76, 0.17, 303, 1, 0.28, gard_p=0.85, bloom_p=0.5)
+    infos += row(im, 88, 0.92, 0.08, 404, 1, 0.28, gard_p=0.85, bloom_p=0.45)
+    infos += row(im, 122, 1.08, 0.02, 505, 1, 0.25, gard_p=0.9, bloom_p=0.5)
+    infos += row(im, 158, 1.24, 0.0, 606, 2, 0.25, gard_p=0.9, bloom_p=0.5, wbase=(20, 26))
     foreground(im)
     fg_props(im)
-    rain(im, 360)
     # blänk på kopparrännor
     rnd = random.Random(77)
     pts = []

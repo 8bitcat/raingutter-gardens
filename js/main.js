@@ -202,7 +202,7 @@ let last = performance.now(), ambT = 8;
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.fillStyle = '#1e1416'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#24101f'; ctx.fillRect(0, 0, canvas.width, canvas.height);
   ui.ctx = ctx; ui.begin(); ui.markScrolls();
   SP = sceneScale();
   ctx.imageSmoothingEnabled = false;
@@ -233,7 +233,7 @@ function frame(now) {
     else { const w0 = tw(G.flash.s) + 16; nine(ctx, 'panel_dark', (ui.W - w0) >> 1, ui.H - ui.safeB - 26, w0, 17); text(ctx, G.flash.s, ui.W >> 1, ui.H - ui.safeB - 21, { align: 'center', color: C.cream }); }
   }
   ctx.restore();
-  if (G.fadeT > 0) { G.fadeT -= dt; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(30,20,22,${Math.max(0, G.fadeT / 0.2) * 0.85})`; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+  if (G.fadeT > 0) { G.fadeT -= dt; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(36,16,31,${Math.max(0, G.fadeT / 0.2) * 0.85})`; ctx.fillRect(0, 0, canvas.width, canvas.height); }
   // stadens småljud: en droppe då och då
   ambT -= dt; if (ambT <= 0) { ambT = 9 + Math.random() * 14; play('drip'); }
   requestAnimationFrame(frame);

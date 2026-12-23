@@ -11,9 +11,9 @@ FLOOR2 = [[52, 110], [84, 110], [116, 110], [148, 110], [180, 110], [212, 110]]
 def outside(w, hh, seed, horizon):
     """Utsikten genom glaset: skymningshimmel, stadens tak och fönsterljus, lite dis."""
     im = new(w, hh)
-    ramp = smooth_ramp(['#86bcd8', '#a0cce4', '#c0e0ee', '#e6f2f2', '#fff4dc'], 9)
+    ramp = smooth_ramp(['#6fb6e4', '#a0cce4', '#bce4ee', '#e6f2f2', '#fff4dc'], 9)
     dgrad(im, 0, 0, w, horizon + 10, ramp, sharp=0.3)
-    rect(im, 0, horizon + 10, w, hh - horizon - 10, '#c0e0ee')
+    rect(im, 0, horizon + 10, w, hh - horizon - 10, '#bce4ee')
     rnd = random.Random(seed)
     for (off, sc, hz) in ((0, 0.5, 0.45), (14, 0.65, 0.3), (30, 0.8, 0.15), (46, 0.95, 0.06)):
         x = rnd.randint(-10, 0)
@@ -103,7 +103,7 @@ def floor_planks(im, y0, y1, dark=0.0, warm=None, missing=()):
             d = abs(xx - W / 2.0) / (W / 2.0)
             t = dark + d * 0.35
             if bay(xx, yy) < t:
-                tint(im, xx, yy, '#1e1a14', 0.2)
+                tint(im, xx, yy, '#3a1c38', 0.2)
     if warm:
         cx, cy, r = warm
         for yy in range(y0, y1):
@@ -281,7 +281,7 @@ def gh_room():
             for xx in range(x - 18, x + 19):
                 d = ((xx - x) / 18.0) ** 2 + ((yy - y) / 3.0) ** 2
                 if d < 1:
-                    tint(im, xx, yy, '#1e1a14', 0.26 * (1 - d))
+                    tint(im, xx, yy, '#3a1c38', 0.26 * (1 - d))
     return opaque(im)
 
 
@@ -290,7 +290,7 @@ def gallery_base(locked):
     im = new(W, H, col('n7'))
     # snedtak av glas (takfönster) y 0–46, regnig himmel
     sky = new(W, 48)
-    dgrad(sky, 0, 0, W, 48, smooth_ramp(['#86bcd8', '#a0cce4', '#c0e0ee'], 6), sharp=0.3)
+    dgrad(sky, 0, 0, W, 48, smooth_ramp(['#6fb6e4', '#a0cce4', '#bce4ee'], 6), sharp=0.3)
     rnd = random.Random(7)
     for _ in range(90):
         x = rnd.randint(0, W); y = rnd.randint(0, 46)
@@ -330,7 +330,7 @@ def gallery_base(locked):
     for y in range(118, H):
         for x in range(W):
             if get(im, x, y) == col('n7'):
-                px(im, x, y, col('#98c8e0'))
+                px(im, x, y, col('#86c6ea'))
     for x in range(0, W, 6):
         if not locked:
             grid(im, x, 118, ['.S..', '.i..', 'iii.'], {'i': 's5', 'S': 's3'})
@@ -367,7 +367,7 @@ def gh_floor2():
             for xx in range(x - 16, x + 17):
                 d = ((xx - x) / 16.0) ** 2 + ((yy - y) / 2.5) ** 2
                 if d < 1:
-                    tint(im, xx, yy, '#1e1a14', 0.26 * (1 - d))
+                    tint(im, xx, yy, '#3a1c38', 0.26 * (1 - d))
     return opaque(im)
 
 

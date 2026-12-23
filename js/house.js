@@ -95,7 +95,7 @@ export function makeHouse(G) {
     draw(c, dt) {
       time += dt;
       const now = Date.now(), W = ui.W, H = ui.H, two = plotCount() > 6;
-      c.fillStyle = '#7c4a2a'; c.fillRect(0, 0, W, H);
+      c.fillStyle = '#885032'; c.fillRect(0, 0, W, H);
       // rubrikraden
       const y0 = ui.safeT + 3;
       // valraden: sorterna (låsta visar priset)
@@ -104,8 +104,8 @@ export function makeHouse(G) {
       const gh = assets.greenhouse || {}, r1 = spr('gh_room'), r2 = spr(two ? 'gh_floor2' : 'gh_floor2_locked');
       const rw = r1?.w || 264, ox = Math.round((W - rw) / 2);
       const top2 = rowY + 44, h2 = r2?.h || 130, top1 = top2 + h2, h1 = r1?.h || 210;
-      if (r2) draw(c, two ? 'gh_floor2' : 'gh_floor2_locked', ox, top2); else { c.fillStyle = '#364e68'; c.fillRect(0, top2, W, h2); }
-      if (r1) draw(c, 'gh_room', ox, top1); else { c.fillStyle = '#4e6e86'; c.fillRect(0, top1, W, h1); }
+      if (r2) draw(c, two ? 'gh_floor2' : 'gh_floor2_locked', ox, top2); else { c.fillStyle = '#354a78'; c.fillRect(0, top2, W, h2); }
+      if (r1) draw(c, 'gh_room', ox, top1); else { c.fillStyle = '#466c98'; c.fillRect(0, top1, W, h1); }
       const spots = [...(gh.floor1 || [[60, 170], [132, 170], [204, 170], [60, 200], [132, 200], [204, 200]]).map(([x, y]) => [ox + x, top1 + y]),
         ...(gh.floor2 || [[40, 112], [76, 112], [112, 112], [152, 112], [188, 112], [224, 112]]).map(([x, y]) => [ox + x, top2 + y])];
       // lådorna
@@ -113,7 +113,7 @@ export function makeHouse(G) {
       spots.forEach(([fx0, fy], i) => {
         if (i >= n) return;
         const p = plots()[i], pw = 32, ph = 18, px = fx0 - (pw >> 1), py = fy - ph;
-        draw(c, 'plot', px, py) || (c.fillStyle = '#7c4a2a', c.fillRect(px, py, pw, ph));
+        draw(c, 'plot', px, py) || (c.fillStyle = '#885032', c.fillRect(px, py, pw, ph));
         if (!p) {
           if (Math.floor(time * 2 + i) % 2) draw(c, 'plot_empty_fx', px, py, 0);
           // tomma lådor lyser medan inget är planterat (rapporten u4: bruna på brunt golv)
@@ -122,7 +122,7 @@ export function makeHouse(G) {
         else {
           const g = growth(p, now), r = g >= 1, fr = r ? 3 + (Math.floor(time * 2 + i) % 2) : Math.min(2, Math.floor(g * 3));
           drawFoot(c, 'gplant_' + p.s, fx0, py + 6, fr) || (c.fillStyle = r ? C.sun : C.green, c.fillRect(fx0 - 4, py - 10 - g * 10, 8, 10 + g * 10));
-          if (!r) { const w0 = 26; c.fillStyle = 'rgba(42,28,30,0.7)'; c.fillRect(fx0 - 13, py + ph + 1, w0, 7); c.fillStyle = '#6cc4e4'; c.fillRect(fx0 - 12, py + ph + 2, Math.round((w0 - 2) * g), 5); }
+          if (!r) { const w0 = 26; c.fillStyle = 'rgba(51,25,42,0.7)'; c.fillRect(fx0 - 13, py + ph + 1, w0, 7); c.fillStyle = '#5ccdee'; c.fillRect(fx0 - 12, py + ph + 2, Math.round((w0 - 2) * g), 5); }
           else {
             if (Math.floor(time * 3) % 2) draw(c, 'sparkle', fx0 + 6, py - 26, Math.floor(time * 6));
             // «Skörda!» över mogna plantor (rapporten u4)
@@ -157,15 +157,15 @@ export function makeHouse(G) {
         else if (time - wren.t0 > 3) { wren.mode = 'walk'; wren.t0 = time; }
         drawFoot(c, 'wren', ox + Math.round(wren.x), top1 + h1 - 8, animFrameSafe('wren', wren.mode, time - wren.t0), wren.dir < 0);
       }
-      for (const f of puff) { f.life -= dt; f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 40 * dt; if (f.life > 0) { c.fillStyle = f.life > 0.2 ? '#a46a3a' : '#7c4a2a'; c.fillRect(Math.round(f.x), Math.round(f.y), 2, 2); } }
+      for (const f of puff) { f.life -= dt; f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 40 * dt; if (f.life > 0) { c.fillStyle = f.life > 0.2 ? '#b3743f' : '#885032'; c.fillRect(Math.round(f.x), Math.round(f.y), 2, 2); } }
       for (let i = puff.length - 1; i >= 0; i--) if (puff[i].life <= 0) puff.splice(i, 1);
       // flygande frön
       for (const f of fx) { f.life -= dt; f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 160 * dt; if (f.life > 0) draw(c, 'seed_fx', f.x, f.y, Math.floor(time * 10)) || (c.fillStyle = C.sun, c.fillRect(f.x, f.y, 2, 2)); }
       for (let i = fx.length - 1; i >= 0; i--) if (fx[i].life <= 0) fx.splice(i, 1);
       // nedtill: utanför rummet
-      c.fillStyle = '#7c4a2a'; c.fillRect(0, top1 + h1, W, H - top1 - h1);
+      c.fillStyle = '#885032'; c.fillRect(0, top1 + h1, W, H - top1 - h1);
       // valraden
-      c.fillStyle = '#7c4a2a'; c.fillRect(0, 0, W, top2);
+      c.fillStyle = '#885032'; c.fillRect(0, 0, W, top2);
       // med julrosen blir det åtta sorter: är raden för bred lappar facken över varandra (det valda ritas överst)
       const SL = shownSpecies(), sw = 30, step = Math.min(sw + Math.max(1, Math.floor((W - 8 - SL.length * sw) / (SL.length - 1))), Math.floor((W - 6 - sw) / (SL.length - 1))), tot = (SL.length - 1) * step + sw, sx = (W - tot) >> 1;
       const order = SL.map((s, i) => [s, i]).sort((a, b) => (a[0].id === save.sel) - (b[0].id === save.sel));
@@ -181,12 +181,12 @@ export function makeHouse(G) {
         }, { sound: false });
       });
       // rubrik under sortraden (rapporten u4): siffran är priset, både för att plantera och för att låsa upp
-      { const lb = t('Välj sort. Siffran är priset i frön.'), lw = Math.min(W - 8, tw(lb, 'small') + 8); box(c, (W - lw) >> 1, rowY + 37, lw, 10, '#d87a40', C.ink); text(c, fit(lb, lw - 4, 'small'), W >> 1, rowY + 39, { font: 'small', align: 'center', color: C.paper }); }
+      { const lb = t('Välj sort. Siffran är priset i frön.'), lw = Math.min(W - 8, tw(lb, 'small') + 8); box(c, (W - lw) >> 1, rowY + 37, lw, 10, '#e57f3e', C.ink); text(c, fit(lb, lw - 4, 'small'), W >> 1, rowY + 39, { font: 'small', align: 'center', color: C.paper }); }
       roundButton(c, 4, y0, 'back', () => G.goto('start'), { sound: 'close' });
       // Wrens verkstad: regntunnan, bakgårdarna och ett extra tips för frön (balansen 23 dec)
       if (verkstadOppen() && !tut) roundButton(c, 32, y0, 'build', () => G.menus.show('verkstad'), { sound: 'open', dot: kanKopa() });
       const title = t('Växthuset'), wT = tw(title, 'big') + 20;
-      nine(c, 'panel_wood', (W - wT) >> 1, y0, wT, 24, (cc, X, Y, W2, H2) => { cc.fillStyle = '#d87a40'; cc.fillRect(X, Y, W2, H2); });
+      nine(c, 'panel_wood', (W - wT) >> 1, y0, wT, 24, (cc, X, Y, W2, H2) => { cc.fillStyle = '#e57f3e'; cc.fillRect(X, Y, W2, H2); });
       text(c, title, W / 2, y0 + 6, { font: 'big', align: 'center', color: C.paper, shadow: C.warm });
       // fröräknaren
       const st = String(save.seeds), sw2 = tw(st) + 26;
@@ -201,7 +201,7 @@ export function makeHouse(G) {
         // får kortet inte plats under rummet (kort skärm, iPhone SE) ligger det högst upp på bottenvåningen
         const ty = ty0 + bh - 2 <= H - ui.safeB + 8 ? ty0 : top1 + 30;
         if (!G._bestSedd) { G._bestSedd = 1; G.st8Once?.('bestallning_visad'); }
-        box(c, bx0, ty - 2, bw0, bh, klar ? '#fff0a0' : C.paper, C.ink);
+        box(c, bx0, ty - 2, bw0, bh, klar ? '#fff096' : C.paper, C.ink);
         draw(c, 'icon_g_' + ob.sort, bx0 + 4, ty + 6) || icon(c, 'plant', bx0 + 4, ty + 6);
         const tx = bx0 + 24, tw0 = bw0 - 28 - (klar ? 60 : 0);
         text(c, fit(t('{0} beställer {1} × {2}', ob.granne, ob.n, t(s.name)), tw0), tx, ty + 3, { color: C.ink });

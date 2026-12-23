@@ -50,39 +50,48 @@ def nodes_on(pts, n):
     return out, L
 
 
-PATHC = {'cobble': ('s2', 's3', 's1'), 'leaf': ('g3', 'g4', 'g2'), 'plank': ('e2', 'e3', 'e1'),
-         'square': ('s2', 's3', 's1'), 'storm': (mix('l2', 's3', 0.5), mix('l3', 's4', 0.5), 'l1')}
+PATHC = {'cobble': ('#f2dcae', '#dcb883', '#fff0cc', '#b98a5e'), 'leaf': ('#d6e88a', '#a9cc5c', '#eef8b0', '#6f9c44'), 'plank': ('#e9b878', '#c98a50', '#f8d498', '#94603a'),
+         'square': ('#e8dcc8', '#c8b8a8', '#fbf4e4', '#9c8c90'), 'storm': ('#c0a8e4', '#977cc8', '#dccaf6', '#6e54a0'), 'snow': ('#f4fafa', '#d2e6f0', '#ffffff', '#a4c4da')}
 
 
 def draw_path(im, pts, L, style, nodes):
-    """Slingrande väg (band med kullersten/blad/plankor) mellan noderna."""
-    c0, c1, c2 = PATHC[style]
-    lay = layer(im)
-    for i, (x, y) in enumerate(pts):
-        ell(lay, x, y, 3.2, 2.2, c1)
-    for i, (x, y) in enumerate(pts):
-        ell(lay, x - 0.5, y - 0.6, 2.2, 1.3, c0)
-    # mönster: stenar / plankor
-    p = lay.load()
+    """Slingrande gata, 9 bildpunkter bred: ljus gatsten med kantsten och en mjuk skugga mot husen."""
+    c0, c1, c2, ck = PATHC[style]
+    sk = layer(im)
+    for (x, y) in pts:
+        ell(sk, x + 0.6, y + 1.6, 6.4, 4.4, 'ink')
+    p = sk.load()
     for y in range(H):
         for x in range(W):
             if p[x, y][3]:
-                if style in ('cobble', 'storm', 'square'):
-                    if (x + (y // 2) * 2) % 4 == 0 and y % 2 == 0:
-                        p[x, y] = col(c1)
-                    elif (x * 3 + y * 5) % 17 == 0:
-                        p[x, y] = col(c2)
-                elif style == 'plank':
-                    if y % 3 == 0:
-                        p[x, y] = col(c1)
-                    elif (x + y) % 11 == 0:
-                        p[x, y] = col(c2)
-                elif style == 'leaf':
-                    if (x * 2 + y) % 7 == 0:
-                        p[x, y] = col(c2)
-                    elif (x + y * 3) % 9 == 0:
-                        p[x, y] = col('g5')
-    outline(lay, 'ink')
+                tint(im, x, y, '#3a1c38', 0.34)
+    lay = layer(im)
+    for (x, y) in pts:
+        ell(lay, x, y, 5.2, 3.5, ck)
+    for (x, y) in pts:
+        ell(lay, x, y - 0.5, 4.4, 2.8, c0)
+    p = lay.load(); C0 = col(c0)
+    for y in range(H):
+        for x in range(W):
+            if p[x, y] != C0:
+                continue
+            if style == 'plank':
+                if y % 3 == 0:
+                    p[x, y] = col(c1)
+                elif (x + y * 5) % 13 == 0:
+                    p[x, y] = col(c2)
+            elif style == 'leaf' or style == 'snow':
+                k = (x * 5 + y * 9) % 31
+                if k == 0:
+                    p[x, y] = col(c1)
+                elif k in (7, 8):
+                    p[x, y] = col(c2)
+            else:
+                r = y // 3; i = (x + (r % 2) * 3) % 6
+                if y % 3 == 2 and i < 5 or i == 5 and y % 3 != 2:
+                    p[x, y] = mix(c0, c1, 0.55)
+                elif i == 0 and y % 3 == 0 and (x // 6 + r) % 2:
+                    p[x, y] = col(c2)
     im.alpha_composite(lay)
     # mjuk platta/skugga under varje nod
     for (nx, ny) in nodes:
@@ -90,36 +99,36 @@ def draw_path(im, pts, L, style, nodes):
             for xx in range(nx - 13, nx + 14):
                 d = ((xx - nx) / 13.0) ** 2 + ((yy - ny + 0.5) / 3.2) ** 2
                 if d < 1:
-                    tint(im, xx, yy, '#1e1a14', 0.2 * (1 - d * 0.6))
+                    tint(im, xx, yy, '#3a1c38', 0.2 * (1 - d * 0.6))
 
 
 # ---------------------------------------------------------------- kvarteren
 THEMES = {
-    'k1': dict(sky=['#86bcd8', '#acd4e8', '#e6f2f2'], walls=['brick', 'cream', 'ochre', 'brick', 'rose', 'stone'],
+    'k1': dict(sky=['#6fb6e4', '#a0d6ee', '#ffeccb'], walls=['brick', 'cream', 'ochre', 'brick', 'rose', 'stone'],
                roofs=['copper', 'tile', 'tile', 'copper', 'dark'], roof_k=['gable', 'gable', 'hip', 'gable', 'mansard'],
-               wsc=(12, 18), path='cobble', ground=col('s3')),
-    'k2': dict(sky=['#8cc4d4', '#b0dcd8', '#e4f2e8'], walls=['green', 'cream', 'stone', 'green', 'wood'],
+               wsc=(12, 18), path='cobble', ground=col('g4')),
+    'k2': dict(sky=['#6cc0d4', '#9ce0d4', '#e8f8cc'], walls=['green', 'cream', 'stone', 'green', 'wood'],
                roofs=['moss', 'copper', 'tile', 'moss', 'slate'], roof_k=['hip', 'mansard', 'gable', 'hip', 'flat'],
-               wsc=(16, 24), path='leaf', ground=col('g5')),
-    'k3': dict(sky=['#90c0d8', '#b8d8e4', '#f4ecdc'], walls=['wood', 'wood', 'cream', 'brick', 'ochre'],
+               wsc=(16, 24), path='leaf', ground=col('g4')),
+    'k3': dict(sky=['#7ab8dc', '#b4dce4', '#ffe0b0'], walls=['wood', 'wood', 'cream', 'brick', 'ochre'],
                roofs=['tile', 'dark', 'slate', 'tile', 'tile'], roof_k=['gable', 'hip', 'gable', 'flat', 'gable'],
-               wsc=(14, 22), path='plank', ground=col('e4')),
-    'k4': dict(sky=['#86bcd8', '#acd4e8', '#fff0d0'], walls=['blue', 'cream', 'rose', 'stone', 'ochre', 'brick'],
+               wsc=(14, 22), path='plank', ground=col('#8aa850')),
+    'k4': dict(sky=['#74b0e6', '#a8d4f0', '#ffe6c8'], walls=['blue', 'cream', 'rose', 'stone', 'ochre', 'brick'],
                roofs=['slate', 'tile', 'copper', 'slate', 'tile'], roof_k=['hip', 'mansard', 'gable', 'hip', 'flat'],
-               wsc=(16, 24), path='square', ground=col('s3')),
+               wsc=(16, 24), path='square', ground=col('#6fae58')),
     # Pumphuset: tegel och koppar, platta tak med vattentorn (rapporten s1)
-    'k5': dict(sky=['#8cb8d0', '#b4d4e0', '#f6e8d4'], walls=['brick', 'stone', 'brick', 'wood', 'ochre'],
+    'k5': dict(sky=['#80b4dc', '#b0d8e6', '#ffdcb8'], walls=['brick', 'stone', 'brick', 'wood', 'ochre'],
                roofs=['copper', 'slate', 'tile', 'copper', 'dark'], roof_k=['flat', 'gable', 'flat', 'hip', 'mansard'],
-               wsc=(16, 24), path='square', ground=col('s3')),
+               wsc=(16, 24), path='square', ground=col('#6fae58')),
     # Frostkvarteret: kall himmel, snö på taken och istappar (rapporten s5)
-    'k6': dict(sky=['#a4c4dc', '#c8dcec', '#f4f4f0'], walls=['blue', 'cream', 'stone', 'blue', 'rose'],
-               roofs=['slate', 'dark', 'slate', 'tile', 'copper'], roof_k=['gable', 'hip', 'gable', 'mansard', 'gable'],
-               wsc=(14, 22), path='square', ground=col('s2')),
+    'k6': dict(sky=['#8cb8ea', '#bcdcf6', '#fdf6fa'], walls=['blue', 'cream', 'stone', 'blue', 'rose'],
+               roofs=['sno', 'sno', 'sno', 'slate', 'sno'], roof_k=['gable', 'hip', 'gable', 'mansard', 'gable'],
+               wsc=(14, 22), path='snow', ground=col('#dcebf2')),
     # Ångbacken: varm dis, tegel och höga skorstenar med ånga (rapporten s5)
-    'k7': dict(sky=['#b4a8c0', '#d4c4c8', '#f6e4d0'], walls=['brick', 'ochre', 'brick', 'stone', 'cream'],
+    'k7': dict(sky=['#c092c4', '#eeb4b8', '#ffe0b4'], walls=['brick', 'ochre', 'brick', 'stone', 'cream'],
                roofs=['tile', 'copper', 'dark', 'tile', 'slate'], roof_k=['hip', 'flat', 'gable', 'flat', 'hip'],
-               wsc=(14, 22), path='cobble', ground=col('s3')),
-    'storm': dict(sky=['#8c7cb4', '#a898c8', '#c8bcdc'],
+               wsc=(14, 22), path='cobble', ground=col('g4')),
+    'storm': dict(sky=['#5a4a9c', '#8468bc', '#c49adc'],
                   walls=[[mix(c, 'l4', 0.25) for c in T.WALLS[k]] for k in ('blue', 'stone', 'brick', 'green', 'blue')],
                   roofs=['slate', 'copper', 'slate', 'dark', 'slate'], roof_k=['gable', 'hip', 'mansard', 'gable', 'hip'],
                   wsc=(14, 22), path='storm', ground=mix('l4', 's4', 0.5)),
@@ -127,32 +136,30 @@ THEMES = {
 
 
 def sky_band(im, th, kid):
-    ramp = smooth_ramp(th['sky'], 8)
-    dgrad(im, 0, 0, W, 70, ramp, sharp=0.3)
-    rnd = random.Random(kid.__hash__() & 0xffff if False else len(kid) * 7)
-    # avlägsna silhuetter
+    himmel(im, 0, 0, W, 76, th['sky'], band=6)
+    c = mix(th['sky'][1], th['sky'][2], 0.4)
+    ton = [mix('#fffdf2', c, 0.15), mix('#fdf2e0', c, 0.3), mix('#dfe6ee', c, 0.35), mix('#bcd3e6', c, 0.4)]
+    sd = sum(ord(q) for q in kid)
+    for (x0, by, w, hh) in ((-14 + sd % 20, 36, 56, 13), (170 + sd % 30, 30, 66, 15), (96, 50, 50, 10)):
+        stackmoln(im, x0, by, w, hh, seed=sd % 13 + by, tone=ton)
+    rnd = random.Random(sd)
     x = -4
-    sil = mix(th['sky'][1], 'n4', 0.25)
+    sil = mix(th['sky'][1], 'n5', 0.28); sl = mix(sil, th['sky'][2], 0.4)
     while x < W:
-        w = rnd.randint(8, 16); hh = rnd.randint(8, 18)
-        for yy in range(52 - hh, 72):
-            hl(im, x, x + w - 1, yy, sil)
-        if rnd.random() < 0.5:
-            for j in range(w // 2):
-                hl(im, x + j, x + w - 1 - j, 52 - hh - 1 - j, sil)
-        for yy in range(52 - hh + 3, 70, 4):
-            for xx in range(x + 2, x + w - 1, 3):
-                if rnd.random() < 0.15:
-                    px(im, xx, yy, mix('o3', sil, 0.45))
+        w = rnd.randint(9, 16); hh = rnd.randint(4, 14)
+        rect(im, x, 56 - hh, w, 24 + hh, sil); vl(im, x, 56 - hh, 78, sl)
+        for j in range(w // 2):
+            hl(im, x + j, x + w - 1 - j, 55 - hh - j, sil); px(im, x + j, 55 - hh - j, sl)
         x += w
 
 
-def city_rows(im, th, seed, storm=False, hook=None, avoid=None):
+def city_rows(im, th, seed, storm=False, hook=None, avoid=None, vag=None):
     rnd = random.Random(seed)
     infos = []
+    tr = random.Random(seed + 5)
     # rader: (bas-y, skala, dis)
-    rows = [(78, 0.62, 0.38), (110, 0.7, 0.3), (144, 0.78, 0.22), (180, 0.86, 0.15), (218, 0.94, 0.09),
-            (258, 1.02, 0.04), (300, 1.1, 0.0), (344, 1.18, 0.0), (388, 1.26, 0.0)]
+    rows = [(86, 0.66, 0.30), (124, 0.76, 0.20), (166, 0.86, 0.12), (210, 0.96, 0.06),
+            (256, 1.04, 0.02), (304, 1.12, 0.0), (354, 1.2, 0.0), (400, 1.26, 0.0)]
     for ri, (base0, sc, hz) in enumerate(rows):
         if hook:
             hook(im, base0)
@@ -177,7 +184,17 @@ def city_rows(im, th, seed, storm=False, hook=None, avoid=None):
             if roof in ('flat', 'mansard') and rnd.random() < 0.8:
                 gs = 'bloom' if rnd.random() < 0.4 else 'gray'
             tex = 'brick' if (isinstance(wp, str) and wp in ('brick', 'stone')) else ('wood' if wp == 'wood' else 'plaster')
-            detail = 0 if sc < 0.75 else (1 if sc < 1.15 else 2)
+            detail = 0 if sc < 0.7 else (1 if sc < 1.1 else 2)
+            if vag:
+                n = sum(1 for (vx, vy) in vag if x - 3 < vx < x + w + 3 and base - wh - rh * 0.55 < vy < base + 3)
+                if n > 2:
+                    # gatan går här: en buske eller ett träd i kanten i stället för huset
+                    if tr.random() < 0.6:
+                        bx = x + tr.randint(0, 6)
+                        if all(abs(vx - bx) > 9 or not (base - 16 < vy < base + 5) for (vx, vy) in vag):
+                            T.trad(im, bx, base, tr.uniform(3.6, 6) * sc, 'smal' if tr.random() < 0.3 else 'rund', seed=bx + ri, hz=hz + (0.35 if storm else 0), hzc=th['sky'][2] if not storm else 'l4')
+                    x += 5
+                    continue
             info = T.house(im, x, base, w, wh, roof, rh, wp, tex, rp, rnd, detail=detail, chim=chim,
                            smoke=4 if rnd.random() < 0.25 else 0, garden_state=gs, lit=0.5,
                            win=(1, 2) if detail == 0 else ((2, 3) if detail == 1 else (3, 4)),
@@ -185,7 +202,13 @@ def city_rows(im, th, seed, storm=False, hook=None, avoid=None):
                            dormers=1 if (roof == 'hip' and w > 20 and rnd.random() < 0.5) else 0, sparse=0.2)
             info['roof'] = roof; info['rh'] = rh; info['sc'] = sc; info['ri'] = ri
             infos.append(info)
-            x += w + rnd.choice([-2, -1, 0, 1, 2, 3])
+            info['x'] = x
+            x += w + rnd.choice([1, 2, 3, 4])
+            # träd (eller snögranar) i gluggarna
+            if tr.random() < 0.5:
+                r = tr.uniform(4.6, 7.2) * sc
+                T.trad(im, int(x), base0 + 3, r, 'smal' if tr.random() < 0.35 else 'rund', seed=x + ri * 50, hz=hz + (0.35 if storm else 0), hzc=th['sky'][2] if not storm else 'l4')
+                x += int(r)
     return infos
 
 
@@ -200,16 +223,17 @@ def gaps_fill(im, color):
 
 # ---- teman: tillbehör
 def lamp(im, x, by, hh=14):
+    """Gatlykta: smal kopparstolpe med lykta och ett litet varmt sken."""
     lay = layer(im)
-    vl(lay, x, by - hh, by - 1, 'ink2')
-    grid(lay, x - 1, by - hh - 3, ['.c.', 'cyc', 'cYc', '.c.'], {'c': 'n8', 'y': 'o1', 'Y': 'o2'})
+    vl(lay, x, by - hh, by - 1, 'cu4'); px(lay, x - 1, by - 1, 'cu4'); px(lay, x + 1, by - 1, 'cu5'); px(lay, x, by - hh // 2, 'cu2')
+    grid(lay, x - 1, by - hh - 4, ['.c.', 'yYo', 'yYo', 'ccd'], {'c': 'cu3', 'd': 'cu5', 'y': 'o1', 'Y': 'y1', 'o': 'o2'})
     outline(lay, 'ink')
     im.alpha_composite(lay)
-    for yy in range(by - hh - 10, by - hh + 6):
-        for xx in range(x - 8, x + 9):
-            d = math.hypot(xx - x, (yy - (by - hh - 2)) * 1.1) / 8.0
-            if d < 1 and bay(xx, yy) < (1 - d) * 0.9:
-                tint(im, xx, yy, 'o2', 0.22 * (1 - d))
+    for yy in range(by - hh - 9, by - hh + 5):
+        for xx in range(x - 7, x + 8):
+            d = math.hypot(xx - x, yy - (by - hh - 2)) / 7.0
+            if 0.4 < d < 1 and (xx + yy) % 2:
+                tint(im, xx, yy, 'o2', 0.35 * (1 - d))
 
 
 def big_leaf(im, x, y, L, ang, flip=False):
@@ -303,10 +327,14 @@ def fountain(im, cx, cy, sq=True):
         for xx in range(cx - 54, cx + 55):
             d = ((xx - cx) / 54.0) ** 2 + ((yy - cy) / 21.0) ** 2
             if d < 1:
-                c = 's3' if (xx // 3 + yy // 2) % 2 else 's4'
-                if (xx + yy * 2) % 7 == 0:
-                    c = 's2'
-                px(lay, xx, yy, mix(c, 'n6', 0.3))
+                c = '#e8dcc8'
+                if d > 0.86:
+                    c = '#9c8c90' if d > 0.94 else '#c8b8a8'
+                elif yy % 3 == 2 or (xx + (yy // 3 % 2) * 3) % 6 == 5:
+                    c = '#d3c4b4'
+                elif d < 0.5 and (xx // 6 + yy // 3) % 2:
+                    c = '#fbf4e4'
+                px(lay, xx, yy, c)
     im.alpha_composite(lay)
     lay = layer(im)
     ell(lay, cx, cy + 4, 20, 6, 's2')
@@ -348,23 +376,14 @@ def water_tower(im, x, by):
 
 
 def snow_cap(im, inf, rh):
-    """Snö på ett tak: överst i varje kolumn av taket, 1–2 bildpunkter, plus istappar under takfoten."""
-    p = im.load()
-    y0 = max(0, inf['top'] - rh - 3)
-    for x in range(max(0, inf['x']), min(im.width, inf['x'] + inf['w'])):
-        # takets kontur är mörk: snön ligger direkt under den (bakgrunden ovanför är redan målad)
-        for y in range(y0, min(im.height, inf['top'] + 2)):
-            r, g_, b_, _ = p[x, y]
-            if r * 0.3 + g_ * 0.55 + b_ * 0.15 < 72:
-                if y + 1 < im.height:
-                    px(im, x, y + 1, 'n1')
-                if y + 2 < im.height:
-                    px(im, x, y + 2, 'n2' if (x + y) % 3 else 'n1')
-                break
+    """Istappar under takfoten och en liten snödriva vid husets fot (snön på taket ligger i takfärgen «sno»)."""
     for x in range(inf['x'] + 1, inf['x'] + inf['w'] - 1, 3):
-        L_ = 1 + (x * 7) % 3
-        for k in range(L_):
-            px(im, x, inf['top'] + 1 + k, 'w1' if k == 0 else 'w2')
+        for k in range(1 + (x * 7) % 3):
+            px(im, x, inf['top'] + 2 + k, 'w1' if k == 0 else 'w2')
+    for x in range(inf['x'] - 2, inf['x'] + inf['w'] + 2):
+        n = 1 + int(1.4 * abs(math.sin(x * 0.5)))
+        for k in range(n):
+            px(im, x, inf['base'] - 1 - k, 'n1' if k == n - 1 else '#dcebf6')
 
 
 def steam_stack(im, x, by, hh=9):
@@ -441,12 +460,18 @@ def build_map(kid):
 
         def avoid(cx, base):
             return ((cx - FX) / 60.0) ** 2 + ((base - FY - 12) / 24.0) ** 2 < 1
-    infos = city_rows(im, th, cfg['seed'], storm=(kid == 'storm'), hook=hook, avoid=avoid)
+    for y in range(66, H):                       # marken mellan husen, ljusare längst bort
+        for x in range(W):
+            c = mix(th['ground'], th['sky'][2], max(0.0, 0.4 - (y - 66) * 0.0022))
+            if (x * 7 + y * 11) % 53 == 0:
+                c = mix(c, 'n1', 0.25)
+            px(im, x, y, c)
+    infos = city_rows(im, th, cfg['seed'], storm=(kid == 'storm'), hook=hook, avoid=avoid, vag=[(px_, py_) for i, (px_, py_) in enumerate(pts) if i % 6 == 0])
     gaps_fill(im, th['ground'])
     # temats tillbehör (före vägen)
     if kid == 'k1':
         for inf in infos:
-            if inf['ri'] >= 3 and rnd.random() < 0.35:
+            if inf['ri'] >= 2 and rnd.random() < 0.2:
                 lamp(im, inf['x'] - 1, inf['base'], 12 + inf['ri'])
     elif kid == 'k2':
         for inf in infos:
@@ -495,21 +520,15 @@ def build_map(kid):
             (ax, ay), (bx, by) = nodes[i], nodes[i + 1]
             if abs(ay - by) > 12:
                 stairs(im, (ax + bx) // 2 - 6, max(ay, by) - 4, (ax + bx) // 2 + 6, min(ay, by) + 2)
-    p = im.load()
-    for y in range(56, H):
-        for x in range(W):
-            r, g, b, a = p[x, y]
-            if a:
-                m = mix((r, g, b, a), 'n4', 0.12)
-                p[x, y] = (m[0], m[1], m[2], a)
     draw_path(im, pts, L, th['path'], nodes)
-    rain_over(im, 220 if kid != 'storm' else 320, cfg['seed'], 'n2' if kid != 'storm' else 'l1')
+    if kid == 'storm':
+        rain_over(im, 200, cfg['seed'], 'l1')
     if kid == 'storm':
         # mörk, mystisk ton över allt + svagt lila sken uppe
         p = im.load()
         for y in range(H):
             for x in range(W):
-                tint(im, x, y, '#1e1a14', 0.1)
+                tint(im, x, y, '#3a2a78', 0.16)
     return opaque(im), nodes
 
 
@@ -571,42 +590,39 @@ def kv_locked():
 
 # ---------------------------------------------------------------- noderna
 def node_base(im, state, f=0):
-    """20×18: litet takträdgårdstak. state: gray | bloom | lock."""
+    """20×18: en rund takterrass på ett litet torn. gray = väntar på vatten, bloom = blommar, lock = hänglås."""
     lay = layer(im)
-    # hustopp: lite vägg + takfot (sedd framifrån-ovan)
-    wc = ['s3', 's4', 's5'] if state != 'bloom' else ['t3', 't4', 't5']
-    rect(lay, 3, 12, 14, 5, wc[1]); vl(lay, 3, 12, 16, wc[0]); vl(lay, 16, 12, 16, wc[2])
-    rect(lay, 6, 13, 3, 3, 'o2' if state == 'bloom' else 'n7'); rect(lay, 11, 13, 3, 3, 'o3' if state == 'bloom' else 'n7')
-    # taket (platt med kant), ränna
-    hl(lay, 1, 18, 11, 'cu2' if state == 'bloom' else 's3'); hl(lay, 1, 18, 12, 'cu4' if state == 'bloom' else 's4')
-    px(lay, 2, 11, 'cu1' if state == 'bloom' else 's2')
-    hl(lay, 2, 17, 10, 'e3' if state == 'bloom' else 'd2'); hl(lay, 2, 17, 9, 'e2' if state == 'bloom' else 'd1')
+    B = {'bloom': ['#fffbea', '#fbecca', '#e8cfa4', '#c39a78'], 'gray': ['#f0e6d6', '#d9cab8', '#b5a49c', '#8a7886'], 'lock': ['#c4c0d0', '#a49eb6', '#837c9c', '#625a80']}[state]
+    for y in range(11, 18):
+        for x in range(3, 17):
+            u = (x - 3) / 13.0
+            px(lay, x, y, B[0] if u < 0.12 else B[1] if u < 0.62 else B[2] if u < 0.9 else B[3])
+    for x in (6, 11):                         # fönstren
+        rect(lay, x, 13, 3, 4, ('o2' if state == 'bloom' else 'n5' if state == 'gray' else 'n7'))
+        hl(lay, x, x + 2, 13, 'o1' if state == 'bloom' else 'n4' if state == 'gray' else 'n6')
+    # kopparkanten runt terrassen
+    k = ('cu1', 'cu2', 'cu3', 'cu4') if state != 'lock' else ('#b8b2c8', '#9a94ae', '#7c7494', '#5e5678')
+    for x in range(1, 19):
+        px(lay, x, 9, k[0] if x < 7 else k[1]); px(lay, x, 10, k[1] if x < 13 else k[2]); px(lay, x, 11, k[3])
     if state == 'bloom':
-        sw = [0, 1][f]
-        # buskar och blommor
-        ball(lay, 5, 6, 3, 2.6, ['g2', 'g3', 'g4', 'g5'])
-        ball(lay, 14, 6, 3, 2.6, ['g2', 'g3', 'g4', 'g5'])
-        ball(lay, 9.5, 5, 2.6, 3.2, ['g2', 'g3', 'g4', 'g5'])
-        for (x, y, k) in ((4, 4, 'p'), (9, 2, 'y'), (14, 4, 'p'), (7, 7, 'y'), (12, 7, 'p'), (16, 7, 'y'), (3, 7, 'y')):
-            xx = x + (sw if y < 5 else 0)
-            c1, c2, c0 = ('p2', 'p3', 'p1') if k == 'p' else ('y2', 'y4', 'y1')
-            for (dx, dy) in ((0, -1), (-1, 0), (1, 0), (0, 1)):
-                px(lay, xx + dx, y + dy, c1)
-            px(lay, xx, y, 'y3' if k == 'p' else 'e4')
-            px(lay, xx - 1, y - 1, c0) if y < 5 else None
+        for (cx, cy, r) in ((4.5, 6.5, 3.2), (14.5, 6.5, 3.2), (9.5, 5.2, 3.8)):
+            ball(lay, cx, cy, r, r * 0.92, ['g1', 'g2', 'g3', 'g4', 'g5'])
+        rect(lay, 2, 8, 16, 1, 'g4')
+        for (x, y, c) in ((4, 5, 'p'), (9, 3, 'y'), (14, 5, 'p'), (7, 7, 'r'), (12, 7, 'y'), (16, 8, 'p')):
+            y += (1 if f and y < 6 else 0)
+            c1, c2, c0 = {'p': ('p2', 'p3', 'p1'), 'y': ('y2', 'y4', 'y1'), 'r': ('r2', 'r3', 'r1')}[c]
+            px(lay, x, y - 1, c0); px(lay, x - 1, y, c1); px(lay, x + 1, y, c2); px(lay, x, y + 1, c2); px(lay, x, y, 'y3' if c != 'y' else 'e4')
     else:
-        # vissna, slokande krukor
-        for (x,) in ((4,), (9,), (14,)):
-            grid(lay, x - 1, 6, ['ttt', '.t.'], {'t': 's4' if state == 'lock' else 'd1'})
-            vl(lay, x, 3, 5, 's4' if state == 'lock' else 'd2')
-            px(lay, x + 1, 3, 's3'); px(lay, x + 2, 4, 's3')
-        px(lay, 15, 5, 'd2')
+        d = state == 'lock'
+        for x in (4, 9, 14):                  # tomma krukor med en slokande kvist
+            grid(lay, x - 1, 6, ['TtTs', '.ts.', '.ts.'] if not d else ['TtTs', '.ts.', '.ts.'], {'T': 't2' if not d else 's2', 't': 't3' if not d else 's3', 's': 't4' if not d else 's4'})
+            vl(lay, x, 4, 5, 'e2' if not d else 's4'); px(lay, x + 1, 3, 'e2' if not d else 's4'); px(lay, x + 2, 4, 'g3' if not d else 's3')
     outline(lay, 'ink')
     im.alpha_composite(lay)
     if state == 'lock':
         lk = layer(im)
-        grid(lk, 6, 1, ['..sss..', '.s...s.', '.s...s.', 'yyyyyyy', 'yYYyyy5', 'yyy5yy5', 'yyy5yy5', '5555555'],
-             {'s': 's2', 'y': 'y3', 'Y': 'y1', '5': 'y5'})
+        grid(lk, 6, 1, ['..sss..', '.sS..d.', '.s...d.', 'YYyyyy4', 'Yyyyyy4', 'yyykk44', 'yyyk444', '.44445.'],
+             {'s': 's1', 'S': 'white', 'd': 's3', 'y': 'y3', 'Y': 'y1', '4': 'y4', '5': 'y5', 'k': 'ink'})
         outline(lk, 'ink')
         im.alpha_composite(lk)
     return im
@@ -691,7 +707,7 @@ def thumb_scene(kid):
     """En egen liten vinjett (64×36) per kvarter till miniatyren."""
     th = THEMES[kid]
     im = new(64, 36)
-    dgrad(im, 0, 0, 64, 36, smooth_ramp(th['sky'], 6), sharp=0.3)
+    himmel(im, 0, 0, 64, 30, th['sky'], band=5)
     rnd = random.Random(len(kid) * 13 + 5)
     if kid == 'storm':
         # blixt i bakgrunden
@@ -701,6 +717,7 @@ def thumb_scene(kid):
             line(im, x, y, nx, y + 3, 'white'); line(im, x + 1, y, nx + 1, y + 3, 'l1'); x = nx
             for dx in (-2, -1, 2, 3):
                 tint(im, int(x) + dx, y + 1, 'l2', 0.45)
+    rect(im, 0, 24, 64, 12, th['ground'])
     # bakre rad (dis)
     x = -3
     while x < 66:
@@ -732,7 +749,7 @@ def thumb_scene(kid):
     elif kid == 'k4':
         for yy in range(30, 36):
             for xx in range(64):
-                px(im, xx, yy, mix('s3' if (xx // 3 + yy // 2) % 2 else 's4', 'n6', 0.3))
+                px(im, xx, yy, '#c8b8a8' if yy % 3 == 2 or (xx + yy // 3 * 3) % 6 == 5 else '#e8dcc8')
         fountain(im, 32, 26, sq=False)
         for xx in (8, 56):
             T.gutter_line(im, xx, xx, 18, rnd, False, pipe_x=xx, pipe_to=29, thick=1)
@@ -752,7 +769,7 @@ def thumb_scene(kid):
             if r:
                 lightning_rod(im, (r[0] + r[1]) // 2, r[2], 7)
     rain_small = random.Random(9)
-    for _ in range(26):
+    for _ in range(26 if kid == 'storm' else 0):
         x = rain_small.randint(0, 64); y = rain_small.randint(0, 34)
         for k in range(3):
             tint(im, x - k // 3, y + k, 'n2' if kid != 'storm' else 'l1', 0.3)
@@ -762,8 +779,10 @@ def thumb_scene(kid):
 def build(reg):
     kv = {}
     maps = {}
-    for kid in KV:
-        im, nodes = build_map(kid)
+    from concurrent.futures import ProcessPoolExecutor
+    with ProcessPoolExecutor(6) as ex:
+        alla = list(ex.map(build_map, KV))
+    for kid, (im, nodes) in zip(KV, alla):
         reg.add('map_' + kid, im, 'map')
         maps[kid] = (im, nodes)
         kv[kid] = {'bg': 'map_' + kid, 'nodes': nodes}
