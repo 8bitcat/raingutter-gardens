@@ -21,7 +21,7 @@ export function kopTunna() {
 export const gardar = () => KVARTER.filter((k) => k.gard);
 export const gardKopta = () => gardar().reduce((a, k) => a + gardTak(k.id) / STEG, 0);
 const GARD_MAX = 35;
-export const gardPris = (n = gardKopta()) => (n >= GARD_MAX ? null : jamn(350 + 60 * n + 0.5 * n * n));
+export const gardPris = (n = gardKopta()) => (n >= GARD_MAX ? null : jamn(330 + 60 * n + 0.5 * n * n));
 // går nästa tre tak att köpa i den här gården? → 'full' | 'last' (kvarteret måste komma längre) | 'ok'
 export function gardLage(id) {
   if (gardTak(id) >= levelCount(id)) return 'full';

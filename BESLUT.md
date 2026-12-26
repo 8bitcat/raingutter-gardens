@@ -131,3 +131,4 @@
   i kö bakom butiken) och bara när varan är upplåst. Svaret på ett misslyckat köp står på en papperslapp som går att läsa.
   Prov: `node tools/kop-prov.mjs` (låtsad App Store, alla fyra varor, omstart, återställ, avbrutet, väntande, fel). Ett riktigt
   köp i TestFlight är inte gjort. 1.3 byggs om (bygge 7) med 1.0.19 i.
+- 2026-12-26: balansen (balans fixaren), självuppdatering 1.0.21. Det sista målet missades knappt: nio av tio köp kom inom 301 s, gränsen är 300 s. **Valt:** bakgårdarna kostar 20 frön mindre före avrundningen (`gardPris` i js/fron.js, 350 → 330 + 60n + 0,5n²). Nu I BALANS: 257 s, nytt 14 av 14 dagar, allt upplåst dag 21. Köppriserna är oförändrade.
